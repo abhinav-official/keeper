@@ -1,0 +1,57 @@
+# Keeper repo map
+
+One map for the whole repo. Each box links to its decision file. A decision file holds its own diagram and its score table.
+
+```mermaid
+flowchart TD
+    K[Keeper: the Mac remembers, you ask] --> T[D-002: OS level target]
+    K --> C[Core system]
+    K --> U[User face]
+
+    C --> W[D-003: Watcher at root scope]
+    C --> S[D-004: Store, one SQLite file]
+    C --> I[D-005: Index and embeddings]
+    C --> G[D-007: Git commits in project folders]
+    C --> P[D-008: Permission and SIP limits]
+
+    U --> F[D-009: Menu bar face and states]
+    U --> H[D-006: Chat, citations, BYOK and Ollama]
+
+    T --> W
+    W --> S
+    S --> I
+    I --> H
+    G --> S
+
+    M[D-001: Diagram tool, Mermaid] --> T
+    M --> W
+    M --> S
+    M --> I
+    M --> H
+
+    click M "../decisions/D-001-diagram-tool.md" "D-001 decision file"
+```
+
+## Links
+
+Mermaid click works in some renderers. This list always works.
+
+| ID | Decision | Status | File |
+|---|---|---|---|
+| D-001 | Diagram tool | Locked | [D-001-diagram-tool.md](../decisions/D-001-diagram-tool.md) |
+| D-002 | OS level target | Open, next | File comes with the lock |
+| D-003 | Watcher at root scope | Open | File comes with the lock |
+| D-004 | Store, one SQLite file | Open | File comes with the lock |
+| D-005 | Index and embeddings | Open | File comes with the lock |
+| D-006 | Chat, citations, BYOK and Ollama | Open | File comes with the lock |
+| D-007 | Git commits in project folders | Open | File comes with the lock |
+| D-008 | Permission and SIP limits | Open | File comes with the lock |
+| D-009 | Menu bar face and states | Open | File comes with the lock |
+
+## How a decision joins the map
+
+1. We take one decision at a time.
+2. The decision gets one diagram in its own file.
+3. The scores go in the same file.
+4. Abhinav locks the decision.
+5. This map gains the link in the same commit.

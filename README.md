@@ -23,7 +23,8 @@ Init. Plan phase. No app code yet.
 ## Docs
 
 1. Plan v1: [plan-v1.md](plan-v1.md)
-2. Decisions: [docs/decisions](docs/decisions/)
+2. Repo map, with links to each decision: [docs/diagrams/repo-map.md](docs/diagrams/repo-map.md)
+3. Decisions: [docs/decisions](docs/decisions/)
 
 ## Working rules
 
