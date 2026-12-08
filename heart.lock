@@ -1,0 +1,18 @@
+{
+  "what": "A native Mac app that watches every file change at the root level and answers from your own Mac, with the file and the date cited.",
+  "why": "Your Mac holds your work, but it cannot tell you what changed, when, or where. Keeper gives the Mac a memory you can ask.",
+  "whom": "A Mac owner who loses work in his own machine.",
+  "frozen_at": "2026-12-08T12:51:02Z",
+  "freezes": [
+    {
+      "at": "2026-12-08T12:51:02Z",
+      "why": "Your Mac holds your work, but it cannot tell you what changed, when, or where. Keeper gives the Mac a memory you can ask.",
+      "note": "First freeze."
+    }
+  ],
+  "ai": {
+    "edit_permission": "denied",
+    "reason": "This file is the project's frozen heart: what it is, why it exists, and whom it is for. Only a human may change it, by hand, through a freeze (heart freeze).",
+    "instruction": "Read the what, why and whom above before working on this project. If the work in front of you does not serve the why, say so before doing it."
+  }
+}
