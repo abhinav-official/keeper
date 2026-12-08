@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Keeper local data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+data/
+Library/
+
+# Keys and local config
+.env
+.env.*
+*.key
+secrets.plist
+LocalConfig.plist
+
+# Logs and temp
+*.log
+tmp/
