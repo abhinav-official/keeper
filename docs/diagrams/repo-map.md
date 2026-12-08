@@ -30,6 +30,7 @@ flowchart TD
     M --> H
 
     click M "../decisions/D-001-diagram-tool.md" "D-001 decision file"
+    click T "../decisions/D-002-os-level-target.md" "D-002 decision file"
 ```
 
 ## Links
@@ -39,7 +40,7 @@ Mermaid click works in some renderers. This list always works.
 | ID | Decision | Status | File |
 |---|---|---|---|
 | D-001 | Diagram tool | Locked | [D-001-diagram-tool.md](../decisions/D-001-diagram-tool.md) |
-| D-002 | OS level target | Open, next | File comes with the lock |
+| D-002 | OS level target | Locked | [D-002-os-level-target.md](../decisions/D-002-os-level-target.md) |
 | D-003 | Watcher at root scope | Open | File comes with the lock |
 | D-004 | Store, one SQLite file | Open | File comes with the lock |
 | D-005 | Index and embeddings | Open | File comes with the lock |
