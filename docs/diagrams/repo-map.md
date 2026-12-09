@@ -33,6 +33,7 @@ flowchart TD
     click T "../decisions/D-002-os-level-target.md" "D-002 decision file"
     click W "../decisions/D-003-watcher-record.md" "D-003 decision file"
     click S "../decisions/D-004-store.md" "D-004 decision file"
+    click I "../decisions/D-005-index-embeddings.md" "D-005 decision file"
 ```
 
 ## Links
@@ -45,7 +46,7 @@ Mermaid click works in some renderers. This list always works.
 | D-002 | OS level target | Locked | [D-002-os-level-target.md](../decisions/D-002-os-level-target.md) |
 | D-003 | Watcher record model | Locked | [D-003-watcher-record.md](../decisions/D-003-watcher-record.md) |
 | D-004 | Store shape and write safety | Locked | [D-004-store.md](../decisions/D-004-store.md) |
-| D-005 | Index and embeddings | Open | File comes with the lock |
+| D-005 | Index and embeddings | Locked | [D-005-index-embeddings.md](../decisions/D-005-index-embeddings.md) |
 | D-006 | Chat, citations, BYOK and Ollama | Open | File comes with the lock |
 | D-007 | Git commits in project folders | Open | File comes with the lock |
 | D-008 | Permission and SIP limits | Open | File comes with the lock |
