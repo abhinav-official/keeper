@@ -39,3 +39,7 @@ Keeper sits on your Mac, watches every file change at the root level, and answer
 - A shipped end user LLM product, the open gap in Abhinav's record.
 - RAG at full quality: private corpus, live change data, cited answers.
 - Open source, in heartlock form: one job, one line, his name on it.
+
+## Decision updates
+
+- 9 Dec 2026, D-006: the chat default is Apple Foundation Models on the Mac. BYOK is an optional upgrade. Ollama is not a v1 route. Phase 3 reads with this change.
