@@ -8,3 +8,4 @@ The full tree stands in the repo map: [docs/diagrams/repo-map.md](../diagrams/re
 |---|---|---|---|---|
 | D-001 | Diagram tool | Mermaid in Markdown | Locked | 8 Dec 2026 |
 | D-002 | OS level target | Option C as target, option B as first step | Locked | 8 Dec 2026 |
+| D-003 | Watcher record model | Option B: full metadata, noise as counts, text on demand | Locked | 9 Dec 2026 |
