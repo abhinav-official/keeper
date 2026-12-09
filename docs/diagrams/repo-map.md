@@ -35,6 +35,9 @@ flowchart TD
     click S "../decisions/D-004-store.md" "D-004 decision file"
     click I "../decisions/D-005-index-embeddings.md" "D-005 decision file"
     click H "../decisions/D-006-chat.md" "D-006 decision file"
+    click G "../decisions/D-007-git-read.md" "D-007 decision file"
+    click P "../decisions/D-008-permissions.md" "D-008 decision file"
+    click F "../decisions/D-009-menu-bar-face.md" "D-009 decision file"
 ```
 
 ## Links
@@ -49,9 +52,10 @@ Mermaid click works in some renderers. This list always works.
 | D-004 | Store shape and write safety | Locked | [D-004-store.md](../decisions/D-004-store.md) |
 | D-005 | Index and embeddings | Locked | [D-005-index-embeddings.md](../decisions/D-005-index-embeddings.md) |
 | D-006 | Chat answer route | Locked | [D-006-chat.md](../decisions/D-006-chat.md) |
-| D-007 | Git commits in project folders | Open | File comes with the lock |
-| D-008 | Permission and SIP limits | Open | File comes with the lock |
-| D-009 | Menu bar face and states | Open | File comes with the lock |
+| D-007 | Git read depth | Locked | [D-007-git-read.md](../decisions/D-007-git-read.md) |
+| D-008 | Permission ask and sight limits | Locked | [D-008-permissions.md](../decisions/D-008-permissions.md) |
+| D-009 | Menu bar face and states | Locked | [D-009-menu-bar-face.md](../decisions/D-009-menu-bar-face.md) |
+| D-010 | Chat interface | Open, next | File comes with the lock |
 
 ## How a decision joins the map
 

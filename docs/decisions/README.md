@@ -12,3 +12,6 @@ The full tree stands in the repo map: [docs/diagrams/repo-map.md](../diagrams/re
 | D-004 | Store shape and write safety | Option A: one SQLite file, WAL, batched writes, backup copy | Locked | 9 Dec 2026 |
 | D-005 | Index and embeddings | Option A: MiniLM-L6-v2 in app, sqlite-vec, FTS5 hybrid | Locked | 9 Dec 2026 |
 | D-006 | Chat answer route | Option C: Apple Foundation Models default, BYOK as upgrade | Locked | 9 Dec 2026 |
+| D-007 | Git read depth | Option B: commits, plus files touched, no diff text | Locked | 9 Dec 2026 |
+| D-008 | Permission ask and sight limits | Option D: full ask at first run, plus a live cannot see panel | Locked | 9 Dec 2026 |
+| D-009 | Menu bar face and states | Option A: owl face, still at rest, in motion at work | Locked | 9 Dec 2026 |
