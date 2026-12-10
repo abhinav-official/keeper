@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S1: App skeleton, built (Review) |
-| Next step | S2: Watcher at level B |
+| Current step | S2: Watcher at level B (Next) |
+| Next step | S3: Store |
 | Block | None |
-| Last proof | S1 commit 2874ee0; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: LSUIElement=true, process visible:false/background only:true, 10 Dec 2026 |
+| Last proof | S1 done: commit 2874ee0; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: LSUIElement=true, process visible:false/background only:true, 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -53,9 +53,7 @@ No card.
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | Commit 2874ee0; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
+No card.
 
 ## Done
 
@@ -63,3 +61,4 @@ No card.
 |---|---|---|
 | P1 | Decisions D-001 to D-011 locked | Commits e3c406e to the D-011 lock commit, each read back from GitHub |
 | S0 | Setup: Mac clone pulled, Zed and OpenCode verified | Mac HEAD a9d54b9 read in the Zed keeper terminal; OpenCode project popupbutton read as keeper on main, 10 Dec 2026 |
+| S1 | App skeleton: native menu bar app, owl face, empty floating panel | Commit 2874ee0; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
