@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S2: Watcher at level B (Review) |
-| Next step | S3: Store |
+| Current step | S3: Store (Next) |
+| Next step | S4 |
 | Block | None |
-| Last proof | S2: commit bfdd29c; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
+| Last proof | S2 done: commit bfdd29c; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -31,13 +31,12 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
+| S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
 | S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
 | S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | None yet |
 | S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | None yet |
@@ -52,9 +51,7 @@ No card.
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | Commit bfdd29c; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures). Smoke: built app launched (LSUIElement accessory), process stayed alive after creating/removing a scoped user-temp file (`$TMPDIR/keeper-s2-smoke.txt`), then quit cleanly; `noise-rules.json` bundled in app Resources. Routing proof by tests: user file => full record (path/time/size change, appName=nil), noise => count only, metadata-only size read (no file text read). |
+No card.
 
 ## Done
 
@@ -63,3 +60,4 @@ No card.
 | P1 | Decisions D-001 to D-011 locked | Commits e3c406e to the D-011 lock commit, each read back from GitHub |
 | S0 | Setup: Mac clone pulled, Zed and OpenCode verified | Mac HEAD a9d54b9 read in the Zed keeper terminal; OpenCode project popupbutton read as keeper on main, 10 Dec 2026 |
 | S1 | App skeleton: native menu bar app, owl face, empty floating panel | Commit 2874ee0; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
+| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | Commit bfdd29c; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures). Smoke: built app launched (LSUIElement accessory), process stayed alive after creating/removing a scoped user-temp file (`$TMPDIR/keeper-s2-smoke.txt`), then quit cleanly; `noise-rules.json` bundled in app Resources. Routing proof by tests: user file => full record (path/time/size change, appName=nil), noise => count only, metadata-only size read (no file text read). |
