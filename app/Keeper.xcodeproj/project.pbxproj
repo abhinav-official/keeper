@@ -17,6 +17,22 @@
 		A10000010000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* Assets.xcassets */; };
 		A10000010000000000000009 /* PanelControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000009 /* PanelControllerTests.swift */; };
 		A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* ConversationViewModelTests.swift */; };
+		B10000010000000000000001 /* ChangeEventKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* ChangeEventKind.swift */; };
+		B10000010000000000000002 /* ChangeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000002 /* ChangeRecord.swift */; };
+		B10000010000000000000003 /* NoiseCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000003 /* NoiseCount.swift */; };
+		B10000010000000000000004 /* NoiseRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000004 /* NoiseRules.swift */; };
+		B10000010000000000000005 /* NoiseRuleMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000005 /* NoiseRuleMatcher.swift */; };
+		B10000010000000000000006 /* WatchScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000006 /* WatchScope.swift */; };
+		B10000010000000000000007 /* WatcherEventSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000007 /* WatcherEventSink.swift */; };
+		B10000010000000000000008 /* InMemoryWatcherSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000008 /* InMemoryWatcherSink.swift */; };
+		B10000010000000000000009 /* FileMetadataReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000009 /* FileMetadataReader.swift */; };
+		B1000001000000000000000A /* FSEventsStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001000000000000000A /* FSEventsStream.swift */; };
+		B1000001000000000000000B /* FileWatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001000000000000000B /* FileWatcherService.swift */; };
+		B10000010000000000000011 /* ChangeRecordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000011 /* ChangeRecordTests.swift */; };
+		B10000010000000000000012 /* NoiseRuleMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000012 /* NoiseRuleMatcherTests.swift */; };
+		B10000010000000000000013 /* WatchScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000013 /* WatchScopeTests.swift */; };
+		B10000010000000000000014 /* FileWatcherServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000014 /* FileWatcherServiceTests.swift */; };
+		B10000010000000000000020 /* noise-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000020 /* noise-rules.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +60,22 @@
 		A2000001000000000000000C /* Keeper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keeper.entitlements; sourceTree = "<group>"; };
 		A2000001000000000000000D /* Keeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000001000000000000000E /* KeeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000010000000000000001 /* ChangeEventKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeEventKind.swift; sourceTree = "<group>"; };
+		B20000010000000000000002 /* ChangeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeRecord.swift; sourceTree = "<group>"; };
+		B20000010000000000000003 /* NoiseCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseCount.swift; sourceTree = "<group>"; };
+		B20000010000000000000004 /* NoiseRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseRules.swift; sourceTree = "<group>"; };
+		B20000010000000000000005 /* NoiseRuleMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseRuleMatcher.swift; sourceTree = "<group>"; };
+		B20000010000000000000006 /* WatchScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScope.swift; sourceTree = "<group>"; };
+		B20000010000000000000007 /* WatcherEventSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatcherEventSink.swift; sourceTree = "<group>"; };
+		B20000010000000000000008 /* InMemoryWatcherSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryWatcherSink.swift; sourceTree = "<group>"; };
+		B20000010000000000000009 /* FileMetadataReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileMetadataReader.swift; sourceTree = "<group>"; };
+		B2000001000000000000000A /* FSEventsStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSEventsStream.swift; sourceTree = "<group>"; };
+		B2000001000000000000000B /* FileWatcherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherService.swift; sourceTree = "<group>"; };
+		B20000010000000000000011 /* ChangeRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeRecordTests.swift; sourceTree = "<group>"; };
+		B20000010000000000000012 /* NoiseRuleMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseRuleMatcherTests.swift; sourceTree = "<group>"; };
+		B20000010000000000000013 /* WatchScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScopeTests.swift; sourceTree = "<group>"; };
+		B20000010000000000000014 /* FileWatcherServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherServiceTests.swift; sourceTree = "<group>"; };
+		B20000010000000000000020 /* noise-rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = noise-rules.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +115,8 @@
 				A20000010000000000000005 /* ConversationView.swift */,
 				A20000010000000000000006 /* ConversationViewModel.swift */,
 				A20000010000000000000007 /* OwlFace.swift */,
+				B60000010000000000000001 /* Watcher */,
+				B60000010000000000000002 /* Config */,
 				A20000010000000000000008 /* Assets.xcassets */,
 				A2000001000000000000000B /* Info.plist */,
 				A2000001000000000000000C /* Keeper.entitlements */,
@@ -95,6 +129,10 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				B20000010000000000000011 /* ChangeRecordTests.swift */,
+				B20000010000000000000012 /* NoiseRuleMatcherTests.swift */,
+				B20000010000000000000013 /* WatchScopeTests.swift */,
+				B20000010000000000000014 /* FileWatcherServiceTests.swift */,
 			);
 			path = KeeperTests;
 			sourceTree = "<group>";
@@ -106,6 +144,32 @@
 				A2000001000000000000000E /* KeeperTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B60000010000000000000001 /* Watcher */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* ChangeEventKind.swift */,
+				B20000010000000000000002 /* ChangeRecord.swift */,
+				B20000010000000000000003 /* NoiseCount.swift */,
+				B20000010000000000000004 /* NoiseRules.swift */,
+				B20000010000000000000005 /* NoiseRuleMatcher.swift */,
+				B20000010000000000000006 /* WatchScope.swift */,
+				B20000010000000000000007 /* WatcherEventSink.swift */,
+				B20000010000000000000008 /* InMemoryWatcherSink.swift */,
+				B20000010000000000000009 /* FileMetadataReader.swift */,
+				B2000001000000000000000A /* FSEventsStream.swift */,
+				B2000001000000000000000B /* FileWatcherService.swift */,
+			);
+			path = Watcher;
+			sourceTree = "<group>";
+		};
+		B60000010000000000000002 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000020 /* noise-rules.json */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -190,6 +254,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000010000000000000008 /* Assets.xcassets in Resources */,
+				B10000010000000000000020 /* noise-rules.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -214,6 +279,17 @@
 				A10000010000000000000005 /* ConversationView.swift in Sources */,
 				A10000010000000000000006 /* ConversationViewModel.swift in Sources */,
 				A10000010000000000000007 /* OwlFace.swift in Sources */,
+				B10000010000000000000001 /* ChangeEventKind.swift in Sources */,
+				B10000010000000000000002 /* ChangeRecord.swift in Sources */,
+				B10000010000000000000003 /* NoiseCount.swift in Sources */,
+				B10000010000000000000004 /* NoiseRules.swift in Sources */,
+				B10000010000000000000005 /* NoiseRuleMatcher.swift in Sources */,
+				B10000010000000000000006 /* WatchScope.swift in Sources */,
+				B10000010000000000000007 /* WatcherEventSink.swift in Sources */,
+				B10000010000000000000008 /* InMemoryWatcherSink.swift in Sources */,
+				B10000010000000000000009 /* FileMetadataReader.swift in Sources */,
+				B1000001000000000000000A /* FSEventsStream.swift in Sources */,
+				B1000001000000000000000B /* FileWatcherService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -223,6 +299,10 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				B10000010000000000000011 /* ChangeRecordTests.swift in Sources */,
+				B10000010000000000000012 /* NoiseRuleMatcherTests.swift in Sources */,
+				B10000010000000000000013 /* WatchScopeTests.swift in Sources */,
+				B10000010000000000000014 /* FileWatcherServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

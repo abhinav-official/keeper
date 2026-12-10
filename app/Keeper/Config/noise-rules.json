@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "apple-user-caches",
+      "name": "Apple user caches",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Caches/"
+    },
+    {
+      "id": "apple-system-logs",
+      "name": "Apple user logs",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Logs/"
+    },
+    {
+      "id": "browser-cache-chrome",
+      "name": "Google Chrome cache",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Caches/Google/Chrome/"
+    },
+    {
+      "id": "browser-cache-safari",
+      "name": "Safari cache",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Containers/com.apple.Safari/Data/Library/Caches/"
+    },
+    {
+      "id": "xcode-derived-data",
+      "name": "Xcode DerivedData",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Developer/Xcode/DerivedData/"
+    },
+    {
+      "id": "xcode-module-cache",
+      "name": "Xcode module cache",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/"
+    },
+    {
+      "id": "git-objects",
+      "name": "Git object store churn",
+      "matchType": "glob",
+      "pattern": "**/.git/objects/**"
+    },
+    {
+      "id": "node-modules",
+      "name": "Node modules dependency churn",
+      "matchType": "glob",
+      "pattern": "**/node_modules/**"
+    },
+    {
+      "id": "swiftpm-build",
+      "name": "SwiftPM build artifacts",
+      "matchType": "glob",
+      "pattern": "**/.build/**"
+    }
+  ]
+}
