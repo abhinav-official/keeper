@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (implementation in Review; CTO verify next) |
+| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (finishing: link real ONNX Runtime + real MiniLM embedder) |
 | Next step | CTO verification of S5, then S6 plan |
 | Block | None |
-| Last proof | S5: (commit hash recorded by CTO from GitHub; not written here) `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (75 tests, 0 failures, 0 skipped; includes prior 48 + 27 S5 tests). Smoke (real sqlite-vec/FTS5 C harness + real XCTest host pipeline): vec0_create=0 fts_create=0 vec_insert_step=101(SQLITE_DONE=101) fts_match_count=1 vec_query rowid=1 distance=0.0; index pipeline smoke status=indexed indexed_files=1 chunks=1 fts_hits=1 vec_hits=1 hybrid_hits=1; after_change chunks=1; after_delete chunks=0 file_status=missing. |
+| Last proof | Prior S5 landing (see Review history in git): build/tests green but ORT not linked; embedder did not produce real vectors. Finishing now. |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -44,13 +44,13 @@ No card.
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | Linking real ONNX Runtime (vendored, pinned) and wiring real MiniLM inference; proof pending. |
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | Plan: `docs/plans/S5-index-plan.md`. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (75 tests, 0 failures, 0 skipped; 48 prior + 27 S5). Smoke (real): sqlite-vec+FTS5 same DB vec0_create=0 fts_create=0 vec_insert_step=101(SQLITE_DONE=101) fts_match_count=1 vec_query rowid=1 distance=0.0; pipeline status=indexed indexed_files=1 chunks=1 fts_hits=1 vec_hits=1 hybrid_hits=1; after_change chunks=1; after_delete chunks=0 file_status=missing. Deps: sqlite-vec 0.1.6 amalgamation (vendored C). MiniLM assets bundled (model_quantized.onnx ~22MB + vocab/tokenizer files) with 256-token WordPiece tokenizer; ORT runtime not linked in this build so embedder fails explicitly (model unavailable, no silent swap) while deterministic embedder proves full index/search pipeline. |
+No card.
 
 ## Done
 
