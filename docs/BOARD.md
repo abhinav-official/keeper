@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S0: Setup, in Doing |
-| Next step | S1: App skeleton |
+| Current step | S1: App skeleton, plan run in OpenCode |
+| Next step | S1 plan review |
 | Block | None |
-| Last proof | D-001 to D-011 locked, 10 Dec 2026 |
+| Last proof | S0 done: Mac clone at a9d54b9, OpenCode keeper session verified, 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -50,9 +50,7 @@ flowchart LR
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S0 | Setup: pull the Mac clone to the remote head, verify Zed and the OpenCode keeper session | D-011 | In progress, 10 Dec 2026 |
+No card. The OpenCode agent moves S1 here with its plan commit.
 
 ## Review
 
@@ -63,3 +61,4 @@ No card.
 | Card | Step | Proof |
 |---|---|---|
 | P1 | Decisions D-001 to D-011 locked | Commits e3c406e to the D-011 lock commit, each read back from GitHub |
+| S0 | Setup: Mac clone pulled, Zed and OpenCode verified | Mac HEAD a9d54b9 read in the Zed keeper terminal; OpenCode project popupbutton read as keeper on main, 10 Dec 2026 |
