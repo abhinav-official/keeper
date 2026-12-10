@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S1: App skeleton, plan run in OpenCode |
-| Next step | S1 plan review |
+| Current step | S1: App skeleton, plan written (Doing) |
+| Next step | S2: Watcher at level B |
 | Block | None |
-| Last proof | S0 done: Mac clone at a9d54b9, OpenCode keeper session verified, 10 Dec 2026 |
+| Last proof | S1 plan in docs/plans/S1-skeleton-plan.md, 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -31,13 +31,12 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | None yet |
+| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | None yet |
 | S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
 | S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
 | S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
@@ -50,7 +49,9 @@ flowchart LR
 
 ## Doing
 
-No card. The OpenCode agent moves S1 here with its plan commit.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | Plan: docs/plans/S1-skeleton-plan.md (this commit), 10 Dec 2026 |
 
 ## Review
 
