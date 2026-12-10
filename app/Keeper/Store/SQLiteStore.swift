@@ -1,0 +1,444 @@
+import Foundation
+import SQLite3
+
+private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+
+enum SQLiteStoreError: Error, LocalizedError, Equatable {
+    case openFailed(String)
+    case pragmaFailed(String)
+    case migrationFailed(String)
+    case prepareFailed(String)
+    case stepFailed(String)
+    case transactionFailed(String)
+    case backupFailed(String)
+    case closed
+
+    var errorDescription: String? {
+        switch self {
+        case .openFailed(let msg): return "SQLite open failed: \(msg)"
+        case .pragmaFailed(let msg): return "SQLite pragma failed: \(msg)"
+        case .migrationFailed(let msg): return "SQLite migration failed: \(msg)"
+        case .prepareFailed(let msg): return "SQLite prepare failed: \(msg)"
+        case .stepFailed(let msg): return "SQLite step failed: \(msg)"
+        case .transactionFailed(let msg): return "SQLite transaction failed: \(msg)"
+        case .backupFailed(let msg): return "SQLite backup failed: \(msg)"
+        case .closed: return "SQLite store is closed"
+        }
+    }
+}
+
+final class SQLiteStore: @unchecked Sendable {
+    let paths: StorePaths
+    private let queue: DispatchQueue
+    private let queueKey = DispatchSpecificKey<UInt8>()
+    private var db: OpaquePointer?
+    private var isOpenFlag = false
+
+    init(paths: StorePaths, queueLabel: String = "keeper.store.db") {
+        self.paths = paths
+        self.queue = DispatchQueue(label: queueLabel)
+        queue.setSpecific(key: queueKey, value: 1)
+    }
+
+    deinit {
+        if isOpenFlag {
+            if DispatchQueue.getSpecific(key: queueKey) != nil {
+                sqlite3_close(db)
+                db = nil
+                isOpenFlag = false
+            } else {
+                queue.sync {
+                    sqlite3_close(db)
+                    db = nil
+                    isOpenFlag = false
+                }
+            }
+        }
+    }
+
+    func open() throws {
+        try sync {
+            guard !isOpenFlag else { return }
+            try paths.ensureDirectoryExists()
+
+            var handle: OpaquePointer?
+            let flags = SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
+            let result = sqlite3_open_v2(paths.databaseURL.path, &handle, flags, nil)
+            guard result == SQLITE_OK, let handle else {
+                let msg = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown error"
+                if let handle { sqlite3_close(handle) }
+                throw SQLiteStoreError.openFailed(msg)
+            }
+            db = handle
+            isOpenFlag = true
+
+            do {
+                try applyPragmas()
+                try runMigrations()
+            } catch {
+                sqlite3_close(handle)
+                db = nil
+                isOpenFlag = false
+                throw error
+            }
+        }
+    }
+
+    func close() {
+        sync {
+            guard isOpenFlag else { return }
+            sqlite3_close(db)
+            db = nil
+            isOpenFlag = false
+        }
+    }
+
+    func closeWithoutFlushForTesting() {
+        // Simulates abrupt loss of process after a committed state; callers must not use for normal shutdown.
+        close()
+    }
+
+    var isOpen: Bool {
+        sync { isOpenFlag }
+    }
+
+    func journalMode() throws -> String {
+        try sync {
+            try requireOpen()
+            return try scalarString(sql: "PRAGMA journal_mode;") ?? ""
+        }
+    }
+
+    func tableExists(_ name: String) throws -> Bool {
+        try sync {
+            try requireOpen()
+            let stmt = try prepare(sql: "SELECT name FROM sqlite_master WHERE type='table' AND name = ?;")
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, name)
+            return sqlite3_step(stmt) == SQLITE_ROW
+        }
+    }
+
+    func eventCount() throws -> Int {
+        try sync {
+            try requireOpen()
+            return try scalarInt(sql: "SELECT COUNT(*) FROM events;")
+        }
+    }
+
+    func noiseCount() throws -> Int {
+        try sync {
+            try requireOpen()
+            return try scalarInt(sql: "SELECT COUNT(*) FROM noise_counts;")
+        }
+    }
+
+    func fetchEvents(limit: Int = 500) throws -> [EventRow] {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT id, path, event_time, event_kind, size_bytes_after, size_change, app_name, recorded_at
+            FROM events
+            ORDER BY event_time DESC, rowid DESC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_int(stmt, 1, Int32(limit))
+
+            var rows: [EventRow] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                rows.append(EventRow(
+                    id: columnText(stmt, 0) ?? "",
+                    path: columnText(stmt, 1) ?? "",
+                    eventTime: sqlite3_column_double(stmt, 2),
+                    eventKind: columnText(stmt, 3) ?? "",
+                    sizeBytesAfter: columnInt64Optional(stmt, 4),
+                    sizeChange: columnInt64Optional(stmt, 5),
+                    appName: columnText(stmt, 6),
+                    recordedAt: sqlite3_column_double(stmt, 7)
+                ))
+            }
+            return rows
+        }
+    }
+
+    func fetchNoiseCounts(limit: Int = 500) throws -> [NoiseCountRow] {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT rule_id, rule_name, event_time, count, recorded_at
+            FROM noise_counts
+            ORDER BY event_time DESC, id DESC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_int(stmt, 1, Int32(limit))
+
+            var rows: [NoiseCountRow] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                rows.append(NoiseCountRow(
+                    ruleID: columnText(stmt, 0) ?? "",
+                    ruleName: columnText(stmt, 1) ?? "",
+                    eventTime: sqlite3_column_double(stmt, 2),
+                    count: Int(sqlite3_column_int64(stmt, 3)),
+                    recordedAt: sqlite3_column_double(stmt, 4)
+                ))
+            }
+            return rows
+        }
+    }
+
+    func insertBatch(events: [EventRow], noiseCounts: [NoiseCountRow]) throws {
+        guard !events.isEmpty || !noiseCounts.isEmpty else { return }
+        try sync {
+            try requireOpen()
+            try execute(sql: "BEGIN IMMEDIATE TRANSACTION;")
+            do {
+                try insertEvents(events)
+                try insertNoiseCounts(noiseCounts)
+                try execute(sql: "COMMIT TRANSACTION;")
+            } catch {
+                _ = try? execute(sql: "ROLLBACK TRANSACTION;")
+                throw error
+            }
+        }
+    }
+
+    func checkpoint(mode: Int32 = SQLITE_CHECKPOINT_PASSIVE) throws {
+        try sync {
+            try requireOpen()
+            let result = sqlite3_wal_checkpoint_v2(db, nil, mode, nil, nil)
+            guard result == SQLITE_OK else {
+                throw SQLiteStoreError.pragmaFailed(errorMessage())
+            }
+        }
+    }
+
+    func backup() throws {
+        try sync {
+            try requireOpen()
+            try paths.ensureDirectoryExists()
+            let fm = FileManager.default
+            let backupURL = paths.backupURL
+            let tempURL = backupURL.deletingLastPathComponent().appendingPathComponent(backupURL.lastPathComponent + ".tmp")
+
+            if fm.fileExists(atPath: tempURL.path) {
+                try fm.removeItem(at: tempURL)
+            }
+
+            var dest: OpaquePointer?
+            let flags = SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
+            let openResult = sqlite3_open_v2(tempURL.path, &dest, flags, nil)
+            guard openResult == SQLITE_OK, let dest else {
+                let msg = dest.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown error"
+                if let dest { sqlite3_close(dest) }
+                throw SQLiteStoreError.backupFailed(msg)
+            }
+
+            let backupObj = sqlite3_backup_init(dest, "main", db, "main")
+            guard let backupObj else {
+                let msg = String(cString: sqlite3_errmsg(dest))
+                sqlite3_close(dest)
+                throw SQLiteStoreError.backupFailed(msg)
+            }
+
+            let stepResult = sqlite3_backup_step(backupObj, -1)
+            let finishResult = sqlite3_backup_finish(backupObj)
+            let closeResult = sqlite3_close(dest)
+
+            guard stepResult == SQLITE_DONE else {
+                try? fm.removeItem(at: tempURL)
+                throw SQLiteStoreError.backupFailed("backup step failed: \(stepResult)")
+            }
+            guard finishResult == SQLITE_OK else {
+                try? fm.removeItem(at: tempURL)
+                throw SQLiteStoreError.backupFailed("backup finish failed: \(finishResult)")
+            }
+            guard closeResult == SQLITE_OK else {
+                try? fm.removeItem(at: tempURL)
+                throw SQLiteStoreError.backupFailed("backup close failed: \(closeResult)")
+            }
+
+            if fm.fileExists(atPath: backupURL.path) {
+                _ = try fm.replaceItemAt(backupURL, withItemAt: tempURL)
+            } else {
+                try fm.moveItem(at: tempURL, to: backupURL)
+            }
+        }
+    }
+
+    // MARK: - Private
+
+    private func sync<T>(_ work: () throws -> T) rethrows -> T {
+        if DispatchQueue.getSpecific(key: queueKey) != nil {
+            return try work()
+        }
+        return try queue.sync(execute: work)
+    }
+
+    private func requireOpen() throws {
+        guard isOpenFlag, db != nil else { throw SQLiteStoreError.closed }
+    }
+
+    private func applyPragmas() throws {
+        let mode = try scalarString(sql: "PRAGMA journal_mode=WAL;")
+        guard mode?.lowercased() == "wal" else {
+            throw SQLiteStoreError.pragmaFailed("journal_mode was not wal (got \(mode ?? "nil"))")
+        }
+        try execute(sql: "PRAGMA synchronous=NORMAL;")
+        try execute(sql: "PRAGMA foreign_keys=ON;")
+        try execute(sql: "PRAGMA busy_timeout=5000;")
+    }
+
+    private func runMigrations() throws {
+        try execute(sql: "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at REAL NOT NULL);")
+        let applied = try appliedVersions()
+        let versions = StoreSchema.migrations.keys.sorted()
+        for version in versions {
+            guard !applied.contains(version) else { continue }
+            guard let sql = StoreSchema.migrations[version] else { continue }
+            try execute(sql: "BEGIN IMMEDIATE TRANSACTION;")
+            do {
+                try execute(sql: sql)
+                try execute(sql: "INSERT INTO schema_migrations(version, applied_at) VALUES (\(version), \(Date().timeIntervalSince1970));")
+                try execute(sql: "COMMIT TRANSACTION;")
+            } catch {
+                _ = try? execute(sql: "ROLLBACK TRANSACTION;")
+                throw SQLiteStoreError.migrationFailed("v\(version): \(error)")
+            }
+        }
+    }
+
+    private func appliedVersions() throws -> Set<Int> {
+        let stmt = try prepare(sql: "SELECT version FROM schema_migrations;")
+        defer { sqlite3_finalize(stmt) }
+        var versions: Set<Int> = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            versions.insert(Int(sqlite3_column_int64(stmt, 0)))
+        }
+        return versions
+    }
+
+    private func insertEvents(_ events: [EventRow]) throws {
+        guard !events.isEmpty else { return }
+        let sql = """
+        INSERT OR REPLACE INTO events
+        (id, path, event_time, event_kind, size_bytes_after, size_change, app_name, recorded_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+
+        for row in events {
+            sqlite3_reset(stmt)
+            sqlite3_clear_bindings(stmt)
+            bindText(stmt, 1, row.id)
+            bindText(stmt, 2, row.path)
+            sqlite3_bind_double(stmt, 3, row.eventTime)
+            bindText(stmt, 4, row.eventKind)
+            bindInt64Optional(stmt, 5, row.sizeBytesAfter)
+            bindInt64Optional(stmt, 6, row.sizeChange)
+            bindTextOptional(stmt, 7, row.appName)
+            sqlite3_bind_double(stmt, 8, row.recordedAt)
+            let result = sqlite3_step(stmt)
+            guard result == SQLITE_DONE else {
+                throw SQLiteStoreError.stepFailed(errorMessage())
+            }
+        }
+    }
+
+    private func insertNoiseCounts(_ rows: [NoiseCountRow]) throws {
+        guard !rows.isEmpty else { return }
+        let sql = """
+        INSERT INTO noise_counts (rule_id, rule_name, event_time, count, recorded_at)
+        VALUES (?, ?, ?, ?, ?);
+        """
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+
+        for row in rows {
+            sqlite3_reset(stmt)
+            sqlite3_clear_bindings(stmt)
+            bindText(stmt, 1, row.ruleID)
+            bindText(stmt, 2, row.ruleName)
+            sqlite3_bind_double(stmt, 3, row.eventTime)
+            sqlite3_bind_int64(stmt, 4, Int64(row.count))
+            sqlite3_bind_double(stmt, 5, row.recordedAt)
+            let result = sqlite3_step(stmt)
+            guard result == SQLITE_DONE else {
+                throw SQLiteStoreError.stepFailed(errorMessage())
+            }
+        }
+    }
+
+    private func prepare(sql: String) throws -> OpaquePointer {
+        var stmt: OpaquePointer?
+        let result = sqlite3_prepare_v2(db, sql, -1, &stmt, nil)
+        guard result == SQLITE_OK, let stmt else {
+            throw SQLiteStoreError.prepareFailed(errorMessage())
+        }
+        return stmt
+    }
+
+    private func execute(sql: String) throws {
+        var errorPointer: UnsafeMutablePointer<Int8>?
+        let result = sqlite3_exec(db, sql, nil, nil, &errorPointer)
+        if result != SQLITE_OK {
+            let message = errorPointer.map { String(cString: $0) } ?? errorMessage()
+            if let errorPointer { sqlite3_free(errorPointer) }
+            throw SQLiteStoreError.stepFailed(message)
+        }
+    }
+
+    private func scalarString(sql: String) throws -> String? {
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_ROW else { return nil }
+        return columnText(stmt, 0)
+    }
+
+    private func scalarInt(sql: String) throws -> Int {
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_ROW else { return 0 }
+        return Int(sqlite3_column_int64(stmt, 0))
+    }
+
+    private func bindText(_ stmt: OpaquePointer, _ index: Int32, _ value: String) {
+        sqlite3_bind_text(stmt, index, (value as NSString).utf8String, -1, SQLITE_TRANSIENT)
+    }
+
+    private func bindTextOptional(_ stmt: OpaquePointer, _ index: Int32, _ value: String?) {
+        if let value {
+            bindText(stmt, index, value)
+        } else {
+            sqlite3_bind_null(stmt, index)
+        }
+    }
+
+    private func bindInt64Optional(_ stmt: OpaquePointer, _ index: Int32, _ value: Int64?) {
+        if let value {
+            sqlite3_bind_int64(stmt, index, value)
+        } else {
+            sqlite3_bind_null(stmt, index)
+        }
+    }
+
+    private func columnText(_ stmt: OpaquePointer, _ index: Int32) -> String? {
+        guard sqlite3_column_type(stmt, index) != SQLITE_NULL else { return nil }
+        guard let cString = sqlite3_column_text(stmt, index) else { return nil }
+        return String(cString: cString)
+    }
+
+    private func columnInt64Optional(_ stmt: OpaquePointer, _ index: Int32) -> Int64? {
+        guard sqlite3_column_type(stmt, index) != SQLITE_NULL else { return nil }
+        return sqlite3_column_int64(stmt, index)
+    }
+
+    private func errorMessage() -> String {
+        guard let db else { return "unknown sqlite error" }
+        return String(cString: sqlite3_errmsg(db))
+    }
+}

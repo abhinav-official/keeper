@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S3: Store (Doing, plan only) |
+| Current step | S3: Store (Review) |
 | Next step | S4: Permission ask and "What Keeper cannot see" panel |
 | Block | None |
-| Last proof | S2 done: commit bfdd29c; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
+| Last proof | S3: 3181390; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (33 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests; 0 failures). Smoke: built Debug app launched, touched temp files in watched scope (`$TMPDIR/keeper-s3-smoke*.txt`), clean quit via `osascript quit app "Keeper"`; `sqlite3 ~/Library/Application\ Support/Keeper/keeper.sqlite "PRAGMA journal_mode; SELECT count(*) FROM events; SELECT count(*) FROM noise_counts;"` => `wal`, `440`, `24`; backup file existed at `~/Library/Application Support/Keeper/keeper.backup.sqlite` (220K) alongside `keeper.sqlite`. |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -47,13 +47,13 @@ flowchart LR
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | Plan only: docs/plans/S3-store-plan.md (this commit). No app code yet. |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | 3181390; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (33 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests; 0 failures). Smoke: built Debug app launched, touched temp files in watched scope, clean quit; `sqlite3 ~/Library/Application\ Support/Keeper/keeper.sqlite "PRAGMA journal_mode; SELECT count(*) FROM events; SELECT count(*) FROM noise_counts;"` => `wal`, `440`, `24`; backup `keeper.backup.sqlite` present. No app code outside store wiring; no indexing/chat/permission UI/snapshot capture. |
 
 ## Done
 

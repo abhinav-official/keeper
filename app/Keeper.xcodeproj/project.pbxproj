@@ -33,6 +33,15 @@
 		B10000010000000000000013 /* WatchScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000013 /* WatchScopeTests.swift */; };
 		B10000010000000000000014 /* FileWatcherServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000014 /* FileWatcherServiceTests.swift */; };
 		B10000010000000000000020 /* noise-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000020 /* noise-rules.json */; };
+		C10000010000000000000001 /* StorePaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000001 /* StorePaths.swift */; };
+		C10000010000000000000002 /* StoreSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000002 /* StoreSchema.swift */; };
+		C10000010000000000000003 /* StoreRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000003 /* StoreRow.swift */; };
+		C10000010000000000000004 /* StoreStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000004 /* StoreStatus.swift */; };
+		C10000010000000000000005 /* SQLiteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000005 /* SQLiteStore.swift */; };
+		C10000010000000000000006 /* SQLiteStoreSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000006 /* SQLiteStoreSink.swift */; };
+		C10000010000000000000011 /* SQLiteStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000011 /* SQLiteStoreTests.swift */; };
+		C10000010000000000000012 /* SQLiteStoreSinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000012 /* SQLiteStoreSinkTests.swift */; };
+		C10000010000000000000013 /* StoreBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000013 /* StoreBackupTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +85,15 @@
 		B20000010000000000000013 /* WatchScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScopeTests.swift; sourceTree = "<group>"; };
 		B20000010000000000000014 /* FileWatcherServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherServiceTests.swift; sourceTree = "<group>"; };
 		B20000010000000000000020 /* noise-rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = noise-rules.json; sourceTree = "<group>"; };
+		C20000010000000000000001 /* StorePaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePaths.swift; sourceTree = "<group>"; };
+		C20000010000000000000002 /* StoreSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreSchema.swift; sourceTree = "<group>"; };
+		C20000010000000000000003 /* StoreRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRow.swift; sourceTree = "<group>"; };
+		C20000010000000000000004 /* StoreStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreStatus.swift; sourceTree = "<group>"; };
+		C20000010000000000000005 /* SQLiteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStore.swift; sourceTree = "<group>"; };
+		C20000010000000000000006 /* SQLiteStoreSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStoreSink.swift; sourceTree = "<group>"; };
+		C20000010000000000000011 /* SQLiteStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStoreTests.swift; sourceTree = "<group>"; };
+		C20000010000000000000012 /* SQLiteStoreSinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStoreSinkTests.swift; sourceTree = "<group>"; };
+		C20000010000000000000013 /* StoreBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackupTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,6 +134,7 @@
 				A20000010000000000000006 /* ConversationViewModel.swift */,
 				A20000010000000000000007 /* OwlFace.swift */,
 				B60000010000000000000001 /* Watcher */,
+				C60000010000000000000001 /* Store */,
 				B60000010000000000000002 /* Config */,
 				A20000010000000000000008 /* Assets.xcassets */,
 				A2000001000000000000000B /* Info.plist */,
@@ -133,6 +152,9 @@
 				B20000010000000000000012 /* NoiseRuleMatcherTests.swift */,
 				B20000010000000000000013 /* WatchScopeTests.swift */,
 				B20000010000000000000014 /* FileWatcherServiceTests.swift */,
+				C20000010000000000000011 /* SQLiteStoreTests.swift */,
+				C20000010000000000000012 /* SQLiteStoreSinkTests.swift */,
+				C20000010000000000000013 /* StoreBackupTests.swift */,
 			);
 			path = KeeperTests;
 			sourceTree = "<group>";
@@ -162,6 +184,19 @@
 				B2000001000000000000000B /* FileWatcherService.swift */,
 			);
 			path = Watcher;
+			sourceTree = "<group>";
+		};
+		C60000010000000000000001 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				C20000010000000000000001 /* StorePaths.swift */,
+				C20000010000000000000002 /* StoreSchema.swift */,
+				C20000010000000000000003 /* StoreRow.swift */,
+				C20000010000000000000004 /* StoreStatus.swift */,
+				C20000010000000000000005 /* SQLiteStore.swift */,
+				C20000010000000000000006 /* SQLiteStoreSink.swift */,
+			);
+			path = Store;
 			sourceTree = "<group>";
 		};
 		B60000010000000000000002 /* Config */ = {
@@ -290,6 +325,12 @@
 				B10000010000000000000009 /* FileMetadataReader.swift in Sources */,
 				B1000001000000000000000A /* FSEventsStream.swift in Sources */,
 				B1000001000000000000000B /* FileWatcherService.swift in Sources */,
+				C10000010000000000000001 /* StorePaths.swift in Sources */,
+				C10000010000000000000002 /* StoreSchema.swift in Sources */,
+				C10000010000000000000003 /* StoreRow.swift in Sources */,
+				C10000010000000000000004 /* StoreStatus.swift in Sources */,
+				C10000010000000000000005 /* SQLiteStore.swift in Sources */,
+				C10000010000000000000006 /* SQLiteStoreSink.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -303,6 +344,9 @@
 				B10000010000000000000012 /* NoiseRuleMatcherTests.swift in Sources */,
 				B10000010000000000000013 /* WatchScopeTests.swift in Sources */,
 				B10000010000000000000014 /* FileWatcherServiceTests.swift in Sources */,
+				C10000010000000000000011 /* SQLiteStoreTests.swift in Sources */,
+				C10000010000000000000012 /* SQLiteStoreSinkTests.swift in Sources */,
+				C10000010000000000000013 /* StoreBackupTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
