@@ -161,9 +161,9 @@ Test target: `KeeperTests` (XCTest, hosted in app where needed; panel tests may 
 - **SwiftUI lifecycle without window:** The `Settings { EmptyView() }` trick is the fallback if an empty scene is needed; if it creates an unwanted settings window, switch to a pure AppKit `@main`/`NSApplicationDelegate` entry while keeping SwiftUI for the view.
 - **Signing:** local build/test uses `CODE_SIGNING_ALLOWED=NO`; real signing is a release concern, not S1.
 
-## Done proof (to fill when S1 is built)
+## Done proof
 
-- Commit: `<hash>`
-- `xcodebuild ... build`: pass/fail
-- `xcodebuild ... test`: pass/fail (`N` tests)
-- Manual smoke: menu bar face visible, panel opens/closes/resizes, no main window
+- Commit: `PENDING_HASH`
+- `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build`: **BUILD SUCCEEDED**
+- `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test`: **TEST SUCCEEDED** (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests)
+- Manual smoke (automated/CLI): built app launched; `Info.plist` `LSUIElement=true`; System Events reported process `Keeper` as `visible:false, background only:true` (no Dock window). GUI interactions (menu-bar click opens panel, resize, Escape closes, click-away closes) not automatable from this terminal session; panel mechanics covered by passing unit tests, on-screen confirmation still recommended.
