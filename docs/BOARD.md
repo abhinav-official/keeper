@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S3: Store (Next) |
-| Next step | S4 |
+| Current step | S3: Store (Doing, plan only) |
+| Next step | S4: Permission ask and "What Keeper cannot see" panel |
 | Block | None |
 | Last proof | S2 done: commit bfdd29c; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
@@ -47,7 +47,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | Plan only: docs/plans/S3-store-plan.md (this commit). No app code yet. |
 
 ## Review
 
