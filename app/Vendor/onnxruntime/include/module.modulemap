@@ -1,0 +1,4 @@
+module onnxruntime [system] {
+  header "onnxruntime_c_api.h"
+  export *
+}

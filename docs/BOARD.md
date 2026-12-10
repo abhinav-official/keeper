@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (finishing: link real ONNX Runtime + real MiniLM embedder) |
+| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (implementation in Review; CTO verify next) |
 | Next step | CTO verification of S5, then S6 plan |
 | Block | None |
-| Last proof | Prior S5 landing (see Review history in git): build/tests green but ORT not linked; embedder did not produce real vectors. Finishing now. |
+| Last proof | S5: (commit hash recorded by CTO from GitHub; not written here) `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; full suite 76 tests, 0 failures, 0 skipped (`xcrun xctest` on built KeeperTests.xctest; `xcodebuild test` runner hung before connecting on this Mac, env issue). Real MiniLM smoke (vendored ONNX Runtime 1.20.1 macOS arm64, in-process, no model server, no network at run time): dim=384 similar(cat/kitten)=0.388340 different(cat/quantum)=1.055770 different(kitten/quantum)=1.025010 (similar nearer=true). Missing-model-file failure remains explicit (`EmbeddingProviderError.modelUnavailable`). |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -44,13 +44,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | Linking real ONNX Runtime (vendored, pinned) and wiring real MiniLM inference; proof pending. |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | Plan: `docs/plans/S5-index-plan.md`. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: full suite 76 tests, 0 failures, 0 skipped (`xcrun xctest` on built KeeperTests.xctest; `xcodebuild test` runner hung before connecting on this Mac, env issue). Real MiniLM smoke (vendored ONNX Runtime 1.20.1 macOS arm64, pinned, in-process, no model server, no network at run time): dim=384 similar(cat/kitten)=0.388340 different(cat/quantum)=1.055770 different(kitten/quantum)=1.025010 (similar nearer=true). Missing-model-file path fails explicitly with `EmbeddingProviderError.modelUnavailable`. sqlite-vec 0.1.6 vendored C remains the index store; MiniLM assets bundled (model_quantized.onnx + vocab/tokenizer files). |
 
 ## Done
 

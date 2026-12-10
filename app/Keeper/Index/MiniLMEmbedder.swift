@@ -3,9 +3,9 @@ import Foundation
 /// Real MiniLM embedder (all-MiniLM-L6-v2, quantized ONNX, 384 dims).
 /// - Model assets are bundled in app Resources/Models/all-MiniLM-L6-v2/.
 /// - Tokenization is WordPiece (pure Swift) using bundled vocab.txt.
-/// - Inference runtime: ONNX Runtime C API via dynamic lookup when available.
-///   If ORT runtime is unavailable, load/embed throws modelUnavailable (never silent swap).
-/// D-005: no model server, no Ollama, quantized model in app.
+/// - Inference runtime: ONNX Runtime (vendored, pinned) via C shim, in-process.
+/// - No model server, no network at run time. (D-005 rule 1)
+/// - If model assets are missing or runtime cannot load, throws modelUnavailable (never silent swap). (D-005 rule 6)
 /// D-005 limit tension: plan uses 256-token chunks (model max) not "about 512 tokens".
 final class MiniLMEmbedder: EmbeddingProvider, @unchecked Sendable {
     let modelName = "all-MiniLM-L6-v2-quantized-onnx"
@@ -15,13 +15,14 @@ final class MiniLMEmbedder: EmbeddingProvider, @unchecked Sendable {
     private let modelURL: URL?
     private let vocabURL: URL?
     private let lock = NSLock()
-    private var assetsLoaded = false
-    private var runtimeAvailable = false
+    private var vocabLoaded = false
+    private var sessionLoaded = false
     private var vocab: [String: Int32] = [:]
     private var unkID: Int32 = 100
     private var clsID: Int32 = 101
     private var sepID: Int32 = 102
     private var padID: Int32 = 0
+    private var session: OpaquePointer?
 
     init(bundle: Bundle = .main, modelSubdirectory: String = "Models/all-MiniLM-L6-v2") {
         self.modelURL = bundle.url(forResource: "model_quantized", withExtension: "onnx", subdirectory: modelSubdirectory)
@@ -35,49 +36,62 @@ final class MiniLMEmbedder: EmbeddingProvider, @unchecked Sendable {
         self.vocabURL = vocabURL
     }
 
+    deinit {
+        lock.lock()
+        let s = session
+        session = nil
+        lock.unlock()
+        if let s {
+            ortshim_destroy(s)
+        }
+    }
+
     var hasBundledAssets: Bool {
         guard let modelURL, let vocabURL else { return false }
         return FileManager.default.fileExists(atPath: modelURL.path) && FileManager.default.fileExists(atPath: vocabURL.path)
     }
 
     func loadIfNeeded() throws {
-        lock.lock()
-        defer { lock.unlock() }
-        if assetsLoaded { return }
-        guard let modelURL, let vocabURL,
-              FileManager.default.fileExists(atPath: modelURL.path),
-              FileManager.default.fileExists(atPath: vocabURL.path) else {
-            throw EmbeddingProviderError.modelUnavailable("MiniLM model assets not found in app bundle (expected Models/all-MiniLM-L6-v2/model_quantized.onnx + vocab.txt)")
-        }
-        vocab = try Self.loadVocab(url: vocabURL)
-        unkID = vocab["[UNK]"] ?? 100
-        clsID = vocab["[CLS]"] ?? 101
-        sepID = vocab["[SEP]"] ?? 102
-        padID = vocab["[PAD]"] ?? 0
-        // Runtime availability probe: ORT dynamic library.
-        runtimeAvailable = ORTProbe.isAvailable()
-        assetsLoaded = true
-        if !runtimeAvailable {
-            // Assets are present (in-app) but inference runtime is not linked/installed.
-            // Do not silently swap models (D-005 rule 6).
-            throw EmbeddingProviderError.modelUnavailable(
-                "MiniLM assets are bundled (model_quantized.onnx + vocab.txt) but ONNX Runtime is unavailable on this Mac. " +
-                "Pin/install onnxruntime macOS runtime (approved) to enable embeddings. Index remains unavailable; watcher/store continue."
-            )
-        }
-        _ = modelURL // used when ORT session creation is wired
+        try loadVocabIfNeeded()
+        try loadSessionIfNeeded()
+    }
+
+    func loadIfNeededForTokenizationOnly() throws {
+        try loadVocabIfNeeded()
     }
 
     func embed(texts: [String]) throws -> [[Float]] {
         try loadIfNeeded()
         guard !texts.isEmpty else { return [] }
-        // If loadIfNeeded succeeded, runtimeAvailable is true. Real ORT inference is wired
-        // through ORTProbe/session when the runtime is present. Until linked, loadIfNeeded throws.
-        throw EmbeddingProviderError.modelUnavailable("MiniLM ONNX inference runtime not linked in this build")
+
+        var out: [[Float]] = []
+        out.reserveCapacity(texts.count)
+
+        // Serialize inference (ORT session is not assumed thread-safe here; we keep it simple/safe).
+        lock.lock()
+        let vocab = self.vocab
+        let unk = self.unkID
+        let cls = self.clsID
+        let sep = self.sepID
+        let pad = self.padID
+        let maxTokens = self.maxTokens
+        let sessionPtr = self.session
+        lock.unlock()
+
+        guard let sessionPtr else {
+            throw EmbeddingProviderError.modelUnavailable("ONNX Runtime session is not loaded")
+        }
+
+        for text in texts {
+            let ids = Self.tokenize(text: text, vocab: vocab, unkID: unk, clsID: cls, sepID: sep, maxTokens: maxTokens)
+            let vector = try Self.runInference(session: sessionPtr, ids: ids, padID: pad, dimension: dimension)
+            out.append(vector)
+        }
+        return out
     }
 
     func tokenizeForTest(_ text: String) throws -> [Int32] {
-        try loadIfNeededForTokenizationOnly()
+        try loadVocabIfNeeded()
         lock.lock()
         let vocab = self.vocab
         let unk = self.unkID; let cls = self.clsID; let sep = self.sepID
@@ -86,24 +100,140 @@ final class MiniLMEmbedder: EmbeddingProvider, @unchecked Sendable {
         return Self.tokenize(text: text, vocab: vocab, unkID: unk, clsID: cls, sepID: sep, maxTokens: maxTokens)
     }
 
-    func loadIfNeededForTokenizationOnly() throws {
+    // MARK: - Loading
+
+    private func loadVocabIfNeeded() throws {
         lock.lock()
-        if assetsLoaded { lock.unlock(); return }
+        if vocabLoaded { lock.unlock(); return }
         lock.unlock()
-        guard let vocabURL,
-              FileManager.default.fileExists(atPath: vocabURL.path) else {
-            throw EmbeddingProviderError.modelUnavailable("MiniLM vocab.txt not found in app bundle")
+
+        guard let vocabURL, FileManager.default.fileExists(atPath: vocabURL.path) else {
+            throw EmbeddingProviderError.modelUnavailable("MiniLM vocab.txt not found in app bundle (expected Models/all-MiniLM-L6-v2/vocab.txt)")
         }
-        let vocab = try Self.loadVocab(url: vocabURL)
+        let loaded = try Self.loadVocab(url: vocabURL)
+
         lock.lock()
-        self.vocab = vocab
-        self.unkID = vocab["[UNK]"] ?? 100
-        self.clsID = vocab["[CLS]"] ?? 101
-        self.sepID = vocab["[SEP]"] ?? 102
-        self.padID = vocab["[PAD]"] ?? 0
-        self.assetsLoaded = true
-        self.runtimeAvailable = ORTProbe.isAvailable()
+        if !vocabLoaded {
+            self.vocab = loaded
+            self.unkID = loaded["[UNK]"] ?? 100
+            self.clsID = loaded["[CLS]"] ?? 101
+            self.sepID = loaded["[SEP]"] ?? 102
+            self.padID = loaded["[PAD]"] ?? 0
+            self.vocabLoaded = true
+        }
         lock.unlock()
+    }
+
+    private func loadSessionIfNeeded() throws {
+        lock.lock()
+        if sessionLoaded, session != nil { lock.unlock(); return }
+        lock.unlock()
+
+        guard let modelURL, FileManager.default.fileExists(atPath: modelURL.path) else {
+            throw EmbeddingProviderError.modelUnavailable("MiniLM model not found in app bundle (expected Models/all-MiniLM-L6-v2/model_quantized.onnx)")
+        }
+
+        var err: UnsafeMutablePointer<CChar>? = nil
+        let handle = modelURL.path.withCString { cstr in
+            ortshim_create(cstr, &err)
+        }
+        if handle == nil {
+            let msg = err.map { String(cString: $0) } ?? "unknown error"
+            if let err { ortshim_free_string(err) }
+            throw EmbeddingProviderError.modelUnavailable("ONNX Runtime session could not be created: \(msg)")
+        }
+
+        lock.lock()
+        if sessionLoaded, let existing = session {
+            lock.unlock()
+            ortshim_destroy(handle)
+            _ = existing
+            return
+        }
+        session = handle
+        sessionLoaded = true
+        lock.unlock()
+    }
+
+    // MARK: - Inference
+
+    private static func runInference(session: OpaquePointer, ids: [Int32], padID: Int32, dimension: Int) throws -> [Float] {
+        guard !ids.isEmpty else {
+            throw EmbeddingProviderError.inferenceFailed("Cannot embed empty token sequence")
+        }
+        let seqLen = ids.count
+        var inputIDs = ids.map { Int64($0) }
+        var attentionMask = ids.map { $0 == padID ? Int64(0) : Int64(1) }
+        // Ensure CLS/SEP are attended (they are non-pad but be explicit).
+        if !attentionMask.isEmpty { attentionMask[0] = 1; attentionMask[seqLen - 1] = 1 }
+        var tokenTypeIDs = [Int64](repeating: 0, count: seqLen)
+
+        var outData: UnsafeMutablePointer<Float>? = nil
+        var outSeq: Int = 0
+        var outHidden: Int = 0
+        var err: UnsafeMutablePointer<CChar>? = nil
+
+        let rc: Int32 = inputIDs.withUnsafeMutableBufferPointer { idsBuf in
+            attentionMask.withUnsafeMutableBufferPointer { maskBuf in
+                tokenTypeIDs.withUnsafeMutableBufferPointer { typeBuf in
+                    ortshim_run(session,
+                                idsBuf.baseAddress,
+                                maskBuf.baseAddress,
+                                typeBuf.baseAddress,
+                                seqLen,
+                                &outData,
+                                &outSeq,
+                                &outHidden,
+                                &err)
+                }
+            }
+        }
+
+        if rc != 0 {
+            let msg = err.map { String(cString: $0) } ?? "unknown ORT error"
+            if let err { ortshim_free_string(err) }
+            if let outData { ortshim_free_floats(outData) }
+            throw EmbeddingProviderError.inferenceFailed(msg)
+        }
+        defer {
+            if let err { ortshim_free_string(err) }
+            if let outData { ortshim_free_floats(outData) }
+        }
+
+        guard let outData else {
+            throw EmbeddingProviderError.inferenceFailed("ORT returned null output")
+        }
+        guard outSeq == seqLen else {
+            throw EmbeddingProviderError.inferenceFailed("ORT output seq len \(outSeq) != input seq len \(seqLen)")
+        }
+        guard outHidden == dimension else {
+            throw EmbeddingProviderError.dimensionMismatch(expected: dimension, got: outHidden)
+        }
+
+        // Mean-pool last_hidden_state [1, seq, hidden] using attention mask.
+        let total = outSeq * outHidden
+        let flat = Array(UnsafeBufferPointer(start: outData, count: total))
+        var pooled = [Float](repeating: 0, count: outHidden)
+        var maskSum: Float = 0
+        for i in 0..<outSeq {
+            let m = Float(attentionMask[i])
+            if m == 0 { continue }
+            maskSum += m
+            let base = i * outHidden
+            for j in 0..<outHidden {
+                pooled[j] += flat[base + j] * m
+            }
+        }
+        guard maskSum > 0 else {
+            throw EmbeddingProviderError.inferenceFailed("Attention mask sum is zero")
+        }
+        for j in 0..<outHidden { pooled[j] /= maskSum }
+
+        let normalized = l2Normalize(pooled)
+        guard normalized.count == dimension else {
+            throw EmbeddingProviderError.dimensionMismatch(expected: dimension, got: normalized.count)
+        }
+        return normalized
     }
 
     // MARK: - Tokenizer (WordPiece, MiniLM/BERT compatible)
@@ -197,18 +327,5 @@ final class MiniLMEmbedder: EmbeddingProvider, @unchecked Sendable {
         let norm = sqrt(sum)
         guard norm > 0 else { return vector }
         return vector.map { $0 / norm }
-    }
-}
-
-enum ORTProbe {
-    static func isAvailable() -> Bool {
-        let names = ["libonnxruntime.dylib", "onnxruntime", "@rpath/onnxruntime.framework/onnxruntime"]
-        for name in names {
-            if let handle = dlopen(name, RTLD_NOW | RTLD_LOCAL) {
-                dlclose(handle)
-                return true
-            }
-        }
-        return false
     }
 }

@@ -63,6 +63,7 @@
 		AC58B7DB38CB8AA212246803 /* IndexableFilePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45E38C74D152138322121F3 /* IndexableFilePolicy.swift */; };
 		C48938D7F6A1CD13760C7DD7 /* EmbeddingProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4760EC00B6B3FDFD4283E37E /* EmbeddingProvider.swift */; };
 		E553778A173D19EC050D0EDC /* MiniLMEmbedder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E89EF90F82728DCABF59F9 /* MiniLMEmbedder.swift */; };
+		A1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c */; };
 		2C4BB439BC613CDA1A14A2F4 /* IndexStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388BA53D9CEB54624342C8EB /* IndexStore.swift */; };
 		9672CA0DDA8683CE7AA43650 /* Indexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E173F8C611D0D7A7C0FC631 /* Indexer.swift */; };
 		47EE66FF2F4F3AF3B23325DE /* IndexQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6646DCD1721D1CB7011CC590 /* IndexQueue.swift */; };
@@ -154,6 +155,9 @@
 		F45E38C74D152138322121F3 /* IndexableFilePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexableFilePolicy.swift; sourceTree = "<group>"; };
 		4760EC00B6B3FDFD4283E37E /* EmbeddingProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddingProvider.swift; sourceTree = "<group>"; };
 		B7E89EF90F82728DCABF59F9 /* MiniLMEmbedder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniLMEmbedder.swift; sourceTree = "<group>"; };
+		B1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ORTMiniLMShim.c; sourceTree = "<group>"; };
+		B1B2C3D4E5F60123456789AC /* ORTMiniLMShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ORTMiniLMShim.h; sourceTree = "<group>"; };
+		B1B2C3D4E5F60123456789AD /* Keeper-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Keeper-Bridging-Header.h"; sourceTree = "<group>"; };
 		388BA53D9CEB54624342C8EB /* IndexStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexStore.swift; sourceTree = "<group>"; };
 		6E173F8C611D0D7A7C0FC631 /* Indexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Indexer.swift; sourceTree = "<group>"; };
 		6646DCD1721D1CB7011CC590 /* IndexQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexQueue.swift; sourceTree = "<group>"; };
@@ -208,6 +212,7 @@
 			children = (
 				A20000010000000000000001 /* KeeperApp.swift */,
 				A20000010000000000000002 /* AppDelegate.swift */,
+				B1B2C3D4E5F60123456789AD /* Keeper-Bridging-Header.h */,
 				A20000010000000000000003 /* StatusItemController.swift */,
 				A20000010000000000000004 /* PanelController.swift */,
 				A20000010000000000000005 /* ConversationView.swift */,
@@ -330,6 +335,8 @@
 				F45E38C74D152138322121F3 /* IndexableFilePolicy.swift */,
 				4760EC00B6B3FDFD4283E37E /* EmbeddingProvider.swift */,
 				B7E89EF90F82728DCABF59F9 /* MiniLMEmbedder.swift */,
+				B1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c */,
+				B1B2C3D4E5F60123456789AC /* ORTMiniLMShim.h */,
 				388BA53D9CEB54624342C8EB /* IndexStore.swift */,
 				6E173F8C611D0D7A7C0FC631 /* Indexer.swift */,
 				6646DCD1721D1CB7011CC590 /* IndexQueue.swift */,
@@ -532,6 +539,7 @@
 				AC58B7DB38CB8AA212246803 /* IndexableFilePolicy.swift in Sources */,
 				C48938D7F6A1CD13760C7DD7 /* EmbeddingProvider.swift in Sources */,
 				E553778A173D19EC050D0EDC /* MiniLMEmbedder.swift in Sources */,
+				A1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c in Sources */,
 				2C4BB439BC613CDA1A14A2F4 /* IndexStore.swift in Sources */,
 				9672CA0DDA8683CE7AA43650 /* Indexer.swift in Sources */,
 				47EE66FF2F4F3AF3B23325DE /* IndexQueue.swift in Sources */,
@@ -679,14 +687,32 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Keeper/Info.plist;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/include",
+				);
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/include",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lonnxruntime",
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
+					"$(SRCROOT)/Vendor/onnxruntime/lib",
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keeper.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Keeper/Keeper-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -703,14 +729,32 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Keeper/Info.plist;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/include",
+				);
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/include",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/onnxruntime/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lonnxruntime",
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
+					"$(SRCROOT)/Vendor/onnxruntime/lib",
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keeper.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Keeper/Keeper-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

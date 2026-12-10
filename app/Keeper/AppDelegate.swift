@@ -20,6 +20,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        // Don't run the full app shell when launched as a test host.
+        let env = ProcessInfo.processInfo.environment
+        if env["XCTestConfigurationFilePath"] != nil
+            || env["XCTestBundlePath"] != nil
+            || env["XCTestSessionIdentifier"] != nil
+            || env.keys.contains(where: { $0.hasPrefix("XCTest") }) {
+            return
+        }
 
         let sightLimitsViewModel = WhatKeeperCannotSeeViewModel(
             preferences: preferences,
