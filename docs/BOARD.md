@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S7: Chat panel (floating, resizable, citation chips open the file) (plan run dispatched) |
-| Next step | S7 plan in Doing, then S7 implementation |
+| Current step | S7: Chat panel (floating, resizable, citation chips open the file) (plan written; implementation next) |
+| Next step | CTO review of S7 plan, then S7 implementation |
 | Block | None |
 | Last proof | S6: commit d4de7f1 (verified on main by CTO, 10 Dec 2026). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` PASSED: 105 tests, 0 failures, 0 skipped (xcresult Passed). Smoke: Debug app launched and quit cleanly (no regression). FM availability on this Mac: available=true (Apple Intelligence on); no fake model answer generated. FM-unavailable path proven by tests (ChatService returns plain unavailable failure; FoundationModelsAnswerProvider throws unavailable when unavailable). BYOK off by default, disclosure+key required, Keychain store, HTTPS-only endpoint; no Ollama. |
 | Last update | 10 Dec 2026 |
@@ -44,7 +44,7 @@ No card.
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | Plan only: docs/plans/S7-panel-plan.md (plan run dispatched) |
+| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | Plan only: `docs/plans/S7-panel-plan.md` (no app code; manager+engineer review passes included; covers panel/open-close/resize, chat input+answer states, citation chips open file, no-record/unavailable plain words, BYOK disclosure surface, limits, failures, tests). |
 
 ## Review
 
