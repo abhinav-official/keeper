@@ -163,7 +163,7 @@ Test target: `KeeperTests` (XCTest, hosted in app where needed; panel tests may 
 
 ## Done proof
 
-- Commit: `PENDING_HASH`
+- Commit: `2874ee0`
 - `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build`: **BUILD SUCCEEDED**
 - `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test`: **TEST SUCCEEDED** (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests)
 - Manual smoke (automated/CLI): built app launched; `Info.plist` `LSUIElement=true`; System Events reported process `Keeper` as `visible:false, background only:true` (no Dock window). GUI interactions (menu-bar click opens panel, resize, Escape closes, click-away closes) not automatable from this terminal session; panel mechanics covered by passing unit tests, on-screen confirmation still recommended.

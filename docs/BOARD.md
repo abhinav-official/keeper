@@ -7,7 +7,7 @@
 | Current step | S1: App skeleton, built (Review) |
 | Next step | S2: Watcher at level B |
 | Block | None |
-| Last proof | S1 commit PENDING_HASH; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: LSUIElement=true, process visible:false/background only:true, 10 Dec 2026 |
+| Last proof | S1 commit 2874ee0; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: LSUIElement=true, process visible:false/background only:true, 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -55,7 +55,7 @@ No card.
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | Commit PENDING_HASH; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
+| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | Commit 2874ee0; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
 
 ## Done
 
