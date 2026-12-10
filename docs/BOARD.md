@@ -45,7 +45,7 @@ No card.
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | Plan run dispatched 10 Dec 2026; plan file pending |
+| S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | Plan: `docs/plans/S6-chat-plan.md` (plan only, no app code; D-006 FM default/BYOK optional/Ollama not v1). |
 
 ## Review
 
