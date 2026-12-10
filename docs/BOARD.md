@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (plan run started) |
-| Next step | S5 plan review, then S5 implementation |
+| Current step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) (plan written, in Doing; implementation not started) |
+| Next step | S5 implementation after plan approval |
 | Block | None |
 | Last proof | S4: 21bd039 (board proof hash d8eaf4a did not exist on GitHub; corrected to the S4 work commit, verified on main); `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (48 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 5 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests, 3 PermissionPreferencesTests, 2 FullDiskAccessCheckerTests, 4 WatchPolicyTests, 2 SightLimitsTests, 3 WhatKeeperCannotSeeViewModelTests; 0 failures). Smoke: fresh defaults launch showed permission gate (no watcher start; touched /tmp file produced 0 DB events before choice); pre-seeded picked-folder mode recorded inside picked folder (1 event) and blocked outside folder (0); excluded picked folder produced 0 events after restart; clean quit. GUI button/sheet visuals not automatable from shell. |
 | Last update | 10 Dec 2026 |
@@ -29,9 +29,7 @@ flowchart LR
 
 ## Next
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
+No card.
 
 ## Backlog
 
@@ -46,7 +44,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | Plan: `docs/plans/S5-index-plan.md` (gstack autoplan lens: CEO/eng review passes in plan; no app code; implementation not started) |
 
 ## Review
 
