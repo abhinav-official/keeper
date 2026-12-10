@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | None. The board stands filled before code |
-| Next step | S0: Setup |
+| Current step | S0: Setup, in Doing |
+| Next step | S1: App skeleton |
 | Block | None |
 | Last proof | D-001 to D-011 locked, 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
@@ -31,13 +31,12 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S0 | Setup: pull the Mac clone to the remote head, verify Zed and the OpenCode keeper session | D-011 | None yet |
+| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | None yet |
 | S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | None yet |
 | S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
 | S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
@@ -51,7 +50,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S0 | Setup: pull the Mac clone to the remote head, verify Zed and the OpenCode keeper session | D-011 | In progress, 10 Dec 2026 |
 
 ## Review
 
