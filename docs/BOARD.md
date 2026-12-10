@@ -1,0 +1,64 @@
+# Keeper board
+
+## NOW
+
+| Line | Value |
+|---|---|
+| Current step | None. The board stands filled before code |
+| Next step | S0: Setup |
+| Block | None |
+| Last proof | D-001 to D-011 locked, 10 Dec 2026 |
+| Last update | 10 Dec 2026 |
+
+## Rules
+
+1. Read heart.lock first, then this board, then the decision file for your card.
+2. One card in Doing at a time.
+3. Move your card in the same commit as your work.
+4. A card is Done only with proof in it: the commit hash and the test result.
+5. A blocked card names its block here and in the NOW block.
+
+## Flow
+
+```mermaid
+flowchart LR
+    B[Backlog] --> N[Next] --> D[Doing] --> R[Review] --> DN[Done]
+    D -->|Block| BL[Blocked]
+    BL --> D
+```
+
+## Next
+
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S0 | Setup: pull the Mac clone to the remote head, verify Zed and the OpenCode keeper session | D-011 | None yet |
+
+## Backlog
+
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S1 | App skeleton: native menu bar app, owl face, empty floating panel | D-002, D-009, D-010 | None yet |
+| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | None yet |
+| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
+| S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
+| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
+| S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | None yet |
+| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | None yet |
+| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | None yet |
+| S9 | Step up to level C: Endpoint Security system extension, writing app name in records | D-002 | None yet |
+| S10 | Polish: all designed states, sound, motion, dark mode, reduce motion | D-009, plan v1 | None yet |
+| S11 | Manual check by Abhinav, then release | Plan v1 | None yet |
+
+## Doing
+
+No card.
+
+## Review
+
+No card.
+
+## Done
+
+| Card | Step | Proof |
+|---|---|---|
+| P1 | Decisions D-001 to D-011 locked | Commits e3c406e to the D-011 lock commit, each read back from GitHub |

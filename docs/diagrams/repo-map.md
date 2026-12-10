@@ -58,6 +58,8 @@ Mermaid click works in some renderers. This list always works.
 | D-008 | Permission ask and sight limits | Locked | [D-008-permissions.md](../decisions/D-008-permissions.md) |
 | D-009 | Menu bar face and states | Locked | [D-009-menu-bar-face.md](../decisions/D-009-menu-bar-face.md) |
 | D-010 | Chat interface | Locked | [D-010-chat-interface.md](../decisions/D-010-chat-interface.md) |
+| D-011 | Project state board | Locked | [D-011-board.md](../decisions/D-011-board.md) |
+| Board | Live project state | Live | [BOARD.md](../BOARD.md) |
 
 ## How a decision joins the map
 

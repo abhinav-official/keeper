@@ -16,3 +16,4 @@ The full tree stands in the repo map: [docs/diagrams/repo-map.md](../diagrams/re
 | D-008 | Permission ask and sight limits | Option D: full ask at first run, plus a live cannot see panel | Locked | 9 Dec 2026 |
 | D-009 | Menu bar face and states | Option A: owl face, still at rest, in motion at work | Locked | 9 Dec 2026 |
 | D-010 | Chat interface | Option A: native floating panel, resizable, citation chips | Locked | 10 Dec 2026 |
+| D-011 | Project state board | Option A: one BOARD.md in the repo, filled before code | Locked | 10 Dec 2026 |
