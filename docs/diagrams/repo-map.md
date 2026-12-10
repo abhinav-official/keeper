@@ -16,6 +16,7 @@ flowchart TD
 
     U --> F[D-009: Menu bar face and states]
     U --> H[D-006: Chat, citations, BYOK and Ollama]
+    U --> N[D-010: Chat interface, floating panel]
 
     T --> W
     W --> S
@@ -38,6 +39,7 @@ flowchart TD
     click G "../decisions/D-007-git-read.md" "D-007 decision file"
     click P "../decisions/D-008-permissions.md" "D-008 decision file"
     click F "../decisions/D-009-menu-bar-face.md" "D-009 decision file"
+    click N "../decisions/D-010-chat-interface.md" "D-010 decision file"
 ```
 
 ## Links
@@ -55,7 +57,7 @@ Mermaid click works in some renderers. This list always works.
 | D-007 | Git read depth | Locked | [D-007-git-read.md](../decisions/D-007-git-read.md) |
 | D-008 | Permission ask and sight limits | Locked | [D-008-permissions.md](../decisions/D-008-permissions.md) |
 | D-009 | Menu bar face and states | Locked | [D-009-menu-bar-face.md](../decisions/D-009-menu-bar-face.md) |
-| D-010 | Chat interface | Open, next | File comes with the lock |
+| D-010 | Chat interface | Locked | [D-010-chat-interface.md](../decisions/D-010-chat-interface.md) |
 
 ## How a decision joins the map
 
