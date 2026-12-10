@@ -13,6 +13,7 @@ final class FileWatcherService: @unchecked Sendable {
     private let metadataReader: FileMetadataReading
     private let queue: DispatchQueue
     private let streamFactory: (_ paths: [String], _ queue: DispatchQueue, _ handler: @escaping ([FSEventsStream.Event]) -> Void) -> FSEventsStream
+    private let policy: WatchPolicy?
 
     private let stateLock = NSLock()
     private var stream: FSEventsStream?
@@ -32,6 +33,7 @@ final class FileWatcherService: @unchecked Sendable {
         sink: WatcherEventSink,
         metadataReader: FileMetadataReading = DefaultFileMetadataReader(),
         queue: DispatchQueue = DispatchQueue(label: "keeper.watcher.service"),
+        policy: WatchPolicy? = nil,
         streamFactory: @escaping (_ paths: [String], _ queue: DispatchQueue, _ handler: @escaping ([FSEventsStream.Event]) -> Void) -> FSEventsStream = { paths, queue, handler in
             FSEventsStream(paths: paths, queue: queue, handler: handler)
         }
@@ -41,6 +43,7 @@ final class FileWatcherService: @unchecked Sendable {
         self.sink = sink
         self.metadataReader = metadataReader
         self.queue = queue
+        self.policy = policy
         self.streamFactory = streamFactory
     }
 
@@ -52,6 +55,16 @@ final class FileWatcherService: @unchecked Sendable {
             rules = NoiseRules(version: 1, rules: [])
         }
         self.init(matcher: NoiseRuleMatcher(rules: rules), sink: sink)
+    }
+
+    convenience init(scope: WatchScope = .levelB(), policy: WatchPolicy? = nil, sink: WatcherEventSink, bundle: Bundle = .main) {
+        let rules: NoiseRules
+        do {
+            rules = try NoiseRulesLoader.loadBundled(bundle: bundle)
+        } catch {
+            rules = NoiseRules(version: 1, rules: [])
+        }
+        self.init(scope: scope, matcher: NoiseRuleMatcher(rules: rules), sink: sink, policy: policy)
     }
 
     func start() {
@@ -104,6 +117,9 @@ final class FileWatcherService: @unchecked Sendable {
     func handle(path: String, flags: FSEventStreamEventFlags, now: Date = Date()) {
         let normalizedPath = NoiseRuleMatcher.normalize(path: path)
         guard !normalizedPath.isEmpty else { return }
+        if let policy, !policy.allows(path: normalizedPath) {
+            return
+        }
 
         if let rule = matcher.match(path: normalizedPath) {
             sink.receiveNoise(NoiseCount(ruleID: rule.id, ruleName: rule.name, eventTime: now))

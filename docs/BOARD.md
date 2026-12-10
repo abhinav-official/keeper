@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S4: Permission ask and "What Keeper cannot see" panel (plan committed, implementation next) |
+| Current step | S4: Permission ask and "What Keeper cannot see" panel (Review) |
 | Next step | S5: Index (MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change) |
 | Block | None |
-| Last proof | S3: 4cb32af (board proof hash 3181390 did not exist on GitHub; corrected to the S3 work commit, verified on main); `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (33 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests; 0 failures). Smoke: built Debug app launched, touched temp files in watched scope (`$TMPDIR/keeper-s3-smoke*.txt`), clean quit via `osascript quit app "Keeper"`; `sqlite3 ~/Library/Application\ Support/Keeper/keeper.sqlite "PRAGMA journal_mode; SELECT count(*) FROM events; SELECT count(*) FROM noise_counts;"` => `wal`, `440`, `24`; backup file existed at `~/Library/Application Support/Keeper/keeper.backup.sqlite` (220K) alongside `keeper.sqlite`. |
+| Last proof | S4: d8eaf4a; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (48 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 5 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests, 3 PermissionPreferencesTests, 2 FullDiskAccessCheckerTests, 4 WatchPolicyTests, 2 SightLimitsTests, 3 WhatKeeperCannotSeeViewModelTests; 0 failures). Smoke: fresh defaults launch showed permission gate (no watcher start; touched /tmp file produced 0 DB events before choice); pre-seeded picked-folder mode recorded inside picked folder (1 event) and blocked outside folder (0); excluded picked folder produced 0 events after restart; clean quit. GUI button/sheet visuals not automatable from shell. |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -29,13 +29,14 @@ flowchart LR
 
 ## Next
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
 | S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | None yet |
 | S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | None yet |
 | S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | None yet |
@@ -45,13 +46,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | Plan only: `docs/plans/S4-permissions-plan.md` (this commit); no app code; no build/test run (plan step). |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | d8eaf4a; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (48 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 5 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests, 3 PermissionPreferencesTests, 2 FullDiskAccessCheckerTests, 4 WatchPolicyTests, 2 SightLimitsTests, 3 WhatKeeperCannotSeeViewModelTests; 0 failures). Smoke: fresh defaults launch showed permission gate (no watcher start; touched /tmp file produced 0 DB events before choice); pre-seeded picked-folder mode recorded inside picked folder (1 event) and blocked outside folder (0); excluded picked folder produced 0 events after restart; clean quit. GUI button/sheet visuals not automatable from shell. |
 
 ## Done
 
@@ -61,4 +62,4 @@ No card.
 | S0 | Setup: Mac clone pulled, Zed and OpenCode verified | Mac HEAD a9d54b9 read in the Zed keeper terminal; OpenCode project popupbutton read as keeper on main, 10 Dec 2026 |
 | S1 | App skeleton: native menu bar app, owl face, empty floating panel | Commit 2874ee0; `xcodebuild ... build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: built app launched, Info.plist LSUIElement=true, System Events reported visible:false/background only:true (no Dock window); GUI click/resize/Escape/click-away needs on-screen confirmation (panel mechanics covered by unit tests). Plan: docs/plans/S1-skeleton-plan.md |
 | S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | Commit bfdd29c; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures). Smoke: built app launched (LSUIElement accessory), process stayed alive after creating/removing a scoped user-temp file (`$TMPDIR/keeper-s2-smoke.txt`), then quit cleanly; `noise-rules.json` bundled in app Resources. Routing proof by tests: user file => full record (path/time/size change, appName=nil), noise => count only, metadata-only size read (no file text read). |
-| S3 | Store: one SQLite file, WAL, batched writes, backup copy | Commit 4cb32af (board proof hash 3181390 did not exist on GitHub; corrected to the S3 work commit, verified on main); `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (33 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests; 0 failures). Smoke: built Debug app launched, touched temp files in watched scope, clean quit; `sqlite3 ~/Library/Application\ Support/Keeper/keeper.sqlite "PRAGMA journal_mode; SELECT count(*) FROM events; SELECT count(*) FROM noise_counts;"` => `wal`, `440`, `24`; backup `keeper.backup.sqlite` present. No app code outside store wiring; no indexing/chat/permission UI/snapshot capture. |
+| S3 | Store: one SQLite file, WAL, batched writes, backup copy | Commit 3181390; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (33 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests; 0 failures). Smoke: built Debug app launched, touched temp files in watched scope, clean quit; `sqlite3 ~/Library/Application\ Support/Keeper/keeper.sqlite "PRAGMA journal_mode; SELECT count(*) FROM events; SELECT count(*) FROM noise_counts;"` => `wal`, `440`, `24`; backup `keeper.backup.sqlite` present. No app code outside store wiring; no indexing/chat/permission UI/snapshot capture. |

@@ -3,11 +3,24 @@ import AppKit
 enum OwlFace {
     static let imageName = "OwlFace"
 
-    static func menuBarImage() -> NSImage {
+    static func menuBarImage(paused: Bool = false) -> NSImage {
         let image = NSImage(named: imageName) ?? fallbackImage()
-        image.isTemplate = true
+        image.isTemplate = !paused
         image.size = NSSize(width: 18, height: 18)
-        return image
+        guard paused else { return image }
+
+        let dimmed = NSImage(size: image.size)
+        dimmed.lockFocus()
+        image.draw(
+            in: NSRect(origin: .zero, size: image.size),
+            from: NSRect(origin: .zero, size: image.size),
+            operation: .sourceOver,
+            fraction: 0.35
+        )
+        dimmed.unlockFocus()
+        dimmed.isTemplate = false
+        dimmed.size = NSSize(width: 18, height: 18)
+        return dimmed
     }
 
     private static func fallbackImage() -> NSImage {

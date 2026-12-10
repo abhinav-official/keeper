@@ -42,6 +42,21 @@
 		C10000010000000000000011 /* SQLiteStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000011 /* SQLiteStoreTests.swift */; };
 		C10000010000000000000012 /* SQLiteStoreSinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000012 /* SQLiteStoreSinkTests.swift */; };
 		C10000010000000000000013 /* StoreBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000013 /* StoreBackupTests.swift */; };
+		D10000010000000000000001 /* PermissionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000001 /* PermissionState.swift */; };
+		D10000010000000000000002 /* PermissionPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000002 /* PermissionPreferences.swift */; };
+		D10000010000000000000003 /* FullDiskAccessChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000003 /* FullDiskAccessChecker.swift */; };
+		D10000010000000000000004 /* SightLimits.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000004 /* SightLimits.swift */; };
+		D10000010000000000000005 /* WatchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000005 /* WatchPolicy.swift */; };
+		D10000010000000000000006 /* PermissionAskViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000006 /* PermissionAskViewModel.swift */; };
+		D10000010000000000000007 /* PermissionAskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000007 /* PermissionAskView.swift */; };
+		D10000010000000000000008 /* PermissionWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000008 /* PermissionWindowController.swift */; };
+		D10000010000000000000009 /* WhatKeeperCannotSeeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000009 /* WhatKeeperCannotSeeViewModel.swift */; };
+		D1000001000000000000000A /* WhatKeeperCannotSeeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000001000000000000000A /* WhatKeeperCannotSeeView.swift */; };
+		D10000010000000000000011 /* PermissionPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000011 /* PermissionPreferencesTests.swift */; };
+		D10000010000000000000012 /* FullDiskAccessCheckerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000012 /* FullDiskAccessCheckerTests.swift */; };
+		D10000010000000000000013 /* WatchPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000013 /* WatchPolicyTests.swift */; };
+		D10000010000000000000014 /* SightLimitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000014 /* SightLimitsTests.swift */; };
+		D10000010000000000000015 /* WhatKeeperCannotSeeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000015 /* WhatKeeperCannotSeeViewModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +109,21 @@
 		C20000010000000000000011 /* SQLiteStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStoreTests.swift; sourceTree = "<group>"; };
 		C20000010000000000000012 /* SQLiteStoreSinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStoreSinkTests.swift; sourceTree = "<group>"; };
 		C20000010000000000000013 /* StoreBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackupTests.swift; sourceTree = "<group>"; };
+		D20000010000000000000001 /* PermissionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionState.swift; sourceTree = "<group>"; };
+		D20000010000000000000002 /* PermissionPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionPreferences.swift; sourceTree = "<group>"; };
+		D20000010000000000000003 /* FullDiskAccessChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullDiskAccessChecker.swift; sourceTree = "<group>"; };
+		D20000010000000000000004 /* SightLimits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SightLimits.swift; sourceTree = "<group>"; };
+		D20000010000000000000005 /* WatchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPolicy.swift; sourceTree = "<group>"; };
+		D20000010000000000000006 /* PermissionAskViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionAskViewModel.swift; sourceTree = "<group>"; };
+		D20000010000000000000007 /* PermissionAskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionAskView.swift; sourceTree = "<group>"; };
+		D20000010000000000000008 /* PermissionWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionWindowController.swift; sourceTree = "<group>"; };
+		D20000010000000000000009 /* WhatKeeperCannotSeeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatKeeperCannotSeeViewModel.swift; sourceTree = "<group>"; };
+		D2000001000000000000000A /* WhatKeeperCannotSeeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatKeeperCannotSeeView.swift; sourceTree = "<group>"; };
+		D20000010000000000000011 /* PermissionPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionPreferencesTests.swift; sourceTree = "<group>"; };
+		D20000010000000000000012 /* FullDiskAccessCheckerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullDiskAccessCheckerTests.swift; sourceTree = "<group>"; };
+		D20000010000000000000013 /* WatchPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPolicyTests.swift; sourceTree = "<group>"; };
+		D20000010000000000000014 /* SightLimitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SightLimitsTests.swift; sourceTree = "<group>"; };
+		D20000010000000000000015 /* WhatKeeperCannotSeeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatKeeperCannotSeeViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,6 +165,7 @@
 				A20000010000000000000007 /* OwlFace.swift */,
 				B60000010000000000000001 /* Watcher */,
 				C60000010000000000000001 /* Store */,
+				D60000010000000000000001 /* Permissions */,				C60000010000000000000001 /* Store */,
 				B60000010000000000000002 /* Config */,
 				A20000010000000000000008 /* Assets.xcassets */,
 				A2000001000000000000000B /* Info.plist */,
@@ -155,6 +186,11 @@
 				C20000010000000000000011 /* SQLiteStoreTests.swift */,
 				C20000010000000000000012 /* SQLiteStoreSinkTests.swift */,
 				C20000010000000000000013 /* StoreBackupTests.swift */,
+				D20000010000000000000015 /* WhatKeeperCannotSeeViewModelTests.swift */,				C20000010000000000000013 /* StoreBackupTests.swift */,
+				D20000010000000000000014 /* SightLimitsTests.swift */,				C20000010000000000000013 /* StoreBackupTests.swift */,
+				D20000010000000000000013 /* WatchPolicyTests.swift */,				C20000010000000000000013 /* StoreBackupTests.swift */,
+				D20000010000000000000012 /* FullDiskAccessCheckerTests.swift */,				C20000010000000000000013 /* StoreBackupTests.swift */,
+				D20000010000000000000011 /* PermissionPreferencesTests.swift */,				C20000010000000000000013 /* StoreBackupTests.swift */,
 			);
 			path = KeeperTests;
 			sourceTree = "<group>";
@@ -205,6 +241,23 @@
 				B20000010000000000000020 /* noise-rules.json */,
 			);
 			path = Config;
+			sourceTree = "<group>";
+		};
+		D60000010000000000000001 /* Permissions */ = {
+			isa = PBXGroup;
+			children = (
+				D20000010000000000000001 /* PermissionState.swift */,
+				D20000010000000000000002 /* PermissionPreferences.swift */,
+				D20000010000000000000003 /* FullDiskAccessChecker.swift */,
+				D20000010000000000000004 /* SightLimits.swift */,
+				D20000010000000000000005 /* WatchPolicy.swift */,
+				D20000010000000000000006 /* PermissionAskViewModel.swift */,
+				D20000010000000000000007 /* PermissionAskView.swift */,
+				D20000010000000000000008 /* PermissionWindowController.swift */,
+				D20000010000000000000009 /* WhatKeeperCannotSeeViewModel.swift */,
+				D2000001000000000000000A /* WhatKeeperCannotSeeView.swift */,
+			);
+			path = Permissions;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -331,6 +384,16 @@
 				C10000010000000000000004 /* StoreStatus.swift in Sources */,
 				C10000010000000000000005 /* SQLiteStore.swift in Sources */,
 				C10000010000000000000006 /* SQLiteStoreSink.swift in Sources */,
+				D10000010000000000000001 /* PermissionState.swift in Sources */,
+				D10000010000000000000002 /* PermissionPreferences.swift in Sources */,
+				D10000010000000000000003 /* FullDiskAccessChecker.swift in Sources */,
+				D10000010000000000000004 /* SightLimits.swift in Sources */,
+				D10000010000000000000005 /* WatchPolicy.swift in Sources */,
+				D10000010000000000000006 /* PermissionAskViewModel.swift in Sources */,
+				D10000010000000000000007 /* PermissionAskView.swift in Sources */,
+				D10000010000000000000008 /* PermissionWindowController.swift in Sources */,
+				D10000010000000000000009 /* WhatKeeperCannotSeeViewModel.swift in Sources */,
+				D1000001000000000000000A /* WhatKeeperCannotSeeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,6 +410,11 @@
 				C10000010000000000000011 /* SQLiteStoreTests.swift in Sources */,
 				C10000010000000000000012 /* SQLiteStoreSinkTests.swift in Sources */,
 				C10000010000000000000013 /* StoreBackupTests.swift in Sources */,
+				D10000010000000000000011 /* PermissionPreferencesTests.swift in Sources */,
+				D10000010000000000000012 /* FullDiskAccessCheckerTests.swift in Sources */,
+				D10000010000000000000013 /* WatchPolicyTests.swift in Sources */,
+				D10000010000000000000014 /* SightLimitsTests.swift in Sources */,
+				D10000010000000000000015 /* WhatKeeperCannotSeeViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

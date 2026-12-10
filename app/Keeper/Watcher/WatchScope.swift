@@ -44,6 +44,23 @@ struct WatchScope: Equatable, Sendable {
         return WatchScope(roots: unique.sorted())
     }
 
+    static func pickedFolders(_ paths: [String], fileManager: FileManager = .default) -> WatchScope {
+        let normalized = paths
+            .map { canonicalPath($0, fileManager: fileManager) }
+            .filter { !$0.isEmpty }
+            .filter { fileManager.fileExists(atPath: $0) }
+
+        var unique: [String] = []
+        for path in normalized.sorted(by: { $0.count < $1.count }) {
+            if unique.contains(where: { covers(root: $0, path: path) }) {
+                continue
+            }
+            unique.removeAll(where: { covers(root: path, path: $0) })
+            unique.append(path)
+        }
+        return WatchScope(roots: unique.sorted())
+    }
+
     static func canonicalPath(_ path: String, fileManager: FileManager = .default) -> String {
         let expanded = (path as NSString).expandingTildeInPath
         let standardized = URL(fileURLWithPath: expanded).standardizedFileURL.path

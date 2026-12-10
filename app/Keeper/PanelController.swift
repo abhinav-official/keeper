@@ -20,11 +20,13 @@ final class PanelController: NSObject, NSWindowDelegate {
     let panel: KeeperPanel
     private let defaults: UserDefaults
     private let viewModel: ConversationViewModel
+    private let sightLimitsModel: WhatKeeperCannotSeeViewModel?
     private var lastHideTime: Date = .distantPast
 
-    init(defaults: UserDefaults = .standard, viewModel: ConversationViewModel = ConversationViewModel()) {
+    init(defaults: UserDefaults = .standard, viewModel: ConversationViewModel = ConversationViewModel(), sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil) {
         self.defaults = defaults
         self.viewModel = viewModel
+        self.sightLimitsModel = sightLimitsModel
 
         let panel = KeeperPanel(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
@@ -44,7 +46,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
 
-        let hostingView = NSHostingView(rootView: ConversationView(model: viewModel))
+        let hostingView = NSHostingView(rootView: ConversationView(model: viewModel, sightLimitsModel: sightLimitsModel))
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
         panel.contentView = hostingView
 

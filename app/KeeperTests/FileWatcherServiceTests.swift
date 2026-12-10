@@ -96,4 +96,34 @@ final class FileWatcherServiceTests: XCTestCase {
         XCTAssertEqual(records[1].sizeChange, 40)
         XCTAssertEqual(records[1].sizeBytesAfter, 140)
     }
+
+    func testPausedOrExcludedPathProducesNoSinkEvents() {
+        let sink = InMemoryWatcherSink()
+        let metadata = FakeMetadataReader(sizesByPath: [
+            "/Users/test/Paused/file.txt": 10,
+            "/Users/test/Secret/file.txt": 20,
+        ])
+        let rules = NoiseRules(version: 1, rules: [])
+        let matcher = NoiseRuleMatcher(rules: rules, homeDirectory: "/Users/test")
+        let policy = WatchPolicy(
+            scopeMode: .fullDiskAccess,
+            allowedRoots: ["/Users/test"],
+            pausedFolderPaths: ["/Users/test/Paused"],
+            excludedPaths: ["/Users/test/Secret"]
+        )
+        let service = FileWatcherService(
+            scope: WatchScope(roots: ["/Users/test"]),
+            matcher: matcher,
+            sink: sink,
+            metadataReader: metadata,
+            policy: policy
+        )
+
+        service.handle(path: "/Users/test/Paused/file.txt", flags: FSEventStreamEventFlags(kFSEventStreamEventFlagItemModified))
+        service.handle(path: "/Users/test/Secret/file.txt", flags: FSEventStreamEventFlags(kFSEventStreamEventFlagItemModified))
+
+        XCTAssertEqual(sink.snapshotRecords().count, 0)
+        XCTAssertEqual(sink.snapshotNoiseCounts().count, 0)
+        XCTAssertEqual(metadata.sizeReadPaths, [], "Blocked paths must not be metadata-read or recorded")
+    }
 }
