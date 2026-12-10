@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var indexStore: IndexStore?
     private var embedder: EmbeddingProvider?
 
+    // S6 chat (no UI; S7 owns panel)
+    private var chatService: ChatService?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         // Don't run the full app shell when launched as a test host.
@@ -218,7 +221,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.embedder = embedder
         self.indexer = indexer
         self.indexQueue = queue
+        _ = ensureChatService(indexStore: indexStore, embedder: embedder, policyProvider: policyProvider)
         return queue
+    }
+
+    private func ensureChatService(indexStore: IndexStore, embedder: EmbeddingProvider, policyProvider: @escaping () -> WatchPolicy) -> ChatService {
+        if let chatService { return chatService }
+        let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder)
+        let settings = ChatSettings.default
+        let keyStore = KeychainBYOKKeyStore()
+        let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settings })
+        let service = ChatService(
+            settingsProvider: { settings },
+            policyProvider: policyProvider,
+            retriever: retriever,
+            fmProvider: FoundationModelsAnswerProvider(),
+            byokProvider: byok
+        )
+        self.chatService = service
+        return service
     }
 
     private func loadNoiseMatcher() -> NoiseRuleMatcher {

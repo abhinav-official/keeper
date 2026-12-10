@@ -1,0 +1,179 @@
+import XCTest
+@testable import Keeper
+
+final class ChatServiceTests: XCTestCase {
+
+    func testEmptyQuestionReturnsFailureWithoutModelCall() async {
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+        let retriever = FakeRetriever(result: .success([]))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "   ")
+        XCTAssertEqual(result, .failure(.emptyQuestion))
+        XCTAssertEqual(provider.generateCallCount, 0)
+        XCTAssertEqual(retriever.callCount, 0)
+    }
+
+    func testNoRecordSkipsModelAndReturnsNoRecord() async {
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+        let retriever = FakeRetriever(result: .success([]))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What did I change?")
+        XCTAssertEqual(result, .failure(.noRecord))
+        XCTAssertEqual(provider.generateCallCount, 0)
+        XCTAssertEqual(retriever.callCount, 1)
+    }
+
+    func testHappyPathReturnsCitedAnswer() async {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let dateText = AnswerContextBuilder.formatDate(date)
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "changed alpha", eventTime: date, score: 1, source: "hybrid")]
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "You changed alpha. [cite: /tmp/a.md | \(dateText)]")
+        let retriever = FakeRetriever(result: .success(chunks))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        switch result {
+        case .success(let answer):
+            XCTAssertTrue(answer.text.contains("alpha"))
+            XCTAssertEqual(answer.citations.count, 1)
+            XCTAssertEqual(answer.citations.first?.path, "/tmp/a.md")
+            XCTAssertEqual(answer.route, .foundationModels)
+        case .failure(let err):
+            XCTFail("unexpected failure: \(err)")
+        }
+        XCTAssertEqual(provider.generateCallCount, 1)
+    }
+
+    func testUncitedAnswerIsRejectedAsSafeFailure() async {
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "changed alpha", eventTime: nil, score: 1, source: "fts")]
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "You changed alpha.")
+        let retriever = FakeRetriever(result: .success(chunks))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        XCTAssertEqual(result, .failure(.invalidCitations))
+    }
+
+    func testFoundationModelsUnavailableReturnsPlainFailure() async {
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "changed alpha", eventTime: nil, score: 1, source: "fts")]
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "", available: false)
+        let retriever = FakeRetriever(result: .success(chunks))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        XCTAssertEqual(result, .failure(.foundationModelsUnavailable))
+        XCTAssertEqual(provider.generateCallCount, 0) // no call when unavailable
+    }
+
+    func testIndexUnavailableIsSurfaced() async {
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "x")
+        let retriever = FakeRetriever(result: .failure(.indexUnavailable))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        XCTAssertEqual(result, .failure(.indexUnavailable))
+        XCTAssertEqual(provider.generateCallCount, 0)
+    }
+
+    func testModelNoRecordTextBecomesNoRecordFailure() async {
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "alpha", eventTime: nil, score: 1, source: "fts")]
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: NoRecordAnswer.text)
+        let retriever = FakeRetriever(result: .success(chunks))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        XCTAssertEqual(result, .failure(.noRecord))
+    }
+
+    func testPolicyIsPassedToRetriever() async {
+        let policy = WatchPolicy(scopeMode: .pickedFolders, allowedRoots: ["/allowed"], pausedFolderPaths: ["/allowed/paused"], excludedPaths: ["/allowed/excluded"])
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "nope")
+        let retriever = FakeRetriever(result: .success([]))
+        let service = ChatService(
+            settingsProvider: { ChatSettings.default },
+            policyProvider: { policy },
+            retriever: retriever,
+            fmProvider: provider,
+            byokProvider: FakeAnswerProvider(route: .byok, answer: "")
+        )
+
+        _ = await service.answer(question: "hello")
+        XCTAssertEqual(retriever.lastPolicy, policy)
+    }
+
+    func testBYOKRouteUsesBYOKProvider() async {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let dateText = AnswerContextBuilder.formatDate(date)
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "alpha", eventTime: date, score: 1, source: "hybrid")]
+        let fm = FakeAnswerProvider(route: .foundationModels, answer: "fm")
+        let byok = FakeAnswerProvider(route: .byok, answer: "BYOK answer [cite: /tmp/a.md | \(dateText)]")
+        let retriever = FakeRetriever(result: .success(chunks))
+        let settings = ChatSettings(route: .byok, byokEnabled: true, byokDisclosureAcknowledged: true, byokEndpoint: "https://example.com", byokModel: "m")
+        let service = ChatService(
+            settingsProvider: { settings },
+            policyProvider: { WatchPolicy(scopeMode: .fullDiskAccess, allowedRoots: ["/"], pausedFolderPaths: [], excludedPaths: []) },
+            retriever: retriever,
+            fmProvider: fm,
+            byokProvider: byok
+        )
+
+        let result = await service.answer(question: "What changed?")
+        guard case .success(let answer) = result else { return XCTFail("expected success") }
+        XCTAssertEqual(answer.route, .byok)
+        XCTAssertEqual(fm.generateCallCount, 0)
+        XCTAssertEqual(byok.generateCallCount, 1)
+    }
+
+    // MARK: - helpers
+
+    private func makeService(retriever: FakeRetriever, fm: FakeAnswerProvider, settings: ChatSettings = .default) -> ChatService {
+        ChatService(
+            settingsProvider: { settings },
+            policyProvider: { WatchPolicy(scopeMode: .fullDiskAccess, allowedRoots: ["/"], pausedFolderPaths: [], excludedPaths: []) },
+            retriever: retriever,
+            fmProvider: fm,
+            byokProvider: FakeAnswerProvider(route: .byok, answer: "")
+        )
+    }
+}
+
+private final class FakeRetriever: ChunkRetrieving, @unchecked Sendable {
+    let result: Result<[RetrievedChunk], ChatFailure>
+    private(set) var callCount = 0
+    private(set) var lastPolicy: WatchPolicy?
+    private(set) var lastQuestion: String?
+
+    init(result: Result<[RetrievedChunk], ChatFailure>) { self.result = result }
+
+    func retrieve(question: String, policy: WatchPolicy) throws -> [RetrievedChunk] {
+        callCount += 1
+        lastQuestion = question
+        lastPolicy = policy
+        return try result.get()
+    }
+}
+
+private final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
+    let route: AnswerRouteKind
+    let answer: String
+    let available: Bool
+    let error: Error?
+    private(set) var generateCallCount = 0
+
+    init(route: AnswerRouteKind, answer: String, available: Bool = true, error: Error? = nil) {
+        self.route = route
+        self.answer = answer
+        self.available = available
+        self.error = error
+    }
+
+    func isAvailable() -> Bool { available }
+
+    func generate(system: String, user: String) async throws -> String {
+        generateCallCount += 1
+        if let error { throw error }
+        return answer
+    }
+}

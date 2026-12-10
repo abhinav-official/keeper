@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S6: Chat (Foundation Models default, answers from chunks only, file and date cited) (plan run dispatched) |
-| Next step | S6 plan in Doing, then S6 implementation |
+| Current step | S6: Chat (Foundation Models default, answers from chunks only, file and date cited) (implementation in Review; CTO verify next) |
+| Next step | CTO verification of S6, then S7 plan |
 | Block | None |
-| Last proof | S5: commit 916de78; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; full suite 76 tests, 0 failures, 0 skipped (`xcrun xctest` on built KeeperTests.xctest; `xcodebuild test` runner hung before connecting on this Mac, env issue). Real MiniLM smoke (vendored ONNX Runtime 1.20.1 macOS arm64, in-process, no model server, no network at run time): dim=384 similar(cat/kitten)=0.388340 different(cat/quantum)=1.055770 different(kitten/quantum)=1.025010 (similar nearer=true). Missing-model-file failure remains explicit (`EmbeddingProviderError.modelUnavailable`). |
+| Last proof | S6: proof commit is this commit (board moved in same commit). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` PASSED: 105 tests, 0 failures, 0 skipped (xcresult Passed). Smoke: Debug app launched and quit cleanly (no regression). FM availability on this Mac: available=true (Apple Intelligence on); no fake model answer generated. FM-unavailable path proven by tests (ChatService returns plain unavailable failure; FoundationModelsAnswerProvider throws unavailable when unavailable). BYOK off by default, disclosure+key required, Keychain store, HTTPS-only endpoint; no Ollama. |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -43,13 +43,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | Plan: `docs/plans/S6-chat-plan.md` (plan only, no app code; D-006 FM default/BYOK optional/Ollama not v1). |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | Proof commit: this commit (board moved in same commit). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` 105 passed, 0 failed, 0 skipped. Smoke: Debug app launched/quit cleanly. FM available on this Mac (true); no fake model answer. FM-unavailable path proven by tests. BYOK optional/off default, Keychain key, plain disclosure, HTTPS-only; no Ollama. No S7/S8/S9/S10. |
 
 ## Done
 

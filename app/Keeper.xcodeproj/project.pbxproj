@@ -7,6 +7,26 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA41A33F31C54B63AC61814C /* ChatServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C80474B6E7432F90A3BF73 /* ChatServiceTests.swift */; };
+		EBC28D300DB0412BA2D4B865 /* BYOKAnswerProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D80A9759D74E3FB5B008E6 /* BYOKAnswerProviderTests.swift */; };
+		5661BFBB40D94DCAAF7B2FBA /* FoundationModelsAnswerProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */; };
+		AAA017AC6B9A4440B0827E99 /* HybridChunkRetrieverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */; };
+		2F34C420270C456791856553 /* AnswerCitationValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */; };
+		0C610BEE18274E1DAB56246A /* PromptBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */; };
+		B9884A3D4080414B85683021 /* AnswerContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */; };
+		63F24710F69448EFAD06C5C8 /* NoRecordAnswerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */; };
+		BD9D5D7F6A2844B091278C4A /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C71D943C0354A7E824328BC /* ChatService.swift */; };
+		8FB13A58BC9C4E6B924E3E1C /* BYOKAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */; };
+		A7083463346C40919DF2EDBF /* BYOKKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */; };
+		DC33751A6EDB49D1B745A2B6 /* FoundationModelsAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */; };
+		02CC71F65F7C49ED800BC9BA /* HybridChunkRetriever.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01237F119FD54A9D82DEF25F /* HybridChunkRetriever.swift */; };
+		E94456A3EDE84AA9850982A0 /* AnswerCitationValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99BCAF497CA421B9D452756 /* AnswerCitationValidator.swift */; };
+		70094C85D0AF4DA7A7A8F446 /* PromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ED4917DE9B41A68A3B32AE /* PromptBuilder.swift */; };
+		D3FC4A2DE9C24502BBC09346 /* AnswerContextBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693FF7FF1E86498DB045B2F8 /* AnswerContextBuilder.swift */; };
+		C37C8DBBD0D44E3EA2824876 /* AnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12ACACA7E99B437798284152 /* AnswerProvider.swift */; };
+		01D9083328F9463EA93513EA /* ChatSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E33BD0DC3F9C474F9E1CE8B3 /* ChatSettings.swift */; };
+		E6541187BF0E43EB9B9440AD /* NoRecordAnswer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD0FDD9B3B74AEC9C63D538 /* NoRecordAnswer.swift */; };
+		7707D16878B746E0964A235E /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6CF70F480974A99917967F3 /* ChatModels.swift */; };
 		A10000010000000000000001 /* KeeperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* KeeperApp.swift */; };
 		A10000010000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000002 /* AppDelegate.swift */; };
 		A10000010000000000000003 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000003 /* StatusItemController.swift */; };
@@ -95,6 +115,26 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		74C80474B6E7432F90A3BF73 /* ChatServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatServiceTests.swift; sourceTree = "<group>"; };
+		C8D80A9759D74E3FB5B008E6 /* BYOKAnswerProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKAnswerProviderTests.swift; sourceTree = "<group>"; };
+		3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsAnswerProviderTests.swift; sourceTree = "<group>"; };
+		0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridChunkRetrieverTests.swift; sourceTree = "<group>"; };
+		FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerCitationValidatorTests.swift; sourceTree = "<group>"; };
+		35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptBuilderTests.swift; sourceTree = "<group>"; };
+		CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerContextBuilderTests.swift; sourceTree = "<group>"; };
+		97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoRecordAnswerTests.swift; sourceTree = "<group>"; };
+		0C71D943C0354A7E824328BC /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
+		BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKAnswerProvider.swift; sourceTree = "<group>"; };
+		355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKKeyStore.swift; sourceTree = "<group>"; };
+		66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsAnswerProvider.swift; sourceTree = "<group>"; };
+		01237F119FD54A9D82DEF25F /* HybridChunkRetriever.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridChunkRetriever.swift; sourceTree = "<group>"; };
+		B99BCAF497CA421B9D452756 /* AnswerCitationValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerCitationValidator.swift; sourceTree = "<group>"; };
+		D1ED4917DE9B41A68A3B32AE /* PromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptBuilder.swift; sourceTree = "<group>"; };
+		693FF7FF1E86498DB045B2F8 /* AnswerContextBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerContextBuilder.swift; sourceTree = "<group>"; };
+		12ACACA7E99B437798284152 /* AnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerProvider.swift; sourceTree = "<group>"; };
+		E33BD0DC3F9C474F9E1CE8B3 /* ChatSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettings.swift; sourceTree = "<group>"; };
+		EAD0FDD9B3B74AEC9C63D538 /* NoRecordAnswer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoRecordAnswer.swift; sourceTree = "<group>"; };
+		A6CF70F480974A99917967F3 /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
 		A20000010000000000000001 /* KeeperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeperApp.swift; sourceTree = "<group>"; };
 		A20000010000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A20000010000000000000003 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
@@ -222,6 +262,7 @@
 				C60000010000000000000001 /* Store */,
 				D60000010000000000000001 /* Permissions */,				C60000010000000000000001 /* Store */,
 				B2C043940950FCBDFDB308B3 /* Index */,
+				B412DC003CF74A669D4D41F2 /* Chat */,
 				DCE2AF237A818CB56384DE30 /* Vendor */,
 				9CDF9D0EC32B5A79A2ED73DD /* Resources */,
 				B60000010000000000000002 /* Config */,
@@ -237,6 +278,14 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				74C80474B6E7432F90A3BF73 /* ChatServiceTests.swift */,
+				C8D80A9759D74E3FB5B008E6 /* BYOKAnswerProviderTests.swift */,
+				3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */,
+				0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */,
+				FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */,
+				35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */,
+				CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */,
+				97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */,
 				B20000010000000000000011 /* ChangeRecordTests.swift */,
 				B20000010000000000000012 /* NoiseRuleMatcherTests.swift */,
 				B20000010000000000000013 /* WatchScopeTests.swift */,
@@ -393,6 +442,26 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+
+		B412DC003CF74A669D4D41F2 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				A6CF70F480974A99917967F3 /* ChatModels.swift */,
+				EAD0FDD9B3B74AEC9C63D538 /* NoRecordAnswer.swift */,
+				E33BD0DC3F9C474F9E1CE8B3 /* ChatSettings.swift */,
+				12ACACA7E99B437798284152 /* AnswerProvider.swift */,
+				693FF7FF1E86498DB045B2F8 /* AnswerContextBuilder.swift */,
+				D1ED4917DE9B41A68A3B32AE /* PromptBuilder.swift */,
+				B99BCAF497CA421B9D452756 /* AnswerCitationValidator.swift */,
+				01237F119FD54A9D82DEF25F /* HybridChunkRetriever.swift */,
+				66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */,
+				355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */,
+				BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */,
+				0C71D943C0354A7E824328BC /* ChatService.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -541,6 +610,18 @@
 				E553778A173D19EC050D0EDC /* MiniLMEmbedder.swift in Sources */,
 				A1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c in Sources */,
 				2C4BB439BC613CDA1A14A2F4 /* IndexStore.swift in Sources */,
+				BD9D5D7F6A2844B091278C4A /* ChatService.swift in Sources */,
+				8FB13A58BC9C4E6B924E3E1C /* BYOKAnswerProvider.swift in Sources */,
+				A7083463346C40919DF2EDBF /* BYOKKeyStore.swift in Sources */,
+				DC33751A6EDB49D1B745A2B6 /* FoundationModelsAnswerProvider.swift in Sources */,
+				02CC71F65F7C49ED800BC9BA /* HybridChunkRetriever.swift in Sources */,
+				E94456A3EDE84AA9850982A0 /* AnswerCitationValidator.swift in Sources */,
+				70094C85D0AF4DA7A7A8F446 /* PromptBuilder.swift in Sources */,
+				D3FC4A2DE9C24502BBC09346 /* AnswerContextBuilder.swift in Sources */,
+				C37C8DBBD0D44E3EA2824876 /* AnswerProvider.swift in Sources */,
+				01D9083328F9463EA93513EA /* ChatSettings.swift in Sources */,
+				E6541187BF0E43EB9B9440AD /* NoRecordAnswer.swift in Sources */,
+				7707D16878B746E0964A235E /* ChatModels.swift in Sources */,
 				9672CA0DDA8683CE7AA43650 /* Indexer.swift in Sources */,
 				47EE66FF2F4F3AF3B23325DE /* IndexQueue.swift in Sources */,
 				E2DE8472A011F07C8081B980 /* IndexingEventSink.swift in Sources */,
@@ -554,6 +635,14 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				AA41A33F31C54B63AC61814C /* ChatServiceTests.swift in Sources */,
+				EBC28D300DB0412BA2D4B865 /* BYOKAnswerProviderTests.swift in Sources */,
+				5661BFBB40D94DCAAF7B2FBA /* FoundationModelsAnswerProviderTests.swift in Sources */,
+				AAA017AC6B9A4440B0827E99 /* HybridChunkRetrieverTests.swift in Sources */,
+				2F34C420270C456791856553 /* AnswerCitationValidatorTests.swift in Sources */,
+				0C610BEE18274E1DAB56246A /* PromptBuilderTests.swift in Sources */,
+				B9884A3D4080414B85683021 /* AnswerContextBuilderTests.swift in Sources */,
+				63F24710F69448EFAD06C5C8 /* NoRecordAnswerTests.swift in Sources */,
 				B10000010000000000000011 /* ChangeRecordTests.swift in Sources */,
 				B10000010000000000000012 /* NoiseRuleMatcherTests.swift in Sources */,
 				B10000010000000000000013 /* WatchScopeTests.swift in Sources */,
