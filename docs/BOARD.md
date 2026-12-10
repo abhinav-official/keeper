@@ -7,7 +7,7 @@
 | Current step | S2: Watcher at level B (Review) |
 | Next step | S3: Store |
 | Block | None |
-| Last proof | S2: commit 90d4ad0; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
+| Last proof | S2: commit bfdd29c; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures); smoke: app launched, stayed alive after scoped temp-file touch, quit cleanly; noise-rules.json bundled; 10 Dec 2026 |
 | Last update | 10 Dec 2026 |
 
 ## Rules
@@ -54,7 +54,7 @@ No card.
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | Commit 90d4ad0; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures). Smoke: built app launched (LSUIElement accessory), process stayed alive after creating/removing a scoped user-temp file (`$TMPDIR/keeper-s2-smoke.txt`), then quit cleanly; `noise-rules.json` bundled in app Resources. Routing proof by tests: user file => full record (path/time/size change, appName=nil), noise => count only, metadata-only size read (no file text read). |
+| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | Commit bfdd29c; `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (19 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 4 FileWatcherServiceTests; 0 failures). Smoke: built app launched (LSUIElement accessory), process stayed alive after creating/removing a scoped user-temp file (`$TMPDIR/keeper-s2-smoke.txt`), then quit cleanly; `noise-rules.json` bundled in app Resources. Routing proof by tests: user file => full record (path/time/size change, appName=nil), noise => count only, metadata-only size read (no file text read). |
 
 ## Done
 
