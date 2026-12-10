@@ -3,6 +3,11 @@ import SQLite3
 
 private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
+// sqlite-vec (pinned v0.1.6 amalgamation) init symbol from keeper_sqlite_vec.c.
+// Returns SQLITE_OK on success.
+@_silgen_name("keeper_sqlite_vec_init")
+private func keeper_sqlite_vec_init(_ db: OpaquePointer?) -> Int32
+
 enum SQLiteStoreError: Error, LocalizedError, Equatable {
     case openFailed(String)
     case pragmaFailed(String)
@@ -33,6 +38,10 @@ final class SQLiteStore: @unchecked Sendable {
     private let queueKey = DispatchSpecificKey<UInt8>()
     private var db: OpaquePointer?
     private var isOpenFlag = false
+    private(set) var sqliteVecAvailable: Bool = false
+    private(set) var sqliteVecError: String?
+
+    // sqlite-vec is initialized per-connection in open().
 
     init(paths: StorePaths, queueLabel: String = "keeper.store.db") {
         self.paths = paths
@@ -74,12 +83,28 @@ final class SQLiteStore: @unchecked Sendable {
 
             do {
                 try applyPragmas()
+                // Initialize sqlite-vec on this connection (pinned v0.1.6). Must happen before vec0 table creation.
+                let vecRc = keeper_sqlite_vec_init(handle)
+                if vecRc != SQLITE_OK {
+                    NSLog("Keeper: sqlite3_vec_init returned \(vecRc)")
+                }
                 try runMigrations()
             } catch {
                 sqlite3_close(handle)
                 db = nil
                 isOpenFlag = false
                 throw error
+            }
+
+            // sqlite-vec / vec0 is required for S5 indexing but must not break S1-S4 store/watcher.
+            do {
+                try ensureVec0Table()
+                sqliteVecAvailable = true
+                sqliteVecError = nil
+            } catch {
+                sqliteVecAvailable = false
+                sqliteVecError = String(describing: error)
+                NSLog("Keeper: sqlite-vec unavailable; index disabled: \(error)")
             }
         }
     }
@@ -266,6 +291,80 @@ final class SQLiteStore: @unchecked Sendable {
             } else {
                 try fm.moveItem(at: tempURL, to: backupURL)
             }
+        }
+    }
+
+    // MARK: - Index support
+
+    func withDatabase<T>(_ work: (OpaquePointer) throws -> T) throws -> T {
+        try sync {
+            try requireOpen()
+            guard let db else { throw SQLiteStoreError.closed }
+            return try work(db)
+        }
+    }
+
+    func hasFTS5() throws -> Bool {
+        try withDatabase { db in
+            var stmt: OpaquePointer?
+            let sql = "SELECT 1 FROM pragma_compile_options WHERE compile_options='ENABLE_FTS5' LIMIT 1;"
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else { return false }
+            defer { sqlite3_finalize(stmt) }
+            if sqlite3_step(stmt) == SQLITE_ROW { return true }
+            // FTS5 may be built in without appearing in compile_options on some builds; probe by creating a temp table.
+            var err: UnsafeMutablePointer<Int8>?
+            let probe = "CREATE VIRTUAL TABLE IF NOT EXISTS temp.__fts5_probe USING fts5(x); DROP TABLE IF EXISTS temp.__fts5_probe;"
+            let rc = sqlite3_exec(db, probe, nil, nil, &err)
+            if let err { sqlite3_free(err) }
+            return rc == SQLITE_OK
+        }
+    }
+
+    func hasVec0() -> Bool { sync { sqliteVecAvailable } }
+
+    func distinctIndexedCandidatePaths(limit: Int = 5000) throws -> [String] {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT path FROM events
+            GROUP BY path
+            ORDER BY MAX(event_time) DESC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_int(stmt, 1, Int32(limit))
+            var paths: [String] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let p = columnText(stmt, 0) { paths.append(p) }
+            }
+            return paths
+        }
+    }
+
+    func latestEventTimeByPath() throws -> [String: Double] {
+        try sync {
+            try requireOpen()
+            let stmt = try prepare(sql: "SELECT path, MAX(event_time) FROM events GROUP BY path;")
+            defer { sqlite3_finalize(stmt) }
+            var map: [String: Double] = [:]
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let p = columnText(stmt, 0) {
+                    map[p] = sqlite3_column_double(stmt, 1)
+                }
+            }
+            return map
+        }
+    }
+
+    private func ensureVec0Table() throws {
+        guard let db else { throw SQLiteStoreError.closed }
+        var err: UnsafeMutablePointer<Int8>?
+        let rc = sqlite3_exec(db, StoreSchema.vec0MigrationSQL, nil, nil, &err)
+        if rc != SQLITE_OK {
+            let message = err.map { String(cString: $0) } ?? errorMessage()
+            if let err { sqlite3_free(err) }
+            throw SQLiteStoreError.migrationFailed("vec0: \(message)")
         }
     }
 

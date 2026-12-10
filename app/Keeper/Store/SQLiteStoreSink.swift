@@ -23,6 +23,8 @@ final class SQLiteStoreSink: WatcherEventSink, @unchecked Sendable {
     private var lastBackupAt: Date?
     private var lastError: String?
 
+    var underlyingStore: SQLiteStore { store }
+
     init(
         store: SQLiteStore,
         batchLimit: Int = 200,

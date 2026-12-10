@@ -12,6 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionWindowController: PermissionWindowController?
     private var sightLimitsViewModel: WhatKeeperCannotSeeViewModel?
 
+    // S5 index (background, never blocks watcher/UI)
+    private var indexQueue: IndexQueue?
+    private var indexer: Indexer?
+    private var indexStore: IndexStore?
+    private var embedder: EmbeddingProvider?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
@@ -49,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         fileWatcherService?.stop()
+        indexQueue?.stop()
         do {
             try storeSink?.close()
         } catch {
@@ -147,9 +154,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             excludedPaths: preferences.excludedPaths
         )
 
-        let watcher = FileWatcherService(scope: scope, policy: policy, sink: sink, bundle: .main)
+        let indexQueue = ensureIndexQueue(policy: policy)
+        let effectiveSink: WatcherEventSink
+        if let indexQueue {
+            effectiveSink = IndexingEventSink(inner: sink, indexQueue: indexQueue)
+        } else {
+            effectiveSink = sink
+        }
+
+        let watcher = FileWatcherService(scope: scope, policy: policy, sink: effectiveSink, bundle: .main)
         fileWatcherService = watcher
         watcher.start()
+
+        // Backfill from existing event paths (background, policy-filtered, no root walk).
+        indexQueue?.backfillFromEvents()
     }
 
     private func ensureSink() -> WatcherEventSink {
@@ -161,6 +179,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } catch {
             NSLog("Keeper: failed to open SQLite store, using in-memory fallback: \(error)")
             return fallbackSink
+        }
+    }
+
+    private func ensureIndexQueue(policy: WatchPolicy) -> IndexQueue? {
+        if let indexQueue { return indexQueue }
+        guard let sqliteSink = storeSink else { return nil }
+        let store = sqliteSink.underlyingStore
+        let indexStore = IndexStore(store: store)
+        let embedder = MiniLMEmbedder(bundle: .main)
+        let noiseMatcher = loadNoiseMatcher()
+        let storePaths = StorePaths.default()
+        let policyProvider: () -> WatchPolicy = { [preferences] in
+            let scope: WatchScope
+            switch preferences.scopeMode {
+            case .fullDiskAccess: scope = .levelB()
+            case .pickedFolders: scope = .pickedFolders(preferences.pickedFolderPaths)
+            }
+            return WatchPolicy(
+                scopeMode: preferences.scopeMode,
+                allowedRoots: scope.roots,
+                pausedFolderPaths: preferences.pausedFolderPaths,
+                excludedPaths: preferences.excludedPaths
+            )
+        }
+        let indexer = Indexer(indexStore: indexStore, embedder: embedder, noiseMatcher: noiseMatcher, storePaths: storePaths, watchPolicyProvider: policyProvider)
+        let queue = IndexQueue(indexer: indexer, store: store, policyProvider: policyProvider)
+        queue.start()
+        self.indexStore = indexStore
+        self.embedder = embedder
+        self.indexer = indexer
+        self.indexQueue = queue
+        return queue
+    }
+
+    private func loadNoiseMatcher() -> NoiseRuleMatcher {
+        do {
+            return NoiseRuleMatcher(rules: try NoiseRulesLoader.loadBundled(bundle: .main))
+        } catch {
+            return NoiseRuleMatcher(rules: NoiseRules(version: 1, rules: []))
         }
     }
 }
