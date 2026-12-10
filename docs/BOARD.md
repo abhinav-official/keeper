@@ -4,7 +4,7 @@
 
 | Line | Value |
 |---|---|
-| Current step | S2: Watcher at level B (Next) |
+| Current step | S2: Watcher at level B (Doing) |
 | Next step | S3: Store |
 | Block | None |
 | Last proof | S1 done: commit 2874ee0; xcodebuild build BUILD SUCCEEDED; xcodebuild test TEST SUCCEEDED (8 tests: 5 PanelControllerTests, 3 ConversationViewModelTests); smoke: LSUIElement=true, process visible:false/background only:true, 10 Dec 2026 |
@@ -31,13 +31,12 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | None yet |
+| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S3 | Store: one SQLite file, WAL, batched writes, backup copy | D-004 | None yet |
 | S4 | Permission ask at first run, plus the What Keeper cannot see panel | D-008 | None yet |
 | S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | D-005 | None yet |
 | S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | D-006 | None yet |
@@ -49,7 +48,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S2 | Watcher at level B: FSEvents at root scope, full records, noise as counts | D-002, D-003 | Plan: docs/plans/S2-watcher-plan.md |
 
 ## Review
 
