@@ -45,13 +45,14 @@ Option A. This decision revises D-010. The resizable panel under the owl is repl
 
 ## Rules
 
-1. A click on the owl opens a floating chat at the bottom corner of the screen, Siri form. It closes on Escape or click away. A question in flight is not lost.
+1. A click on the owl opens the floating message surface at the bottom corner of the screen, Siri and Eney form. It is not a chat box. The surface is transparent: a native message box floats over the desktop, and each message floats as its own card on a soft system material, with no window chrome. The input is a floating pill. It closes on Escape or click away. A question in flight is not lost.
 2. A full window holds conversation history and chat, with a sidebar of past conversations. The floating chat can expand into the full window.
 3. A native Settings window holds permission state, watched folders, pause switches, the exclude list, the What Keeper cannot see list, and BYOK. No settings sheet in the chat.
 4. All three surfaces share one chat engine and one state. No surface holds its own copy of the conversation.
 5. The app follows the Apple design system: native controls only, system materials and vibrancy, SF type scale, HIG spacing, toolbar and sidebar forms, dark mode, Reduce Motion.
 6. Product colour is a blue gradient from classic Facebook blue. It carries the owl, the accent, and the send action.
 7. Keeper installs into /Applications. Full Disk Access sticks to the stable installed app, never to a build folder.
+8. Keeper is a Dock app and a menu bar app at once. On launch the owl stands in the menu bar and the icon stands in the Dock. A Dock click opens the full window. A menu bar click opens the floating message surface. Closing the full window leaves both standing.
 
 ## Limits
 
