@@ -17,3 +17,5 @@ The full tree stands in the repo map: [docs/diagrams/repo-map.md](../diagrams/re
 | D-009 | Menu bar face and states | Option A: owl face, still at rest, in motion at work | Locked | 9 Dec 2026 |
 | D-010 | Chat interface | Option A: native floating panel, resizable, citation chips | Locked | 10 Dec 2026 |
 | D-011 | Project state board | Option A: one BOARD.md in the repo, filled before code | Locked | 10 Dec 2026 |
+| D-012 | Chat surface, Siri form | Option A: floating corner chat, full history window, native Settings | Locked | 12 Dec 2026 |
+| D-013 | App icon | Option B: glowing owl eyes on blue gradient | Locked | 12 Dec 2026 |
