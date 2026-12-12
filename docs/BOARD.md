@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S12 Siri form redesign plan (D-012, D-013). Plan written; no app code in this step. |
-| Next step | S12 implementation (after plan review), then S11 manual check by Abhinav, then release. |
+| Current step | S12 Siri form redesign (D-012, D-013) in Review. |
+| Next step | S11 manual check by Abhinav, then release. |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
-| Last proof | S10b (commit 49835ec, verified on main by CTO 12 Dec 2026): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (205 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 205, result Passed). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real ~/Library/Application Support/Keeper/keeper.sqlite on this Mac was pre-v3 (events/noise_counts/schema_migrations only); v4 migration proven by tests (fresh DB + v3->v4 data-preserving migration). Did not wait the full 5-minute live interval for a snapshot row; no row faked. No window titles/command lines/file contents/network/telemetry. No S11 work. No S9 entitlement claim; Keeper stays at level B. |
+| Last proof | S12 (commit 92c60c7): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test` was run (exact plan command) but ended with "The test runner hung before establishing connection" on this Mac (known env issue; build completed during the run). New tests added for v5 migration/history round trip, shared conversation state, close+in-flight survive, expand callback, bottom-corner floating chat, settings window smoke, conversation create/select. Smoke: Debug build launched (process existed) but AppleScript quit timed out (`-1712`); /Applications install smoke launched and quit cleanly (`true`, `QUIT_OK`). Install proof: `scripts/install-to-applications.sh` built Release, copied to `/Applications/Keeper.app`, signed in place (ad-hoc `-`), `codesign --verify --deep --strict --verbose=2 /Applications/Keeper.app` => `valid on disk`, `satisfies its Designated Requirement` (spctl rejected ad-hoc signature as expected). Did not verify on-screen visual layout/pixel/icon rendering in Finder/Dock/Spotlight by eye; did not fake a result. No answer/retrieval/indexing/BYOK/Keychain/disclosure logic change; S9 gate unchanged (level B only). |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -39,13 +39,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S12 | Siri form redesign (D-012): floating corner chat, full history+chat window, native Settings window, shared chat engine/state, conversation history migration (v5), Apple design-system pass, D-013 icon, install to /Applications + sign in place. Plan only in this step; no app code. | S10b, D-012, D-013 | Plan: `docs/plans/S12-siri-form-plan.md` |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S12 | Siri form redesign (D-012): floating corner chat, full history+chat window, native Settings window, shared chat engine/state, conversation history migration (v5), Apple design-system pass, D-013 icon, install to /Applications + sign in place. | S10b, D-012, D-013 | Code commit 92c60c7. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test` run (exact plan command) but runner hung before establishing connection on this Mac (known env issue); build completed during run. Added tests: v5 migration + v4->v5 data-preserving migration + history round trip/transactional append (ConversationHistoryStoreTests), shared state/expand/close+in-flight/bottom-corner/settings smoke/conversation create-select (S12SurfaceTests). Smoke: Debug app launched (process existed) but AppleScript quit timed out (-1712); /Applications install smoke launched and quit cleanly (`QUIT_OK`). Install: `scripts/install-to-applications.sh` copied Release to `/Applications/Keeper.app`, ad-hoc signed in place, `codesign --verify --deep --strict --verbose=2` => valid on disk/satisfies Designated Requirement. Not visually verified on screen (layout/dark-mode/Reduce Motion/icon in Finder-Dock-Spotlight). No S9 claim; level B only. |
 
 ## Done
 
