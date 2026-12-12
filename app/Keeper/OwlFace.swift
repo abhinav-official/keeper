@@ -86,23 +86,20 @@ enum OwlFace {
     static let workingImageName2 = "OwlFaceWork2"
 
     static func menuBarImage(for state: KeeperFaceState, reduceMotion: Bool, frame: Int = 0) -> NSImage {
-        let base: NSImage
         switch state {
         case .firstRun, .pausedNoGrant, .paused:
-            base = load(imageName)
-            return dimmed(image: base, alpha: 0.35, template: false)
+            return drawEyes(beakOffsetY: 0, ringScale: 1.0, alpha: 0.35, template: false, badge: false)
         case .error:
-            return badged(image: load(imageName))
+            return drawEyes(beakOffsetY: 0, ringScale: 1.0, alpha: 1.0, template: false, badge: true)
         case .answering, .indexing:
             if reduceMotion {
-                base = load(workingImageName1)
+                return drawEyes(beakOffsetY: 0, ringScale: 1.0, alpha: 1.0, template: true, badge: false)
             } else {
-                base = frame % 2 == 0 ? load(workingImageName1) : load(workingImageName2)
+                let pulse = frame % 2 == 0
+                return drawEyes(beakOffsetY: pulse ? 0.3 : -0.2, ringScale: pulse ? 1.0 : 0.94, alpha: 1.0, template: true, badge: false)
             }
-            return templated(image: base)
         case .noResult, .idle:
-            base = load(imageName)
-            return templated(image: base)
+            return drawEyes(beakOffsetY: 0, ringScale: 1.0, alpha: 1.0, template: true, badge: false)
         }
     }
 
@@ -138,62 +135,57 @@ enum OwlFace {
 
     // MARK: - Private
 
-    private static func load(_ name: String) -> NSImage {
-        let image = NSImage(named: name) ?? fallbackImage()
-        image.size = NSSize(width: 18, height: 18)
-        return image
-    }
-
-    private static func templated(image: NSImage) -> NSImage {
-        let copy = (image.copy() as? NSImage) ?? image
-        copy.isTemplate = true
-        copy.size = NSSize(width: 18, height: 18)
-        return copy
-    }
-
-    private static func dimmed(image: NSImage, alpha: CGFloat, template: Bool) -> NSImage {
+    /// Draws the D-013 eyes+beak mark as a menu bar template image.
+    /// Same eyes form as the app icon: two rings and a small beak.
+    private static func drawEyes(beakOffsetY: CGFloat, ringScale: CGFloat, alpha: CGFloat, template: Bool, badge: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
-        let out = NSImage(size: size)
-        out.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: size),
-                   from: NSRect(origin: .zero, size: image.size),
-                   operation: .sourceOver,
-                   fraction: alpha)
-        out.unlockFocus()
-        out.isTemplate = template
-        out.size = size
-        return out
-    }
-
-    private static func badged(image: NSImage) -> NSImage {
-        let size = NSSize(width: 18, height: 18)
-        let out = NSImage(size: size)
-        out.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: size),
-                   from: NSRect(origin: .zero, size: image.size),
-                   operation: .sourceOver,
-                   fraction: 1.0)
-        // Small error badge (bottom-right). Uses system colors only.
-        let badgeRect = NSRect(x: 11.5, y: 0.5, width: 6, height: 6)
-        NSColor.systemOrange.setFill()
-        NSBezierPath(ovalIn: badgeRect).fill()
-        NSColor.white.withAlphaComponent(0.95).setStroke()
-        let dot = NSBezierPath(ovalIn: badgeRect.insetBy(dx: 1.2, dy: 1.2))
-        dot.lineWidth = 0.8
-        dot.stroke()
-        out.unlockFocus()
-        out.isTemplate = false
-        out.size = size
-        return out
-    }
-
-    private static func fallbackImage() -> NSImage {
-        let image = NSImage(size: NSSize(width: 18, height: 18))
+        let image = NSImage(size: size)
         image.lockFocus()
-        let oval = NSBezierPath(ovalIn: NSRect(x: 2, y: 2, width: 14, height: 14))
-        NSColor.black.setFill()
-        oval.fill()
-        image.unlockFocus()
+        defer {
+            image.unlockFocus()
+            image.isTemplate = template
+            image.size = size
+        }
+
+        let color = NSColor.black.withAlphaComponent(alpha)
+        color.setStroke()
+        color.setFill()
+
+        let line: CGFloat = 1.4
+        let ringW: CGFloat = 5.6 * ringScale
+        let ringH: CGFloat = 5.6 * ringScale
+        let y: CGFloat = 7.0 - (ringH - 5.6) / 2
+        let left = NSBezierPath(ovalIn: NSRect(x: 2.2, y: y, width: ringW, height: ringH))
+        let right = NSBezierPath(ovalIn: NSRect(x: 10.2, y: y, width: ringW, height: ringH))
+        left.lineWidth = line
+        right.lineWidth = line
+        left.stroke()
+        right.stroke()
+
+        // pupils
+        let pupil = NSSize(width: 1.8, height: 1.8)
+        NSBezierPath(ovalIn: NSRect(x: 4.1, y: y + (ringH - pupil.height) / 2, width: pupil.width, height: pupil.height)).fill()
+        NSBezierPath(ovalIn: NSRect(x: 12.1, y: y + (ringH - pupil.height) / 2, width: pupil.width, height: pupil.height)).fill()
+
+        // small beak
+        let beak = NSBezierPath()
+        let by = 4.8 + beakOffsetY
+        beak.move(to: NSPoint(x: 8.0, y: by + 1.8))
+        beak.line(to: NSPoint(x: 9.0, y: by))
+        beak.line(to: NSPoint(x: 10.0, y: by + 1.8))
+        beak.close()
+        beak.fill()
+
+        if badge {
+            let badgeRect = NSRect(x: 12.2, y: 0.8, width: 5.2, height: 5.2)
+            NSColor.systemOrange.setFill()
+            NSBezierPath(ovalIn: badgeRect).fill()
+            NSColor.white.withAlphaComponent(0.95).setStroke()
+            let dot = NSBezierPath(ovalIn: badgeRect.insetBy(dx: 1.2, dy: 1.2))
+            dot.lineWidth = 0.8
+            dot.stroke()
+        }
+
         return image
     }
 }

@@ -1,6 +1,11 @@
 import AppKit
 import SwiftUI
 
+extension Notification.Name {
+    static let keeperExpandRequested = Notification.Name("keeperExpandRequested")
+    static let keeperOpenSettingsRequested = Notification.Name("keeperOpenSettingsRequested")
+}
+
 final class KeeperPanel: NSPanel {
     var onEscape: (() -> Void)?
 
@@ -14,17 +19,17 @@ final class KeeperPanel: NSPanel {
 
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
-    static let frameDefaultsKey = "keeper.panel.frame"
-    static let defaultSize = NSSize(width: 380, height: 460)
-    static let minimumSize = NSSize(width: 320, height: 320)
+    static let frameDefaultsKey = "keeper.floating.frame"
+    static let legacyFrameDefaultsKey = "keeper.panel.frame"
+    static let defaultSize = NSSize(width: 400, height: 520)
+    static let minimumSize = NSSize(width: 340, height: 360)
 
     let panel: KeeperPanel
     private let defaults: UserDefaults
     let viewModel: ConversationViewModel
-    private let sightLimitsModel: WhatKeeperCannotSeeViewModel?
-    private let chatSettingsStore: ChatSettingsStore
-    private let byokKeyStore: any BYOKKeyStore
     private var lastHideTime: Date = .distantPast
+    var onExpandRequested: (() -> Void)?
+    var onOpenSettingsRequested: (() -> Void)?
 
     init(
         defaults: UserDefaults = .standard,
@@ -34,13 +39,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         byokKeyStore: (any BYOKKeyStore)? = nil
     ) {
         self.defaults = defaults
-        let resolvedSettingsStore = chatSettingsStore ?? ChatSettingsStore(defaults: defaults)
-        let resolvedKeyStore = byokKeyStore ?? KeychainBYOKKeyStore()
         let resolvedViewModel = viewModel ?? ConversationViewModel()
         self.viewModel = resolvedViewModel
-        self.sightLimitsModel = sightLimitsModel
-        self.chatSettingsStore = resolvedSettingsStore
-        self.byokKeyStore = resolvedKeyStore
 
         let panel = KeeperPanel(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
@@ -62,9 +62,14 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         let rootView = ConversationView(
             model: resolvedViewModel,
-            sightLimitsModel: sightLimitsModel,
-            chatSettingsStore: resolvedSettingsStore,
-            byokKeyStore: resolvedKeyStore
+            mode: .floating,
+            onExpand: { [weak panel] in
+                // wired after init
+                NotificationCenter.default.post(name: .keeperExpandRequested, object: panel)
+            },
+            onOpenSettings: {
+                NotificationCenter.default.post(name: .keeperOpenSettingsRequested, object: nil)
+            }
         )
         let hostingView = NSHostingView(rootView: rootView)
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
@@ -76,6 +81,17 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.delegate = self
         panel.onEscape = { [weak self] in
             self?.hidePanel()
+        }
+
+        NotificationCenter.default.addObserver(forName: .keeperExpandRequested, object: panel, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.onExpandRequested?()
+            }
+        }
+        NotificationCenter.default.addObserver(forName: .keeperOpenSettingsRequested, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.onOpenSettingsRequested?()
+            }
         }
 
         restorePanelSize()
@@ -126,27 +142,31 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func positionPanel(relativeTo statusButton: NSStatusBarButton?) {
         let size = panel.frame.size
-        guard let button = statusButton, let buttonWindow = button.window else {
-            if let screen = NSScreen.main {
-                let frame = screen.visibleFrame
-                let origin = NSPoint(
-                    x: frame.midX - size.width / 2,
-                    y: frame.maxY - size.height - 8
-                )
-                panel.setFrameOrigin(origin)
-            }
-            return
-        }
+        let screen = screenForFloatingChat(statusButton: statusButton) ?? NSScreen.main
+        guard let screen else { return }
+        let frame = screen.visibleFrame
+        let inset: CGFloat = 20
+        let x = frame.maxX - size.width - inset
+        let y = frame.minY + inset
+        let clampedX = min(max(x, frame.minX + 8), frame.maxX - size.width - 8)
+        let clampedY = min(max(y, frame.minY + 8), frame.maxY - size.height - 8)
+        panel.setFrameOrigin(NSPoint(x: clampedX, y: clampedY))
+    }
 
-        let buttonRectInWindow = button.convert(button.bounds, to: nil)
-        let buttonRectOnScreen = buttonWindow.convertToScreen(buttonRectInWindow)
-        let x = buttonRectOnScreen.midX - size.width / 2
-        let y = buttonRectOnScreen.minY - size.height - 8
-        panel.setFrameOrigin(NSPoint(x: x, y: y))
+    private func screenForFloatingChat(statusButton: NSStatusBarButton?) -> NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        if let mouseScreen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) {
+            return mouseScreen
+        }
+        if let buttonScreen = statusButton?.window?.screen {
+            return buttonScreen
+        }
+        return NSScreen.main
     }
 
     private func restorePanelSize() {
-        guard let raw = defaults.string(forKey: Self.frameDefaultsKey) else { return }
+        let raw = defaults.string(forKey: Self.frameDefaultsKey) ?? defaults.string(forKey: Self.legacyFrameDefaultsKey)
+        guard let raw else { return }
         let parts = raw.split(separator: ",")
         guard parts.count == 2,
               let width = Double(parts[0]),

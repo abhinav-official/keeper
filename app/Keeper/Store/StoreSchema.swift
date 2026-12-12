@@ -4,7 +4,8 @@ enum StoreSchema {
     // S5: v2 adds index tables (indexed_files, chunks, chunks_fts, chunks_vec).
     // S8: v3 adds git metadata tables (no diff text).
     // S10b: v4 adds local system snapshot tables (RAM/CPU/disk/top apps). No file contents, no command lines.
-    static let currentVersion: Int = 4
+    // S12: v5 adds conversation history tables (threads/messages/citations). No prompts, no secrets, no file contents.
+    static let currentVersion: Int = 5
 
     static let migrations: [Int: String] = [
         1: """
@@ -156,6 +157,49 @@ enum StoreSchema {
 
         CREATE INDEX IF NOT EXISTS idx_system_snapshot_top_apps_snapshot_id
             ON system_snapshot_top_apps(snapshot_id);
+        """,
+        5: """
+        CREATE TABLE IF NOT EXISTS conversations (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL,
+            last_message_at REAL NOT NULL,
+            is_deleted INTEGER NOT NULL DEFAULT 0
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_conversations_last_message_at
+            ON conversations(is_deleted, last_message_at DESC, updated_at DESC);
+
+        CREATE TABLE IF NOT EXISTS conversation_messages (
+            id TEXT PRIMARY KEY,
+            conversation_id TEXT NOT NULL,
+            role TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            text TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            seq INTEGER NOT NULL,
+            FOREIGN KEY(conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_conversation_messages_conversation_seq
+            ON conversation_messages(conversation_id, seq);
+
+        CREATE TABLE IF NOT EXISTS conversation_citations (
+            id TEXT PRIMARY KEY,
+            message_id TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            path TEXT NULL,
+            display_title TEXT NOT NULL,
+            event_date_text TEXT NOT NULL,
+            snippet TEXT NOT NULL,
+            source_ref TEXT NOT NULL,
+            ordinal INTEGER NOT NULL,
+            FOREIGN KEY(message_id) REFERENCES conversation_messages(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_conversation_citations_message_ordinal
+            ON conversation_citations(message_id, ordinal);
         """
     ]
 

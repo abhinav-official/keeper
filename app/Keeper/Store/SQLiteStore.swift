@@ -357,6 +357,244 @@ final class SQLiteStore: @unchecked Sendable {
         }
     }
 
+    // MARK: - Conversations (S12)
+
+    func createConversation(_ summary: ConversationSummary) throws {
+        try sync {
+            try requireOpen()
+            let sql = """
+            INSERT INTO conversations (id, title, created_at, updated_at, last_message_at, is_deleted)
+            VALUES (?, ?, ?, ?, ?, 0);
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, summary.id)
+            bindText(stmt, 2, summary.title)
+            sqlite3_bind_double(stmt, 3, summary.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(stmt, 4, summary.updatedAt.timeIntervalSince1970)
+            sqlite3_bind_double(stmt, 5, summary.lastMessageAt.timeIntervalSince1970)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+        }
+    }
+
+    func upsertConversationSummary(_ summary: ConversationSummary) throws {
+        try sync {
+            try requireOpen()
+            let sql = """
+            INSERT INTO conversations (id, title, created_at, updated_at, last_message_at, is_deleted)
+            VALUES (?, ?, ?, ?, ?, 0)
+            ON CONFLICT(id) DO UPDATE SET
+                title = excluded.title,
+                updated_at = excluded.updated_at,
+                last_message_at = excluded.last_message_at,
+                is_deleted = 0;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, summary.id)
+            bindText(stmt, 2, summary.title)
+            sqlite3_bind_double(stmt, 3, summary.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(stmt, 4, summary.updatedAt.timeIntervalSince1970)
+            sqlite3_bind_double(stmt, 5, summary.lastMessageAt.timeIntervalSince1970)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+        }
+    }
+
+    func fetchConversationSummaries(limit: Int = 200) throws -> [ConversationSummary] {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT id, title, created_at, updated_at, last_message_at
+            FROM conversations
+            WHERE is_deleted = 0
+            ORDER BY last_message_at DESC, updated_at DESC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_int(stmt, 1, Int32(max(0, limit)))
+            var rows: [ConversationSummary] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                rows.append(ConversationSummary(
+                    id: columnText(stmt, 0) ?? "",
+                    title: columnText(stmt, 1) ?? "New conversation",
+                    createdAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 2)),
+                    updatedAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 3)),
+                    lastMessageAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 4))
+                ))
+            }
+            return rows
+        }
+    }
+
+    func fetchConversationMessages(conversationID: String, limit: Int = 500) throws -> [ConversationMessageRecord] {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT id, conversation_id, role, kind, text, created_at, seq
+            FROM conversation_messages
+            WHERE conversation_id = ?
+            ORDER BY seq ASC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            bindText(stmt, 1, conversationID)
+            sqlite3_bind_int(stmt, 2, Int32(max(0, limit)))
+            var rows: [ConversationMessageRecord] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                let messageID = columnText(stmt, 0) ?? ""
+                let roleRaw = columnText(stmt, 2) ?? "user"
+                let kindRaw = columnText(stmt, 3) ?? "normal"
+                let citations = try fetchCitationRecords(messageID: messageID)
+                rows.append(ConversationMessageRecord(
+                    id: messageID,
+                    conversationID: columnText(stmt, 1) ?? conversationID,
+                    role: ConversationMessage.Role(rawValue: roleRaw) ?? .user,
+                    kind: Self.conversationKind(from: kindRaw),
+                    text: columnText(stmt, 4) ?? "",
+                    createdAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 5)),
+                    seq: Int(sqlite3_column_int64(stmt, 6)),
+                    citations: citations
+                ))
+            }
+            return rows
+        }
+    }
+
+    func appendConversationMessages(conversationID: String, title: String, createdAt: Date, messages: [ConversationMessageRecord]) throws {
+        guard !messages.isEmpty else { return }
+        try sync {
+            try requireOpen()
+            try execute(sql: "BEGIN IMMEDIATE TRANSACTION;")
+            do {
+                let now = messages.map(\.createdAt.timeIntervalSince1970).max() ?? Date().timeIntervalSince1970
+                let summarySQL = """
+                INSERT INTO conversations (id, title, created_at, updated_at, last_message_at, is_deleted)
+                VALUES (?, ?, ?, ?, ?, 0)
+                ON CONFLICT(id) DO UPDATE SET
+                    title = CASE WHEN conversations.title = 'New conversation' THEN excluded.title ELSE conversations.title END,
+                    updated_at = excluded.updated_at,
+                    last_message_at = excluded.last_message_at,
+                    is_deleted = 0;
+                """
+                let summaryStmt = try prepare(sql: summarySQL)
+                defer { sqlite3_finalize(summaryStmt) }
+                bindText(summaryStmt, 1, conversationID)
+                bindText(summaryStmt, 2, title)
+                sqlite3_bind_double(summaryStmt, 3, createdAt.timeIntervalSince1970)
+                sqlite3_bind_double(summaryStmt, 4, now)
+                sqlite3_bind_double(summaryStmt, 5, now)
+                guard sqlite3_step(summaryStmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+
+                let msgSQL = """
+                INSERT OR REPLACE INTO conversation_messages (id, conversation_id, role, kind, text, created_at, seq)
+                VALUES (?, ?, ?, ?, ?, ?, ?);
+                """
+                let msgStmt = try prepare(sql: msgSQL)
+                defer { sqlite3_finalize(msgStmt) }
+                let citationSQL = """
+                INSERT OR REPLACE INTO conversation_citations
+                (id, message_id, kind, path, display_title, event_date_text, snippet, source_ref, ordinal)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """
+                let citationStmt = try prepare(sql: citationSQL)
+                defer { sqlite3_finalize(citationStmt) }
+
+                for message in messages {
+                    sqlite3_reset(msgStmt)
+                    sqlite3_clear_bindings(msgStmt)
+                    bindText(msgStmt, 1, message.id)
+                    bindText(msgStmt, 2, conversationID)
+                    bindText(msgStmt, 3, message.role.rawValue)
+                    bindText(msgStmt, 4, Self.conversationKindString(message.kind))
+                    bindText(msgStmt, 5, message.text)
+                    sqlite3_bind_double(msgStmt, 6, message.createdAt.timeIntervalSince1970)
+                    sqlite3_bind_int64(msgStmt, 7, Int64(message.seq))
+                    guard sqlite3_step(msgStmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+
+                    for citation in message.citations {
+                        sqlite3_reset(citationStmt)
+                        sqlite3_clear_bindings(citationStmt)
+                        bindText(citationStmt, 1, citation.id)
+                        bindText(citationStmt, 2, message.id)
+                        bindText(citationStmt, 3, citation.kind.rawValue)
+                        bindTextOptional(citationStmt, 4, citation.path)
+                        bindText(citationStmt, 5, citation.displayTitle)
+                        bindText(citationStmt, 6, citation.eventDateText)
+                        bindText(citationStmt, 7, citation.snippet)
+                        bindText(citationStmt, 8, citation.sourceRef)
+                        sqlite3_bind_int64(citationStmt, 9, Int64(citation.ordinal))
+                        guard sqlite3_step(citationStmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+                    }
+                }
+
+                try execute(sql: "COMMIT TRANSACTION;")
+            } catch {
+                _ = try? execute(sql: "ROLLBACK TRANSACTION;")
+                throw error
+            }
+        }
+    }
+
+    func deleteConversation(conversationID: String) throws {
+        try sync {
+            try requireOpen()
+            let stmt = try prepare(sql: "UPDATE conversations SET is_deleted = 1, updated_at = ? WHERE id = ?;")
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_double(stmt, 1, Date().timeIntervalSince1970)
+            bindText(stmt, 2, conversationID)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+        }
+    }
+
+    private func fetchCitationRecords(messageID: String) throws -> [CitationRecord] {
+        let sql = """
+        SELECT id, message_id, kind, path, display_title, event_date_text, snippet, source_ref, ordinal
+        FROM conversation_citations
+        WHERE message_id = ?
+        ORDER BY ordinal ASC;
+        """
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, messageID)
+        var rows: [CitationRecord] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            let kindRaw = columnText(stmt, 2) ?? CitationKind.file.rawValue
+            let kind = CitationKind(rawValue: kindRaw) ?? .file
+            rows.append(CitationRecord(
+                id: columnText(stmt, 0) ?? UUID().uuidString,
+                messageID: columnText(stmt, 1) ?? messageID,
+                kind: kind,
+                path: columnText(stmt, 3),
+                displayTitle: columnText(stmt, 4) ?? "",
+                eventDateText: columnText(stmt, 5) ?? "",
+                snippet: columnText(stmt, 6) ?? "",
+                sourceRef: columnText(stmt, 7) ?? "",
+                ordinal: Int(sqlite3_column_int64(stmt, 8))
+            ))
+        }
+        return rows
+    }
+
+    private static func conversationKindString(_ kind: ConversationMessage.Kind) -> String {
+        switch kind {
+        case .normal: return "normal"
+        case .noRecord: return "noRecord"
+        case .failure: return "failure"
+        case .unavailable: return "unavailable"
+        }
+    }
+
+    private static func conversationKind(from raw: String) -> ConversationMessage.Kind {
+        switch raw {
+        case "noRecord": return .noRecord
+        case "failure": return .failure
+        case "unavailable": return .unavailable
+        default: return .normal
+        }
+    }
+
     private func ensureVec0Table() throws {
         guard let db else { throw SQLiteStoreError.closed }
         var err: UnsafeMutablePointer<Int8>?

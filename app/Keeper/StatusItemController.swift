@@ -1,7 +1,7 @@
 import AppKit
 
 @MainActor
-final class StatusItemController {
+final class StatusItemController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let panelController: PanelController
 
@@ -17,15 +17,23 @@ final class StatusItemController {
     private nonisolated(unsafe) var animationTimer: DispatchSourceTimer?
     private var animationFrame: Int = 0
 
+    var onOpenWindow: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
+    var onQuit: (() -> Void)?
+
+    private let menu = NSMenu()
+
     init(panelController: PanelController) {
         self.panelController = panelController
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        super.init()
 
         if let button = statusItem.button {
-            button.action = #selector(togglePanel(_:))
+            button.action = #selector(statusItemClicked(_:))
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
+        buildMenu()
         refresh()
     }
 
@@ -145,5 +153,65 @@ final class StatusItemController {
 
     @objc private func togglePanel(_ sender: Any?) {
         panelController.togglePanel(relativeTo: statusItem.button)
+    }
+
+    @objc private func statusItemClicked(_ sender: Any?) {
+        guard let event = NSApp.currentEvent else {
+            panelController.togglePanel(relativeTo: statusItem.button)
+            return
+        }
+        if event.type == .rightMouseUp {
+            showMenu()
+        } else {
+            panelController.togglePanel(relativeTo: statusItem.button)
+        }
+    }
+
+    private func buildMenu() {
+        menu.removeAllItems()
+        let openChat = NSMenuItem(title: "Open Keeper Chat", action: #selector(openChatAction), keyEquivalent: "")
+        openChat.target = self
+        menu.addItem(openChat)
+
+        let openWindow = NSMenuItem(title: "Open Keeper Window", action: #selector(openWindowAction), keyEquivalent: "")
+        openWindow.target = self
+        menu.addItem(openWindow)
+
+        menu.addItem(.separator())
+
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettingsAction), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(settings)
+
+        menu.addItem(.separator())
+
+        let quit = NSMenuItem(title: "Quit Keeper", action: #selector(quitAction), keyEquivalent: "q")
+        quit.target = self
+        menu.addItem(quit)
+    }
+
+    private func showMenu() {
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        // Detach menu so next left click toggles chat normally.
+        DispatchQueue.main.async { [weak self] in
+            self?.statusItem.menu = nil
+        }
+    }
+
+    @objc private func openChatAction() {
+        panelController.showPanel(relativeTo: statusItem.button)
+    }
+
+    @objc private func openWindowAction() {
+        onOpenWindow?()
+    }
+
+    @objc private func openSettingsAction() {
+        onOpenSettings?()
+    }
+
+    @objc private func quitAction() {
+        onQuit?()
     }
 }

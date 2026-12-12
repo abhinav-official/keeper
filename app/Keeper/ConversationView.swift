@@ -1,29 +1,21 @@
 import AppKit
 import SwiftUI
 
+enum ChatSurfaceMode {
+    case floating
+    case full
+}
+
 struct ConversationView: View {
     @ObservedObject var model: ConversationViewModel
-    let sightLimitsModel: WhatKeeperCannotSeeViewModel?
-    let chatSettingsStore: ChatSettingsStore
-    let byokKeyStore: any BYOKKeyStore
-    @State private var showingSightLimits = false
-    @State private var showingSettings = false
+    let mode: ChatSurfaceMode
+    var onExpand: (() -> Void)? = nil
+    var onOpenSettings: (() -> Void)? = nil
     @FocusState private var questionFocused: Bool
-
-    init(
-        model: ConversationViewModel,
-        sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil,
-        chatSettingsStore: ChatSettingsStore = ChatSettingsStore(),
-        byokKeyStore: any BYOKKeyStore = InMemoryBYOKKeyStore()
-    ) {
-        self.model = model
-        self.sightLimitsModel = sightLimitsModel
-        self.chatSettingsStore = chatSettingsStore
-        self.byokKeyStore = byokKeyStore
-    }
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             bannerArea
             messageArea
             Divider()
@@ -31,32 +23,44 @@ struct ConversationView: View {
             Divider()
             inputBar
         }
-        .frame(minWidth: 320, minHeight: 320)
+        .frame(minWidth: mode == .floating ? 340 : 420, minHeight: mode == .floating ? 360 : 420)
         .background {
-            VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow)
+            VisualEffectBackground(material: mode == .floating ? .hudWindow : .underWindowBackground, blendingMode: .behindWindow)
                 .ignoresSafeArea()
         }
-        .background(Color(nsColor: .windowBackgroundColor).opacity(0.72))
+        .background(Color(nsColor: .windowBackgroundColor).opacity(mode == .floating ? 0.72 : 0.92))
         .onChange(of: model.focusQuestionTrigger) { _, _ in
             questionFocused = true
         }
-        .sheet(isPresented: $showingSightLimits) {
-            if let sightLimitsModel {
-                WhatKeeperCannotSeeView(model: sightLimitsModel)
-            } else {
-                VStack(spacing: 12) {
-                    Text("What Keeper cannot see")
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if mode == .floating {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Keeper")
                         .font(.headline)
-                    Text("Sight limits are not available.")
+                    Text("Ask your Mac.")
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                    Button("Done") { showingSightLimits = false }
                 }
-                .padding(24)
-                .frame(width: 420, height: 200)
+                Spacer()
+                Button {
+                    onExpand?()
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 24, height: 24)
+                }
+                .buttonStyle(.borderless)
+                .help("Open full window")
+                .accessibilityLabel("Open full window")
             }
-        }
-        .sheet(isPresented: $showingSettings) {
-            ChatSettingsView(model: ChatSettingsViewModel(store: chatSettingsStore, keyStore: byokKeyStore))
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
+            Divider()
         }
     }
 
@@ -99,14 +103,9 @@ struct ConversationView: View {
                 }
             }
             .buttonStyle(.link)
-        case .paused:
-            Button(banner.actionTitle) { showingSightLimits = true }
+        case .paused, .noPickedFolders:
+            Button(banner.actionTitle) { onOpenSettings?() }
                 .buttonStyle(.link)
-        case .noPickedFolders:
-            Button(banner.actionTitle) {
-                showingSightLimits = true
-            }
-            .buttonStyle(.link)
         }
     }
 
@@ -141,9 +140,6 @@ struct ConversationView: View {
     private var emptyState: some View {
         VStack(spacing: 10) {
             Spacer()
-            Text("Keeper")
-                .font(.headline)
-                .foregroundStyle(.secondary)
             Text("Ask about a file, a change, or a day.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -204,7 +200,7 @@ struct ConversationView: View {
             .buttonStyle(.link)
             .font(.callout)
         case .openSettings:
-            Button("Open Settings") { showingSettings = true }
+            Button("Open Settings") { onOpenSettings?() }
                 .buttonStyle(.link)
                 .font(.callout)
         case .tryAgain:
@@ -220,7 +216,7 @@ struct ConversationView: View {
             .buttonStyle(.link)
             .font(.callout)
         case .openSightLimits:
-            Button("Open What Keeper cannot see") { showingSightLimits = true }
+            Button("Open Settings") { onOpenSettings?() }
                 .buttonStyle(.link)
                 .font(.callout)
         }
@@ -279,17 +275,15 @@ struct ConversationView: View {
                     .lineLimit(2)
             }
             HStack {
-                Button("What Keeper cannot see") {
-                    showingSightLimits = true
-                }
-                .buttonStyle(.link)
-                .font(.caption)
+                Text(model.isIndexing ? "Indexing recent changes" : "On this Mac")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 Spacer()
-                Button("Settings") {
-                    showingSettings = true
+                if mode == .floating {
+                    Button("Settings") { onOpenSettings?() }
+                        .buttonStyle(.link)
+                        .font(.caption)
                 }
-                .buttonStyle(.link)
-                .font(.caption)
             }
         }
         .padding(.horizontal, 12)
@@ -305,10 +299,18 @@ struct ConversationView: View {
                 .onSubmit {
                     model.submitDraft()
                 }
-            Button("Ask") {
+            Button {
                 model.submitDraft()
+            } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 20, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
             }
+            .buttonStyle(.plain)
+            .foregroundStyle((model.isAnswering || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) ? Color.secondary : Color.accentColor)
             .disabled(model.isAnswering || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityLabel("Ask")
+            .help("Ask")
         }
         .padding(12)
     }

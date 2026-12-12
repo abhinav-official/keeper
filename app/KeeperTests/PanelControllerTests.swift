@@ -43,6 +43,16 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: PanelController.frameDefaultsKey), "480,560")
     }
 
+    func testRestoresLegacyPanelSizeKey() {
+        let defaults = makeDefaults()
+        defaults.set("500,600", forKey: PanelController.legacyFrameDefaultsKey)
+
+        let controller = PanelController(defaults: defaults)
+
+        XCTAssertEqual(controller.panel.frame.size.width, 500, accuracy: 1)
+        XCTAssertEqual(controller.panel.frame.size.height, 600, accuracy: 1)
+    }
+
     func testCloseOnEscape() {
         let controller = PanelController(defaults: makeDefaults())
         controller.showPanel(relativeTo: nil)

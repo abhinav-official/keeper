@@ -136,6 +136,13 @@
 		AA10B0000000000000000001 /* SystemSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000001 /* SystemSnapshot.swift */; };
 		AA10B0000000000000000002 /* SystemSnapshotCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000002 /* SystemSnapshotCapture.swift */; };
 		AA10B0000000000000000003 /* SystemSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000003 /* SystemSnapshotService.swift */; };
+		8E0ADD58D29544959009EFE5 /* ConversationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97ED3FD9B1A142868890B5B7 /* ConversationModels.swift */; };
+		0476E124F26A46EA8385D480 /* ConversationWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D38AD5F17746EFB527DE1C /* ConversationWindowView.swift */; };
+		04198B9F8B6D4CE08A03FEEA /* ConversationWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81262233DEA54EC3AAE7DF8A /* ConversationWindowController.swift */; };
+		87565F92125D4D3C9B0B5F00 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3F4317BE40418691EB7DBF /* SettingsWindowController.swift */; };
+		708B1B81F256401FADFD1A34 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886F133DC14941919086DB20 /* SettingsView.swift */; };
+		018D2F8A4D054BF69AACF606 /* ConversationHistoryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C621C9BC1654E52840C2504 /* ConversationHistoryStoreTests.swift */; };
+		AA34437E89B54E63AE8DC725 /* S12SurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C066CC3A6D24C13ACC9E69C /* S12SurfaceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -286,6 +293,13 @@
 		AA10F0000000000000000001 /* SystemSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshot.swift; sourceTree = "<group>"; };
 		AA10F0000000000000000002 /* SystemSnapshotCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshotCapture.swift; sourceTree = "<group>"; };
 		AA10F0000000000000000003 /* SystemSnapshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshotService.swift; sourceTree = "<group>"; };
+		97ED3FD9B1A142868890B5B7 /* ConversationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationModels.swift; sourceTree = "<group>"; };
+		58D38AD5F17746EFB527DE1C /* ConversationWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationWindowView.swift; sourceTree = "<group>"; };
+		81262233DEA54EC3AAE7DF8A /* ConversationWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationWindowController.swift; sourceTree = "<group>"; };
+		2B3F4317BE40418691EB7DBF /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		886F133DC14941919086DB20 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0C621C9BC1654E52840C2504 /* ConversationHistoryStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationHistoryStoreTests.swift; sourceTree = "<group>"; };
+		0C066CC3A6D24C13ACC9E69C /* S12SurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S12SurfaceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -324,6 +338,10 @@
 				A20000010000000000000003 /* StatusItemController.swift */,
 				A20000010000000000000004 /* PanelController.swift */,
 				A20000010000000000000005 /* ConversationView.swift */,
+				886F133DC14941919086DB20 /* SettingsView.swift */,
+				2B3F4317BE40418691EB7DBF /* SettingsWindowController.swift */,
+				81262233DEA54EC3AAE7DF8A /* ConversationWindowController.swift */,
+				58D38AD5F17746EFB527DE1C /* ConversationWindowView.swift */,
 				A20000010000000000000006 /* ConversationViewModel.swift */,
 				AA10F0000000000000000003 /* SystemSnapshotService.swift */,
 				AA10F0000000000000000002 /* SystemSnapshotCapture.swift */,
@@ -350,6 +368,8 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				0C066CC3A6D24C13ACC9E69C /* S12SurfaceTests.swift */,
+				0C621C9BC1654E52840C2504 /* ConversationHistoryStoreTests.swift */,
 				AA20F0000000000000000001 /* SystemSnapshotTests.swift */,
 				B20000000000000000000002 /* NoSoundGuardTests.swift */,
 				B20000000000000000000001 /* KeeperFaceStateTests.swift */,
@@ -442,6 +462,7 @@
 			children = (
 				C20000010000000000000001 /* StorePaths.swift */,
 				C20000010000000000000002 /* StoreSchema.swift */,
+				97ED3FD9B1A142868890B5B7 /* ConversationModels.swift */,
 				C20000010000000000000003 /* StoreRow.swift */,
 				C20000010000000000000004 /* StoreStatus.swift */,
 				C20000010000000000000005 /* SQLiteStore.swift */,
@@ -691,6 +712,11 @@
 				A10000010000000000000003 /* StatusItemController.swift in Sources */,
 				A10000010000000000000004 /* PanelController.swift in Sources */,
 				A10000010000000000000005 /* ConversationView.swift in Sources */,
+				708B1B81F256401FADFD1A34 /* SettingsView.swift in Sources */,
+				87565F92125D4D3C9B0B5F00 /* SettingsWindowController.swift in Sources */,
+				04198B9F8B6D4CE08A03FEEA /* ConversationWindowController.swift in Sources */,
+				0476E124F26A46EA8385D480 /* ConversationWindowView.swift in Sources */,
+				8E0ADD58D29544959009EFE5 /* ConversationModels.swift in Sources */,
 				A10000010000000000000006 /* ConversationViewModel.swift in Sources */,
 				AA10B0000000000000000003 /* SystemSnapshotService.swift in Sources */,
 				AA10B0000000000000000002 /* SystemSnapshotCapture.swift in Sources */,
@@ -771,6 +797,8 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				AA34437E89B54E63AE8DC725 /* S12SurfaceTests.swift in Sources */,
+				018D2F8A4D054BF69AACF606 /* ConversationHistoryStoreTests.swift in Sources */,
 				AA20B0000000000000000001 /* SystemSnapshotTests.swift in Sources */,
 				B10000000000000000000002 /* NoSoundGuardTests.swift in Sources */,
 				B10000000000000000000001 /* KeeperFaceStateTests.swift in Sources */,

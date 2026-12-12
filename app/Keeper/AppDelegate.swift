@@ -4,6 +4,8 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItemController: StatusItemController?
     private var panelController: PanelController?
+    private var conversationWindowController: ConversationWindowController?
+    private var settingsWindowController: SettingsWindowController?
     private var fileWatcherService: FileWatcherService?
     private var storeSink: SQLiteStoreSink?
     private let fallbackSink = InMemoryWatcherSink()
@@ -75,6 +77,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panelController.viewModel.onStateChanged = { [weak self] in
             self?.refreshFaceFromViewModel()
         }
+        panelController.onExpandRequested = { [weak self] in
+            self?.showConversationWindow()
+            self?.panelController?.hidePanel()
+        }
+        panelController.onOpenSettingsRequested = { [weak self] in
+            self?.showSettingsWindow()
+        }
+
+        let conversationWindowController = ConversationWindowController(model: panelController.viewModel) { [weak self] in
+            self?.showSettingsWindow()
+        }
+        let settingsWindowController = SettingsWindowController(
+            sightLimitsModel: sightLimitsViewModel,
+            chatSettingsStore: chatSettingsStore,
+            byokKeyStore: byokKeyStore,
+            preferences: preferences
+        )
+        self.conversationWindowController = conversationWindowController
+        self.settingsWindowController = settingsWindowController
+
+        statusItemController.onOpenWindow = { [weak self] in self?.showConversationWindow() }
+        statusItemController.onOpenSettings = { [weak self] in self?.showSettingsWindow() }
+        statusItemController.onQuit = { NSApp.terminate(nil) }
         statusItemController.setLevelStatusLine(watchLevelStatus.statusLine)
         self.panelController = panelController
         self.statusItemController = statusItemController
@@ -85,8 +110,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             name: NSApplication.didBecomeActiveNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(policyDidChangeNotification),
+            name: .keeperPolicyDidChange,
+            object: nil
+        )
+
+        buildMainMenu()
 
         startIndexingPollTimer()
+        _ = ensureSink()
+        attachConversationStoreIfPossible()
 
         if !preferences.hasCompletedFirstRun {
             statusItemController.setHasCompletedFirstRun(false)
@@ -115,6 +150,72 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSLog("Keeper: failed to close SQLite store cleanly: \(error)")
         }
     }
+
+    @objc private func policyDidChangeNotification() {
+        restartWatcherForCurrentPolicy()
+        sightLimitsViewModel?.refresh()
+    }
+
+    private func showConversationWindow() {
+        attachConversationStoreIfPossible()
+        conversationWindowController?.show()
+    }
+
+    private func showSettingsWindow() {
+        sightLimitsViewModel?.refresh()
+        settingsWindowController?.show()
+    }
+
+    private func attachConversationStoreIfPossible() {
+        guard let store = storeSink?.underlyingStore else { return }
+        panelController?.viewModel.attachConversationStore(store)
+    }
+
+    private func buildMainMenu() {
+        let mainMenu = NSMenu()
+
+        let appMenuItem = NSMenuItem()
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "About Keeper", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettingsMenuAction), keyEquivalent: ",")
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Keeper", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenuItem.submenu = appMenu
+        mainMenu.addItem(appMenuItem)
+
+        let fileMenuItem = NSMenuItem()
+        let fileMenu = NSMenu(title: "File")
+        let newConversation = NSMenuItem(title: "New Conversation", action: #selector(newConversationMenuAction), keyEquivalent: "n")
+        newConversation.target = self
+        fileMenu.addItem(newConversation)
+        let close = NSMenuItem(title: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileMenu.addItem(close)
+        fileMenuItem.submenu = fileMenu
+        mainMenu.addItem(fileMenuItem)
+
+        let windowMenuItem = NSMenuItem()
+        let windowMenu = NSMenu(title: "Window")
+        let openChat = NSMenuItem(title: "Open Keeper Chat", action: #selector(openChatMenuAction), keyEquivalent: "k")
+        openChat.keyEquivalentModifierMask = [.command, .option]
+        openChat.target = self
+        windowMenu.addItem(openChat)
+        let openWindow = NSMenuItem(title: "Open Keeper Window", action: #selector(openConversationWindowMenuAction), keyEquivalent: "0")
+        openWindow.keyEquivalentModifierMask = [.command, .option]
+        openWindow.target = self
+        windowMenu.addItem(openWindow)
+        windowMenuItem.submenu = windowMenu
+        mainMenu.addItem(windowMenuItem)
+
+        NSApp.mainMenu = mainMenu
+    }
+
+    @objc private func openSettingsMenuAction() { showSettingsWindow() }
+    @objc private func newConversationMenuAction() { panelController?.viewModel.createNewConversation(); showConversationWindow() }
+    @objc private func openChatMenuAction() { panelController?.showPanel(relativeTo: nil) }
+    @objc private func openConversationWindowMenuAction() { showConversationWindow() }
 
     @objc private func appDidBecomeActive() {
         guard preferences.hasCompletedFirstRun else { return }
@@ -326,10 +427,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func ensureSink() -> WatcherEventSink {
-        if let storeSink { return storeSink }
+        if let storeSink {
+            attachConversationStoreIfPossible()
+            return storeSink
+        }
         do {
             let storeSink = try SQLiteStoreSink(paths: .default())
             self.storeSink = storeSink
+            Task { @MainActor [weak self] in
+                self?.attachConversationStoreIfPossible()
+            }
             return storeSink
         } catch {
             NSLog("Keeper: failed to open SQLite store, using in-memory fallback: \(error)")

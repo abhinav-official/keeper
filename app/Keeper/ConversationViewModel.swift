@@ -64,6 +64,16 @@ enum KeeperPanelAction: Equatable {
     case openSightLimits
 }
 
+protocol ConversationPersisting: AnyObject {
+    func createConversation(_ summary: ConversationSummary) throws
+    func fetchConversationSummaries(limit: Int) throws -> [ConversationSummary]
+    func fetchConversationMessages(conversationID: String, limit: Int) throws -> [ConversationMessageRecord]
+    func appendConversationMessages(conversationID: String, title: String, createdAt: Date, messages: [ConversationMessageRecord]) throws
+    func deleteConversation(conversationID: String) throws
+}
+
+extension SQLiteStore: ConversationPersisting {}
+
 @MainActor
 final class ConversationViewModel: ObservableObject {
     @Published var draft: String = ""
@@ -78,10 +88,18 @@ final class ConversationViewModel: ObservableObject {
     @Published private(set) var snapshotDetailLine: String = "Snapshots run every 5 minutes while Keeper is active."
     @Published var focusQuestionTrigger: Int = 0
 
+    // S12 history
+    @Published private(set) var conversationSummaries: [ConversationSummary] = []
+    @Published private(set) var activeConversationID: String?
+    @Published private(set) var activeConversationTitle: String = "New conversation"
+
     private var chatServiceProvider: () -> any ChatAnswering
     private let citationOpener: any CitationOpening
     private var activeTask: Task<Void, Never>?
     private(set) var lastQuestion: String?
+    private weak var conversationStore: (any ConversationPersisting)?
+    private var nextMessageSeq: Int = 0
+    private var activeConversationCreatedAt: Date = Date()
 
     var onAnsweringStateChanged: ((Bool) -> Void)?
     var onStateChanged: (() -> Void)?
@@ -100,6 +118,149 @@ final class ConversationViewModel: ObservableObject {
         self.chatServiceProvider = { service }
     }
 
+    func attachConversationStore(_ store: any ConversationPersisting) {
+        let wasNil = self.conversationStore == nil
+        self.conversationStore = store
+        reloadConversationSummaries()
+        if activeConversationID == nil {
+            if let first = conversationSummaries.first {
+                selectConversation(id: first.id)
+            } else {
+                createNewConversation()
+            }
+        } else if wasNil {
+            // Keep current in-memory conversation; it will be persisted on next turn.
+            // If DB already has conversations, prefer showing them in sidebar.
+            if !conversationSummaries.contains(where: { $0.id == activeConversationID }) {
+                // Keep active in-memory conversation as-is; user can create/save by sending.
+            }
+        }
+    }
+
+    func reloadConversationSummaries() {
+        guard let conversationStore else { return }
+        conversationSummaries = (try? conversationStore.fetchConversationSummaries(limit: 200)) ?? []
+    }
+
+    func createNewConversation() {
+        let now = Date()
+        let summary = ConversationSummary(id: UUID().uuidString, title: "New conversation", createdAt: now, updatedAt: now, lastMessageAt: now)
+        if let conversationStore {
+            try? conversationStore.createConversation(summary)
+        }
+        activeConversationID = summary.id
+        activeConversationTitle = summary.title
+        activeConversationCreatedAt = summary.createdAt
+        messages = []
+        lastKeeperMessageKind = nil
+        lastFailure = nil
+        inlineNotice = nil
+        lastQuestion = nil
+        nextMessageSeq = 0
+        reloadConversationSummaries()
+        onStateChanged?()
+    }
+
+    func selectConversation(id: String) {
+        guard let conversationStore else {
+            activeConversationID = id
+            return
+        }
+        guard let summary = (try? conversationStore.fetchConversationSummaries(limit: 500))?.first(where: { $0.id == id }) ?? conversationSummaries.first(where: { $0.id == id }) else {
+            return
+        }
+        let records = (try? conversationStore.fetchConversationMessages(conversationID: id, limit: 1000)) ?? []
+        activeConversationID = summary.id
+        activeConversationTitle = summary.title
+        activeConversationCreatedAt = summary.createdAt
+        messages = records.map { record in
+            ConversationMessage(
+                id: UUID(uuidString: record.id) ?? UUID(),
+                role: record.role,
+                text: record.text,
+                citations: record.citations.map { $0.toCitation() },
+                kind: record.kind
+            )
+        }
+        nextMessageSeq = (records.map(\.seq).max() ?? -1) + 1
+        lastKeeperMessageKind = messages.last(where: { $0.role == .keeper })?.kind
+        lastFailure = nil
+        inlineNotice = nil
+        lastQuestion = messages.last(where: { $0.role == .user })?.text
+        onStateChanged?()
+    }
+
+    func deleteConversation(id: String) {
+        guard let conversationStore else { return }
+        try? conversationStore.deleteConversation(conversationID: id)
+        reloadConversationSummaries()
+        if activeConversationID == id {
+            if let next = conversationSummaries.first {
+                selectConversation(id: next.id)
+            } else {
+                createNewConversation()
+            }
+        }
+    }
+
+    private func ensureActiveConversationForSubmit() {
+        if activeConversationID == nil {
+            if let conversationStore {
+                attachConversationStore(conversationStore)
+            } else {
+                let now = Date()
+                activeConversationID = UUID().uuidString
+                activeConversationTitle = "New conversation"
+                activeConversationCreatedAt = now
+                nextMessageSeq = 0
+            }
+        }
+        guard activeConversationID != nil else { return }
+        if activeConversationTitle == "New conversation", let first = (messages.first(where: { $0.role == .user })?.text ?? lastQuestion) {
+            activeConversationTitle = Self.makeConversationTitle(from: first)
+        }
+    }
+
+    private static func makeConversationTitle(from question: String) -> String {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "New conversation" }
+        let maxLen = 60
+        if trimmed.count <= maxLen { return trimmed }
+        let idx = trimmed.index(trimmed.startIndex, offsetBy: maxLen)
+        return String(trimmed[..<idx]).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
+    }
+
+    private func persist(messages newMessages: [ConversationMessage]) {
+        guard let conversationStore, let conversationID = activeConversationID else { return }
+        guard !newMessages.isEmpty else { return }
+        let baseSeq = nextMessageSeq
+        let now = Date()
+        var records: [ConversationMessageRecord] = []
+        for (offset, message) in newMessages.enumerated() {
+            let messageID = message.id.uuidString
+            let seq = baseSeq + offset
+            let citationRecords = message.citations.enumerated().map { index, citation in
+                CitationRecord.from(citation: citation, messageID: messageID, ordinal: index)
+            }
+            records.append(ConversationMessageRecord(
+                id: messageID,
+                conversationID: conversationID,
+                role: message.role,
+                kind: message.kind,
+                text: message.text,
+                createdAt: now,
+                seq: seq,
+                citations: citationRecords
+            ))
+        }
+        nextMessageSeq = baseSeq + newMessages.count
+        if activeConversationTitle == "New conversation", let firstUser = (newMessages.first(where: { $0.role == .user }) ?? messages.first(where: { $0.role == .user }))?.text {
+            activeConversationTitle = Self.makeConversationTitle(from: firstUser)
+        }
+        try? conversationStore.appendConversationMessages(conversationID: conversationID, title: activeConversationTitle, createdAt: activeConversationCreatedAt, messages: records)
+        reloadConversationSummaries()
+    }
+
     func submitDraft() {
         let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -113,8 +274,10 @@ final class ConversationViewModel: ObservableObject {
             inlineNotice = nil
         }
 
+        ensureActiveConversationForSubmit()
         let userMessage = ConversationMessage(role: .user, text: question)
         messages.append(userMessage)
+        persist(messages: [userMessage])
         lastQuestion = question
         draft = ""
         isAnswering = true
@@ -244,18 +407,19 @@ final class ConversationViewModel: ObservableObject {
     }
 
     private func handle(result: Result<ChatAnswer, ChatFailure>) {
+        let msg: ConversationMessage
         switch result {
         case .success(let answer):
-            let msg = ConversationMessage(role: .keeper, text: answer.text, citations: answer.citations, kind: .normal)
-            messages.append(msg)
+            msg = ConversationMessage(role: .keeper, text: answer.text, citations: answer.citations, kind: .normal)
             lastKeeperMessageKind = .normal
             lastFailure = nil
         case .failure(let failure):
-            let msg = message(for: failure)
-            messages.append(msg)
+            msg = message(for: failure)
             lastKeeperMessageKind = msg.kind
             lastFailure = failure
         }
+        messages.append(msg)
+        persist(messages: [msg])
         isAnswering = false
         onAnsweringStateChanged?(false)
         onStateChanged?()
