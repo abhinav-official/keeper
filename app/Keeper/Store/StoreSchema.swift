@@ -2,7 +2,8 @@ import Foundation
 
 enum StoreSchema {
     // S5: v2 adds index tables (indexed_files, chunks, chunks_fts, chunks_vec).
-    static let currentVersion: Int = 2
+    // S8: v3 adds git metadata tables (no diff text).
+    static let currentVersion: Int = 3
 
     static let migrations: [Int: String] = [
         1: """
@@ -75,6 +76,55 @@ enum StoreSchema {
             text,
             content='chunks',
             content_rowid='id'
+        );
+        """,
+        3: """
+        CREATE TABLE IF NOT EXISTS git_repos (
+            repo_path TEXT PRIMARY KEY,
+            head_branch TEXT NULL,
+            last_head_hash TEXT NULL,
+            last_scanned_at REAL NULL,
+            last_status TEXT NOT NULL,
+            last_error TEXT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS git_commits (
+            repo_path TEXT NOT NULL,
+            commit_hash TEXT NOT NULL,
+            short_hash TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            author_date REAL NOT NULL,
+            message_subject TEXT NOT NULL,
+            head_branch TEXT NULL,
+            files_changed INTEGER NOT NULL DEFAULT 0,
+            additions INTEGER NULL,
+            deletions INTEGER NULL,
+            recorded_at REAL NOT NULL,
+            PRIMARY KEY(repo_path, commit_hash)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_git_commits_repo_date ON git_commits(repo_path, author_date DESC);
+        CREATE INDEX IF NOT EXISTS idx_git_commits_date ON git_commits(author_date DESC);
+
+        CREATE TABLE IF NOT EXISTS git_commit_files (
+            repo_path TEXT NOT NULL,
+            commit_hash TEXT NOT NULL,
+            file_path TEXT NOT NULL,
+            additions INTEGER NULL,
+            deletions INTEGER NULL,
+            change_status TEXT NULL,
+            PRIMARY KEY(repo_path, commit_hash, file_path)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_git_commit_files_repo_hash ON git_commit_files(repo_path, commit_hash);
+
+        CREATE VIRTUAL TABLE IF NOT EXISTS git_commits_fts USING fts5(
+            repo_path UNINDEXED,
+            commit_hash UNINDEXED,
+            short_hash UNINDEXED,
+            author_name,
+            message_subject,
+            files_text
         );
         """
     ]

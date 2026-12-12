@@ -19,6 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var indexStore: IndexStore?
     private var embedder: EmbeddingProvider?
 
+    // S8 git scan (metadata only, no diff text)
+    private var gitScanQueue: GitScanQueue?
+    private var gitStore: GitStore?
+
     // S6/S7 chat
     private var chatService: ChatService?
     private let chatSettingsStore = ChatSettingsStore()
@@ -79,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         fileWatcherService?.stop()
         indexQueue?.stop()
+        gitScanQueue?.stop()
         do {
             try storeSink?.close()
         } catch {
@@ -178,9 +183,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         let indexQueue = ensureIndexQueue(policy: policy)
+        let gitScanQueue = ensureGitScanQueue()
         let effectiveSink: WatcherEventSink
         if let indexQueue {
-            effectiveSink = IndexingEventSink(inner: sink, indexQueue: indexQueue)
+            effectiveSink = IndexingEventSink(inner: sink, indexQueue: indexQueue, gitScanQueue: gitScanQueue)
         } else {
             effectiveSink = sink
         }
@@ -191,6 +197,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Backfill from existing event paths (background, policy-filtered, no root walk).
         indexQueue?.backfillFromEvents()
+        gitScanQueue?.backfillFromEvents()
+        gitScanQueue?.scanAllowedRoots()
     }
 
     private func ensureSink() -> WatcherEventSink {
@@ -233,13 +241,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.embedder = embedder
         self.indexer = indexer
         self.indexQueue = queue
-        _ = ensureChatService(indexStore: indexStore, embedder: embedder, policyProvider: policyProvider)
+        let gitStore = ensureGitStore()
+        _ = ensureChatService(indexStore: indexStore, embedder: embedder, gitStore: gitStore, policyProvider: policyProvider)
         return queue
     }
 
-    private func ensureChatService(indexStore: IndexStore, embedder: EmbeddingProvider, policyProvider: @escaping () -> WatchPolicy) -> ChatService {
+    private func ensureChatService(indexStore: IndexStore, embedder: EmbeddingProvider, gitStore: GitStore?, policyProvider: @escaping () -> WatchPolicy) -> ChatService {
         if let chatService { return chatService }
-        let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder)
+        let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder, gitStore: gitStore)
         let keyStore = byokKeyStore
         let settingsStore = chatSettingsStore
         let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settingsStore.load() })
@@ -257,6 +266,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         return service
+    }
+
+    private func ensureGitStore() -> GitStore? {
+        if let gitStore { return gitStore }
+        guard let sqliteSink = storeSink else { return nil }
+        let store = GitStore(store: sqliteSink.underlyingStore)
+        self.gitStore = store
+        return store
+    }
+
+    private func ensureGitScanQueue() -> GitScanQueue? {
+        if let gitScanQueue { return gitScanQueue }
+        guard let sqliteSink = storeSink else { return nil }
+        let store = sqliteSink.underlyingStore
+        let gitStore = ensureGitStore() ?? GitStore(store: store)
+        let policyProvider: () -> WatchPolicy = { [preferences] in
+            let scope: WatchScope
+            switch preferences.scopeMode {
+            case .fullDiskAccess: scope = .levelB()
+            case .pickedFolders: scope = .pickedFolders(preferences.pickedFolderPaths)
+            }
+            return WatchPolicy(
+                scopeMode: preferences.scopeMode,
+                allowedRoots: scope.roots,
+                pausedFolderPaths: preferences.pausedFolderPaths,
+                excludedPaths: preferences.excludedPaths
+            )
+        }
+        let coordinator = GitScanCoordinator(store: gitStore, policyProvider: policyProvider, storePaths: StorePaths.default())
+        let queue = GitScanQueue(coordinator: coordinator, store: store)
+        queue.start()
+        self.gitScanQueue = queue
+        return queue
     }
 
     private func loadNoiseMatcher() -> NoiseRuleMatcher {

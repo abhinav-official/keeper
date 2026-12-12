@@ -43,7 +43,8 @@ final class ConversationViewCitationTests: XCTestCase {
     func testWorkspaceCitationOpenerRejectsEmptyPath() {
         let opener = WorkspaceCitationOpener()
         // @MainActor method - test is @MainActor
-        let ok = opener.openCitation(path: "   ")
+        let citation = Citation(path: "   ", eventDate: nil, eventDateText: "2026-12-10 14:22", chunkIndex: 0, snippet: "x")
+        let ok = opener.openCitation(citation)
         XCTAssertFalse(ok)
     }
 }
@@ -56,8 +57,8 @@ private final class FakeCitationOpener: CitationOpening {
     init(result: Bool) { self.results = [result] }
     init(results: [Bool]) { self.results = results }
 
-    func openCitation(path: String) -> Bool {
-        openedPaths.append(path)
+    func openCitation(_ citation: Citation) -> Bool {
+        openedPaths.append(citation.path)
         if results.isEmpty { return false }
         if results.count == 1 { return results[0] }
         return results.removeFirst()

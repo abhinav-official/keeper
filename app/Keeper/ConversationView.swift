@@ -131,7 +131,7 @@ struct ConversationView: View {
                     model.openCitation(citation)
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "doc")
+                        Image(systemName: citation.kind == .gitCommit ? "arrow.triangle.branch" : "doc")
                             .font(.caption2)
                         Text(chipLabel(for: citation))
                             .font(.caption)
@@ -143,8 +143,8 @@ struct ConversationView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .help(citation.path)
-                .accessibilityLabel("Open \(citation.path)")
+                .help(chipTooltip(for: citation))
+                .accessibilityLabel(accessibilityLabel(for: citation))
             }
         }
         .padding(.leading, 2)
@@ -199,15 +199,49 @@ struct ConversationView: View {
     }
 
     private func chipLabel(for citation: Citation) -> String {
-        let name = URL(fileURLWithPath: citation.path).lastPathComponent
-        return "\(name) · \(citation.eventDateText)"
+        switch citation.kind {
+        case .file:
+            let name = URL(fileURLWithPath: citation.path).lastPathComponent
+            return "\(name) · \(citation.eventDateText)"
+        case .gitCommit:
+            let short = citation.shortHash ?? String((citation.commitHash ?? "").prefix(7))
+            return "\(short) · \(citation.eventDateText)"
+        }
+    }
+
+    private func chipTooltip(for citation: Citation) -> String {
+        switch citation.kind {
+        case .file:
+            return citation.path
+        case .gitCommit:
+            let repo = citation.repoPath ?? citation.path
+            let message = citation.messageSubject ?? ""
+            if message.isEmpty { return repo }
+            return "\(repo)\n\(message)"
+        }
+    }
+
+    private func accessibilityLabel(for citation: Citation) -> String {
+        switch citation.kind {
+        case .file:
+            return "Open \(citation.path)"
+        case .gitCommit:
+            let repo = citation.repoPath ?? citation.path
+            return "Open repository folder \(repo)"
+        }
     }
 
     private func dedupedCitations(_ citations: [Citation]) -> [Citation] {
         var seen: Set<String> = []
         var out: [Citation] = []
         for citation in citations {
-            let key = PermissionPreferences.normalize(path: citation.path) + "|" + citation.eventDateText
+            let key: String
+            switch citation.kind {
+            case .file:
+                key = "file|" + PermissionPreferences.normalize(path: citation.path) + "|" + citation.eventDateText
+            case .gitCommit:
+                key = "git|" + (citation.commitHash ?? "") + "|" + citation.eventDateText
+            }
             if seen.contains(key) { continue }
             seen.insert(key)
             out.append(citation)

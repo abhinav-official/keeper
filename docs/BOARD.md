@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S8 Doing: Git read plan written; implementation next |
-| Next step | S8 implementation (Git read), then move to Review with proof |
+| Current step | S8 Review: Git read implemented (commit metadata + files touched counts, no diff text), waiting CTO review |
+| Next step | CTO review of S8; if pass, move S8 to Done and pick next card |
 | Block | None |
-| Last proof | S7: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult: 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). Proof by tests: S6 ChatService wired into panel, idle/asking/answered/no-record/error states, citation chips open file path (missing-file plain notice), Escape/click-away close does not lose in-flight answer (answer appears after reopen), resizable panel size persisted, BYOK settings sheet shows disclosure first, BYOK off by default, disclosure+key+https endpoint required before BYOK route, key stored via Keychain store seam (no secret in UserDefaults). No history sidebar, no Ollama, no new answer logic. |
+| Last proof | S8 (commit e7f3fb3): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. Proof by tests/code: StoreSchema v3 git tables+FTS (no diff columns), GitRepoDetector bounded walk-up (.git dir/file), GitLogReader arg-array `git log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat` (no -p/--patch/-U/--cc/show), timeout/output cap, parse numstat counts/binary/rename, no-diff metadata only; GitStore idempotent replace+FTS search; GitScanCoordinator policy-gated (picked/paused/excluded/store-internal/.git internal ignored), bounded root scan (roots + 1 child level) + event-driven detection; IndexingEventSink notifies GitScanQueue (noise/.git not enqueued); HybridChunkRetriever merges file+git FTS hits with policy filter; prompt/context/validator support `[cite: commit <hash> | <date>]` (hash+date validated) while file citations unchanged; git citation chip shows short hash+date, opens repo folder in Finder, missing folder plain notice. No diff text read/stored/indexed/logged; no remote git. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -41,13 +41,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | Plan: `docs/plans/S8-git-read-plan.md` (manager+engineer review passes run; implementation next) |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | Commit e7f3fb3. Plan: `docs/plans/S8-git-read-plan.md`. Code+tests: StoreSchema v3 git metadata/FTS (no diff cols), `GitRepoDetector` bounded walk-up, `GitLogReader` arg-array git metadata commands only (`rev-parse`, `log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat`; no `-p/--patch/-U/--cc/show`), timeout/output cap, parse numstat counts/binary/rename; `GitStore` idempotent upsert/replace + FTS keyword search (no embeddings); `GitScanCoordinator`/`GitScanQueue` policy-gated scan (allowed roots+1 child level, event-driven), cooldown/head-hash dedupe, `.git`/store-internal ignored; `IndexingEventSink` notifies git queue for non-noise records only; chat merges git evidence, prompt/validator accept `[cite: commit <hash> | <date>]`; git citation chip opens repo folder in Finder (plain missing-folder notice). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. |
 
 ## Done
 

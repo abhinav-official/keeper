@@ -19,21 +19,87 @@ struct ChatSettings: Equatable, Sendable {
     static let `default` = ChatSettings()
 }
 
+enum CitationKind: String, Codable, Equatable, Sendable {
+    case file
+    case gitCommit
+}
+
 struct RetrievedChunk: Equatable, Sendable {
+    let kind: CitationKind
     let path: String
     let chunkIndex: Int
     let text: String
     let eventTime: Date?
     let score: Double
     let source: String
+    // S8 git metadata (no diff text)
+    let commitHash: String?
+    let shortHash: String?
+    let repoPath: String?
+    let messageSubject: String?
+    let filesSummary: String?
+
+    init(kind: CitationKind = .file,
+         path: String,
+         chunkIndex: Int,
+         text: String,
+         eventTime: Date?,
+         score: Double,
+         source: String,
+         commitHash: String? = nil,
+         shortHash: String? = nil,
+         repoPath: String? = nil,
+         messageSubject: String? = nil,
+         filesSummary: String? = nil) {
+        self.kind = kind
+        self.path = path
+        self.chunkIndex = chunkIndex
+        self.text = text
+        self.eventTime = eventTime
+        self.score = score
+        self.source = source
+        self.commitHash = commitHash
+        self.shortHash = shortHash
+        self.repoPath = repoPath
+        self.messageSubject = messageSubject
+        self.filesSummary = filesSummary
+    }
 }
 
 struct Citation: Equatable, Sendable {
+    let kind: CitationKind
     let path: String
     let eventDate: Date?
     let eventDateText: String
     let chunkIndex: Int
     let snippet: String
+    // S8 git metadata
+    let commitHash: String?
+    let shortHash: String?
+    let repoPath: String?
+    let messageSubject: String?
+
+    init(kind: CitationKind = .file,
+         path: String,
+         eventDate: Date?,
+         eventDateText: String,
+         chunkIndex: Int,
+         snippet: String,
+         commitHash: String? = nil,
+         shortHash: String? = nil,
+         repoPath: String? = nil,
+         messageSubject: String? = nil) {
+        self.kind = kind
+        self.path = path
+        self.eventDate = eventDate
+        self.eventDateText = eventDateText
+        self.chunkIndex = chunkIndex
+        self.snippet = snippet
+        self.commitHash = commitHash
+        self.shortHash = shortHash
+        self.repoPath = repoPath
+        self.messageSubject = messageSubject
+    }
 }
 
 struct ChatAnswer: Equatable, Sendable {

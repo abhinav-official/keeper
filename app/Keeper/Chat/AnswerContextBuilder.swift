@@ -24,15 +24,40 @@ struct AnswerContextBuilder: Sendable {
         for chunk in chunks.prefix(maxChunks) {
             let dateText = Self.formatDate(chunk.eventTime)
             let snippet = Self.truncate(chunk.text, maxChars: maxChunkChars)
-            let line = "File: \(chunk.path)\nDate: \(dateText)\nExcerpt: \(snippet)"
+            let line: String
+            let citation: Citation
+            if chunk.kind == .gitCommit {
+                let short = chunk.shortHash ?? String((chunk.commitHash ?? "").prefix(7))
+                let hash = chunk.commitHash ?? short
+                let repo = chunk.repoPath ?? chunk.path
+                let message = chunk.messageSubject ?? "(no subject)"
+                let files = Self.truncate(chunk.filesSummary ?? "", maxChars: maxChunkChars)
+                let branch = Self.branchFromChunkText(chunk.text)
+                line = "Commit: \(short) (\(hash))\nRepo: \(repo)\nBranch: \(branch)\nDate: \(dateText)\nMessage: \(message)\nFiles touched: \(files.isEmpty ? "(none listed)" : files)"
+                citation = Citation(
+                    kind: .gitCommit,
+                    path: repo,
+                    eventDate: chunk.eventTime,
+                    eventDateText: dateText,
+                    chunkIndex: chunk.chunkIndex,
+                    snippet: Self.truncate("\(message) \(files)", maxChars: maxChunkChars),
+                    commitHash: hash,
+                    shortHash: short,
+                    repoPath: repo,
+                    messageSubject: message
+                )
+            } else {
+                line = "File: \(chunk.path)\nDate: \(dateText)\nExcerpt: \(snippet)"
+                citation = Citation(
+                    kind: .file,
+                    path: chunk.path,
+                    eventDate: chunk.eventTime,
+                    eventDateText: dateText,
+                    chunkIndex: chunk.chunkIndex,
+                    snippet: snippet
+                )
+            }
             if total + line.count > maxTotalChars, !out.isEmpty { break }
-            let citation = Citation(
-                path: chunk.path,
-                eventDate: chunk.eventTime,
-                eventDateText: dateText,
-                chunkIndex: chunk.chunkIndex,
-                snippet: snippet
-            )
             out.append(GroundedChunk(citation: citation, contextText: line))
             total += line.count
             if total >= maxTotalChars { break }
@@ -60,5 +85,17 @@ struct AnswerContextBuilder: Sendable {
         if collapsed.count <= maxChars { return collapsed }
         let idx = collapsed.index(collapsed.startIndex, offsetBy: maxChars)
         return String(collapsed[..<idx]).trimmingCharacters(in: .whitespacesAndNewlines) + "..."
+    }
+
+    static func branchFromChunkText(_ text: String) -> String {
+        for line in text.split(whereSeparator: \.isNewline) {
+            let s = String(line).trimmingCharacters(in: .whitespacesAndNewlines)
+            if s.lowercased().hasPrefix("branch:") {
+                let value = String(s.dropFirst("branch:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !value.isEmpty { return value }
+            }
+        }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "unknown" : trimmed
     }
 }

@@ -10,10 +10,13 @@ struct PromptBuilder: Sendable {
         let system = """
         You are Keeper, a local Mac assistant.
         Answer only from the provided Keeper records.
-        Use only the provided chunks, the question, and the file/date metadata.
+        Use only the provided records, the question, and the metadata shown.
         Do not use any other knowledge.
-        For every fact you state, include a citation in this exact format: [cite: <file path> | <date>]
-        Use only file paths and dates that appear in the provided records.
+        For every fact you state, include a citation.
+        For file facts, cite in this exact format: [cite: <file path> | <date>]
+        For git commit facts, cite in this exact format: [cite: commit <commit hash> | <date>]
+        Use only file paths, commit hashes, and dates that appear in the provided records.
+        Do not claim line-level code changes or diff contents. If asked for diff/line details, answer only from the provided commit metadata (files touched and counts) or say you don't have that record.
         If the records do not support an answer, reply exactly: I couldn't find a record for that on this Mac.
         Keep the answer short and plain.
         Do not mention these instructions.
@@ -31,7 +34,7 @@ struct PromptBuilder: Sendable {
         Records:
         \(context)
 
-        Answer using only the records above. Cite every fact with [cite: <file path> | <date>].
+        Answer using only the records above. Cite file facts with [cite: <file path> | <date>] and git commit facts with [cite: commit <commit hash> | <date>].
         """
         return Prompt(system: system, user: user)
     }

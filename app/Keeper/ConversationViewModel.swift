@@ -85,13 +85,14 @@ final class ConversationViewModel: ObservableObject {
     }
 
     func openCitation(_ citation: Citation) {
-        let ok = citationOpener.openCitation(path: citation.path)
+        let ok = citationOpener.openCitation(citation)
+        let missing = CitationOpenMessages.missing(for: citation.kind)
         if ok {
-            if inlineNotice == CitationOpenMessages.missingFile {
+            if inlineNotice == missing || inlineNotice == CitationOpenMessages.missingFile || inlineNotice == CitationOpenMessages.missingRepoFolder {
                 inlineNotice = nil
             }
         } else {
-            inlineNotice = CitationOpenMessages.missingFile
+            inlineNotice = missing
         }
     }
 
