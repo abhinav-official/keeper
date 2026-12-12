@@ -8,323 +8,310 @@ struct SettingsView: View {
 
     @State private var selectedTab: SettingsTab = .permission
 
+    private let keeperBlue = Color(red: 0.231, green: 0.353, blue: 0.600)
+
     enum SettingsTab: String, CaseIterable, Identifiable {
         case permission = "Permission"
         case folders = "Folders"
         case privacy = "Privacy"
         case answering = "Answering"
+
         var id: String { rawValue }
+        var title: String { rawValue }
+
+        var systemImage: String {
+            switch self {
+            case .permission: return "hand.raised"
+            case .folders: return "folder"
+            case .privacy: return "eye.slash"
+            case .answering: return "sparkles"
+            }
+        }
     }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            permissionTab
-                .tabItem { Label("Permission", systemImage: "hand.raised") }
-                .tag(SettingsTab.permission)
-            foldersTab
-                .tabItem { Label("Folders", systemImage: "folder") }
-                .tag(SettingsTab.folders)
-            privacyTab
-                .tabItem { Label("Privacy", systemImage: "eye.slash") }
-                .tag(SettingsTab.privacy)
-            answeringTab
-                .tabItem { Label("Answering", systemImage: "sparkles") }
-                .tag(SettingsTab.answering)
+        NavigationSplitView {
+            List(SettingsTab.allCases, selection: $selectedTab) { tab in
+                Label(tab.title, systemImage: tab.systemImage)
+                    .tag(tab)
+            }
+            .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+            .listStyle(.sidebar)
+        } detail: {
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(20)
-        .frame(minWidth: 640, minHeight: 480)
+        .tint(keeperBlue)
+        .frame(minWidth: 720, minHeight: 520)
         .onAppear { sightLimitsModel.refresh() }
     }
 
-    private var permissionTab: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                GroupBox("Permission state") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack { Text("Scope"); Spacer(); Text(scopeLabel).foregroundStyle(.secondary) }
-                        HStack { 
-                            Text("Full Disk Access")
-                            Spacer()
-                            if sightLimitsModel.state == .activeFull {
-                                Text("Granted").foregroundStyle(.secondary)
-                            } else if preferences.scopeMode == .fullDiskAccess {
-                                Text("Not granted").foregroundStyle(.orange)
-                            } else {
-                                Text("Not required for picked folders").foregroundStyle(.secondary)
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Watch level")
-                            Text(sightLimitsModel.watchLevelStatusLine).font(.caption).foregroundStyle(.secondary)
-                        }
-                        HStack(spacing: 12) {
-                            Button("Open System Settings") {
-                                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
-                            Button("Check access") { sightLimitsModel.refresh() }
-                        }
-                        .padding(.top, 4)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
-                }
+    @ViewBuilder
+    private var detail: some View {
+        switch selectedTab {
+        case .permission:
+            permissionTab
+        case .folders:
+            foldersTab
+        case .privacy:
+            privacyTab
+        case .answering:
+            answeringTab
+        }
+    }
 
-                GroupBox("How Keeper watches") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Full Disk Access lets Keeper watch files across your Mac. If you choose folders instead, Keeper only watches the folders you pick.")
-                            .font(.callout)
+    private var permissionTab: some View {
+        Form {
+            Section("Permission state") {
+                LabeledContent("Scope") {
+                    Text(scopeLabel)
+                        .foregroundStyle(.secondary)
+                }
+                LabeledContent("Full Disk Access") {
+                    if sightLimitsModel.state == .activeFull {
+                        Text("Granted")
                             .foregroundStyle(.secondary)
-                        Text("Keeper installs to /Applications. Full Disk Access should be granted to /Applications/Keeper.app.")
-                            .font(.caption)
+                    } else if preferences.scopeMode == .fullDiskAccess {
+                        Text("Not granted")
+                            .foregroundStyle(.orange)
+                    } else {
+                        Text("Not required for picked folders")
                             .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+                }
+                LabeledContent("Watch level") {
+                    Text(sightLimitsModel.watchLevelStatusLine)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+                HStack(spacing: 12) {
+                    Button("Open System Settings") {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    Button("Check access") { sightLimitsModel.refresh() }
                 }
             }
-            .padding(20)
+
+            Section("How Keeper watches") {
+                Text("Full Disk Access lets Keeper watch files across your Mac. If you choose folders instead, Keeper only watches the folders you pick.")
+                    .foregroundStyle(.secondary)
+                Text("Keeper installs to /Applications. Full Disk Access should be granted to /Applications/Keeper.app.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .formStyle(.grouped)
     }
 
     private var foldersTab: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                GroupBox("Watched folders") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        if sightLimitsModel.managedFolders.isEmpty {
-                            Text("No folders are configured for watching.")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            ForEach(sightLimitsModel.managedFolders) { folder in
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text(folder.path)
-                                            .font(.system(.callout, design: .monospaced))
-                                            .textSelection(.enabled)
-                                        Spacer()
-                                        Button("Show in Finder") {
-                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
-                                        }
-                                        .buttonStyle(.link)
-                                        if preferences.scopeMode == .pickedFolders {
-                                            Button("Remove") { removePickedFolder(folder.path) }
-                                                .buttonStyle(.link)
-                                        }
-                                    }
-                                    Toggle("Watching enabled", isOn: Binding(
-                                        get: { !folder.isPaused },
-                                        set: { _ in sightLimitsModel.togglePause(for: folder.path) }
-                                    ))
-                                    Text(folder.isPaused ? "Paused. Keeper does not record this folder." : "Watching allowed unless excluded.")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+        Form {
+            Section("Watched folders") {
+                if sightLimitsModel.managedFolders.isEmpty {
+                    Text("No folders are configured for watching.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(sightLimitsModel.managedFolders) { folder in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(folder.path)
+                                    .font(.system(.callout, design: .monospaced))
+                                    .textSelection(.enabled)
+                                Spacer()
+                                Button("Show in Finder") {
+                                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
                                 }
-                                .padding(.vertical, 4)
-                                Divider()
+                                .buttonStyle(.link)
+                                if preferences.scopeMode == .pickedFolders {
+                                    Button("Remove") { removePickedFolder(folder.path) }
+                                        .buttonStyle(.link)
+                                }
                             }
+                            Toggle("Watching enabled", isOn: Binding(
+                                get: { !folder.isPaused },
+                                set: { _ in sightLimitsModel.togglePause(for: folder.path) }
+                            ))
+                            Text(folder.isPaused ? "Paused. Keeper does not record this folder." : "Watching allowed unless excluded.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        HStack {
-                            Button("Add folder...") { pickFolder() }
-                            Button("Refresh") { sightLimitsModel.refresh() }
-                        }
-                        Text("Paused folders and excluded paths write no records.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        .padding(.vertical, 2)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+                }
+                HStack(spacing: 12) {
+                    Button("Add folder...") { pickFolder() }
+                    Button("Refresh") { sightLimitsModel.refresh() }
+                }
+                Text("Paused folders and excluded paths write no records.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Exclude list") {
+                LabeledContent("Path") {
+                    HStack(spacing: 8) {
+                        TextField("Path to exclude", text: $sightLimitsModel.newExcludedPath)
+                            .textFieldStyle(.roundedBorder)
+                        Button("Add") { sightLimitsModel.addExcludedPath() }
+                            .disabled(sightLimitsModel.newExcludedPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
                 }
 
-                GroupBox("Exclude list") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            TextField("Path to exclude", text: $sightLimitsModel.newExcludedPath)
-                                .textFieldStyle(.roundedBorder)
-                            Button("Add") { sightLimitsModel.addExcludedPath() }
-                                .disabled(sightLimitsModel.newExcludedPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if sightLimitsModel.excludedPaths.isEmpty {
+                    Text("No excluded paths.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(sightLimitsModel.excludedPaths, id: \.self) { path in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(path)
+                                .font(.system(.callout, design: .monospaced))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Button("Remove") { sightLimitsModel.removeExcludedPath(path) }
                         }
-                        if sightLimitsModel.excludedPaths.isEmpty {
-                            Text("No excluded paths.")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            ForEach(sightLimitsModel.excludedPaths, id: \.self) { path in
-                                HStack(alignment: .top) {
-                                    Text(path)
-                                        .font(.system(.callout, design: .monospaced))
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                    Button("Remove") { sightLimitsModel.removeExcludedPath(path) }
-                                }
-                                Divider()
-                            }
-                        }
-                        Text("Excluded paths write no records.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
                 }
+
+                Text("Excluded paths write no records.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .padding(20)
         }
+        .formStyle(.grouped)
     }
 
     private var privacyTab: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                GroupBox("What Keeper cannot see") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(sightLimitsModel.neverClaimFullSightText)
-                            .font(.body.weight(.medium))
-                        Text(sightLimitsModel.scopeText)
-                            .foregroundStyle(.secondary)
-                        Text(sightLimitsModel.appNameLimitText)
-                            .foregroundStyle(.secondary)
-                        Text("Keeper reads file text later, only when needed for an answer. It does not read file text at watch time.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text(sightLimitsModel.systemSnapshotLimitText)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
-                }
+        Form {
+            Section("What Keeper cannot see") {
+                Text(sightLimitsModel.neverClaimFullSightText)
+                    .font(.body.weight(.medium))
+                Text(sightLimitsModel.scopeText)
+                    .foregroundStyle(.secondary)
+                Text(sightLimitsModel.appNameLimitText)
+                    .foregroundStyle(.secondary)
+                Text("Keeper reads file text later, only when needed for an answer. It does not read file text at watch time.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(sightLimitsModel.systemSnapshotLimitText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
-                GroupBox("Closed by macOS") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(sightLimitsModel.systemRows) { row in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(row.path)
-                                    .font(.system(.body, design: .monospaced))
-                                Text(row.reason)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.vertical, 2)
-                            Divider()
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
-                }
-
-                GroupBox("Current status") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(sightLimitsModel.state.statusLine)
-                        Text(sightLimitsModel.levelRowText)
+            Section("Closed by macOS") {
+                ForEach(sightLimitsModel.systemRows) { row in
+                    LabeledContent {
+                        Text(row.reason)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    } label: {
+                        Text(row.path)
+                            .font(.system(.body, design: .monospaced))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
                 }
             }
-            .padding(20)
+
+            Section("Current status") {
+                LabeledContent("Status") {
+                    Text(sightLimitsModel.state.statusLine)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+                LabeledContent("Level") {
+                    Text(sightLimitsModel.levelRowText)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
         }
+        .formStyle(.grouped)
     }
 
     private var answeringTab: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                GroupBox("Route") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Picker("Route", selection: Binding(
-                            get: { chatSettingsModel.settings.route },
-                            set: { chatSettingsModel.setRoute($0) }
-                        )) {
-                            Text("On this Mac (Apple Intelligence)").tag(AnswerRouteKind.foundationModels)
-                            Text("My provider (BYOK)").tag(AnswerRouteKind.byok)
-                        }
-                        .pickerStyle(.radioGroup)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+        Form {
+            Section("Route") {
+                Picker("Route", selection: Binding(
+                    get: { chatSettingsModel.settings.route },
+                    set: { chatSettingsModel.setRoute($0) }
+                )) {
+                    Text("On this Mac (Apple Intelligence)").tag(AnswerRouteKind.foundationModels)
+                    Text("My provider (BYOK)").tag(AnswerRouteKind.byok)
+                }
+                .pickerStyle(.radioGroup)
+            }
+
+            Section("Bring your own key (BYOK)") {
+                Text(ChatSettings.byokDisclosureText)
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("BYOK is off by default. Keeper sends only the question and selected record chunks to your provider when BYOK is on.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Toggle("I understand", isOn: Binding(
+                    get: { chatSettingsModel.settings.byokDisclosureAcknowledged },
+                    set: { chatSettingsModel.setDisclosureAcknowledged($0) }
+                ))
+
+                Toggle("Turn BYOK on", isOn: Binding(
+                    get: { chatSettingsModel.settings.byokEnabled },
+                    set: { chatSettingsModel.setBYOKEnabled($0) }
+                ))
+                .disabled(!chatSettingsModel.settings.byokDisclosureAcknowledged)
+
+                LabeledContent("Endpoint (https://)") {
+                    TextField("https://api.example.com/v1/chat/completions", text: Binding(
+                        get: { chatSettingsModel.settings.byokEndpoint },
+                        set: { chatSettingsModel.updateEndpoint($0) }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(minWidth: 260)
                 }
 
-                GroupBox("Bring your own key (BYOK)") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(ChatSettings.byokDisclosureText)
-                            .font(.callout)
-                            .fixedSize(horizontal: false, vertical: true)
+                LabeledContent("Model") {
+                    TextField("gpt-4o-mini", text: Binding(
+                        get: { chatSettingsModel.settings.byokModel },
+                        set: { chatSettingsModel.updateModel($0) }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(minWidth: 220)
+                }
 
-                        Text("BYOK is off by default. Keeper sends only the question and selected record chunks to your provider when BYOK is on.")
+                LabeledContent("API key") {
+                    SecureField("Enter API key", text: $chatSettingsModel.apiKeyDraft)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(minWidth: 220)
+                }
+
+                HStack(spacing: 12) {
+                    Button("Save key") { chatSettingsModel.saveKey() }
+                    Button("Remove key") { chatSettingsModel.removeKey() }
+                    if chatSettingsModel.keySaved {
+                        Text("Key saved in Keychain")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        Toggle("I understand", isOn: Binding(
-                            get: { chatSettingsModel.settings.byokDisclosureAcknowledged },
-                            set: { chatSettingsModel.setDisclosureAcknowledged($0) }
-                        ))
-                        .toggleStyle(.checkbox)
-
-                        Toggle("Turn BYOK on", isOn: Binding(
-                            get: { chatSettingsModel.settings.byokEnabled },
-                            set: { chatSettingsModel.setBYOKEnabled($0) }
-                        ))
-                        .toggleStyle(.checkbox)
-                        .disabled(!chatSettingsModel.settings.byokDisclosureAcknowledged)
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Endpoint (https://)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            TextField("https://api.example.com/v1/chat/completions", text: Binding(
-                                get: { chatSettingsModel.settings.byokEndpoint },
-                                set: { chatSettingsModel.updateEndpoint($0) }
-                            ))
-                            .textFieldStyle(.roundedBorder)
-                        }
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Model")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            TextField("gpt-4o-mini", text: Binding(
-                                get: { chatSettingsModel.settings.byokModel },
-                                set: { chatSettingsModel.updateModel($0) }
-                            ))
-                            .textFieldStyle(.roundedBorder)
-                        }
-
-                        VStack(alignment: .leading, spacing: 8) {
-                            SecureField("Enter API key", text: $chatSettingsModel.apiKeyDraft)
-                                .textFieldStyle(.roundedBorder)
-                            HStack(spacing: 8) {
-                                Button("Save key") { chatSettingsModel.saveKey() }
-                                Button("Remove key") { chatSettingsModel.removeKey() }
-                                if chatSettingsModel.keySaved {
-                                    Text("Key saved in Keychain")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                } else {
-                                    Text("No key saved")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-
-                        if chatSettingsModel.settings.route == .byok && !chatSettingsModel.canUseBYOKRoute {
-                            Text(chatSettingsModel.byokRouteBlockedReason())
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                        }
-
-                        if let status = chatSettingsModel.statusMessage {
-                            Text(status)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                    } else {
+                        Text("No key saved")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+                }
+
+                if chatSettingsModel.settings.route == .byok && !chatSettingsModel.canUseBYOKRoute {
+                    Text(chatSettingsModel.byokRouteBlockedReason())
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+
+                if let status = chatSettingsModel.statusMessage {
+                    Text(status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .padding(20)
         }
+        .formStyle(.grouped)
     }
 
     private var scopeLabel: String {

@@ -9,7 +9,7 @@ final class SettingsWindowController: NSObject {
         let chatModel = ChatSettingsViewModel(store: chatSettingsStore, keyStore: byokKeyStore)
         let root = SettingsView(sightLimitsModel: sightLimitsModel, chatSettingsModel: chatModel, preferences: preferences)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 720, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: 760, height: 560),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
@@ -17,7 +17,7 @@ final class SettingsWindowController: NSObject {
         window.title = "Keeper Settings"
         window.contentViewController = NSHostingController(rootView: root)
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 640, height: 480)
+        window.minSize = NSSize(width: 700, height: 480)
         window.center()
         window.setFrameAutosaveName("keeper.settings.window")
         self.window = window
