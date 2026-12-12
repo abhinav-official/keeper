@@ -31,6 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let chatSettingsStore = ChatSettingsStore()
     private let byokKeyStore = KeychainBYOKKeyStore()
 
+    private var indexingPollTimer: DispatchSourceTimer?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         // Don't run the full app shell when launched as a test host.
@@ -63,8 +65,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             byokKeyStore: byokKeyStore
         )
         let statusItemController = StatusItemController(panelController: panelController)
-        panelController.viewModel.onAnsweringStateChanged = { [weak statusItemController] answering in
+        panelController.viewModel.onAnsweringStateChanged = { [weak self, weak statusItemController] answering in
             statusItemController?.setAnswering(answering)
+            self?.refreshFaceFromViewModel()
+        }
+        panelController.viewModel.onStateChanged = { [weak self] in
+            self?.refreshFaceFromViewModel()
         }
         statusItemController.setLevelStatusLine(watchLevelStatus.statusLine)
         self.panelController = panelController
@@ -77,15 +83,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil
         )
 
+        startIndexingPollTimer()
+
         if !preferences.hasCompletedFirstRun {
+            statusItemController.setHasCompletedFirstRun(false)
             statusItemController.setPaused(true)
+            statusItemController.setAccessMissing(true)
+            panelController.viewModel.setPauseBanner(.noFullDiskAccess)
+            refreshFaceFromViewModel()
             showPermissionAsk()
         } else {
+            statusItemController.setHasCompletedFirstRun(true)
             applyCurrentPermissionStateAndStartIfAllowed()
         }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        indexingPollTimer?.cancel()
+        indexingPollTimer = nil
         fileWatcherService?.stop()
         indexQueue?.stop()
         gitScanQueue?.stop()
@@ -105,9 +120,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } else if fileWatcherService == nil {
                 startWatcherForCurrentPolicy()
                 statusItemController?.setPaused(false)
+                statusItemController?.setAccessMissing(false)
+                panelController?.viewModel.setPauseBanner(nil)
+                refreshFaceFromViewModel()
             }
         }
         sightLimitsViewModel?.refresh()
+        refreshIndexingState()
     }
 
     private func showPermissionAsk() {
@@ -118,6 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.preferences.scopeMode = mode
             self.preferences.pickedFolderPaths = picked
             self.preferences.hasCompletedFirstRun = true
+            self.statusItemController?.setHasCompletedFirstRun(true)
             self.applyCurrentPermissionStateAndStartIfAllowed()
             self.sightLimitsViewModel?.refresh()
         }
@@ -132,14 +152,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let granted = accessChecker.check().isGranted
             if granted {
                 statusItemController?.setPaused(false)
+                statusItemController?.setAccessMissing(false)
+                panelController?.viewModel.setPauseBanner(nil)
                 startWatcherForCurrentPolicy()
             } else {
                 handleRevocationIfNeeded()
             }
         case .pickedFolders:
             statusItemController?.setPaused(false)
+            statusItemController?.setAccessMissing(false)
+            if preferences.pickedFolderPaths.isEmpty {
+                panelController?.viewModel.setPauseBanner(.noPickedFolders)
+            } else {
+                panelController?.viewModel.setPauseBanner(nil)
+            }
             startWatcherForCurrentPolicy()
         }
+        refreshFaceFromViewModel()
     }
 
     private func handleRevocationIfNeeded() {
@@ -149,6 +178,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fileWatcherService?.stop()
         fileWatcherService = nil
         statusItemController?.setPaused(true)
+        statusItemController?.setAccessMissing(true)
+        statusItemController?.setIndexing(false)
+        panelController?.viewModel.setIndexing(false)
+        panelController?.viewModel.setPauseBanner(.noFullDiskAccess)
+        refreshFaceFromViewModel()
         sightLimitsViewModel?.refresh()
     }
 
@@ -165,6 +199,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fileWatcherService = nil
         startWatcherForCurrentPolicy()
         statusItemController?.setPaused(false)
+        statusItemController?.setAccessMissing(false)
+        if preferences.scopeMode == .pickedFolders && preferences.pickedFolderPaths.isEmpty {
+            panelController?.viewModel.setPauseBanner(.noPickedFolders)
+        } else {
+            panelController?.viewModel.setPauseBanner(nil)
+        }
+        refreshFaceFromViewModel()
     }
 
     private func startWatcherForCurrentPolicy() {
@@ -204,6 +245,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         indexQueue?.backfillFromEvents()
         gitScanQueue?.backfillFromEvents()
         gitScanQueue?.scanAllowedRoots()
+        refreshIndexingState()
+    }
+
+    private func startIndexingPollTimer() {
+        indexingPollTimer?.cancel()
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .now() + .seconds(1), repeating: .seconds(1))
+        timer.setEventHandler { [weak self] in
+            self?.refreshIndexingState()
+        }
+        indexingPollTimer = timer
+        timer.resume()
+    }
+
+    private func refreshIndexingState() {
+        let indexing = indexQueue?.isWorkInProgress ?? false
+        statusItemController?.setIndexing(indexing)
+        panelController?.viewModel.setIndexing(indexing)
+    }
+
+    private func refreshFaceFromViewModel() {
+        guard let panelController, let statusItemController else { return }
+        statusItemController.setLastResultKind(panelController.viewModel.lastKeeperMessageKind)
     }
 
     private func ensureSink() -> WatcherEventSink {

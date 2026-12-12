@@ -8,6 +8,7 @@ struct ConversationView: View {
     let byokKeyStore: any BYOKKeyStore
     @State private var showingSightLimits = false
     @State private var showingSettings = false
+    @FocusState private var questionFocused: Bool
 
     init(
         model: ConversationViewModel,
@@ -23,6 +24,7 @@ struct ConversationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            bannerArea
             messageArea
             Divider()
             footer
@@ -30,7 +32,14 @@ struct ConversationView: View {
             inputBar
         }
         .frame(minWidth: 320, minHeight: 320)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background {
+            VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+        }
+        .background(Color(nsColor: .windowBackgroundColor).opacity(0.72))
+        .onChange(of: model.focusQuestionTrigger) { _, _ in
+            questionFocused = true
+        }
         .sheet(isPresented: $showingSightLimits) {
             if let sightLimitsModel {
                 WhatKeeperCannotSeeView(model: sightLimitsModel)
@@ -48,6 +57,56 @@ struct ConversationView: View {
         }
         .sheet(isPresented: $showingSettings) {
             ChatSettingsView(model: ChatSettingsViewModel(store: chatSettingsStore, keyStore: byokKeyStore))
+        }
+    }
+
+    @ViewBuilder
+    private var bannerArea: some View {
+        if let banner = model.pauseBanner {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(banner.line)
+                    .font(.callout)
+                    .foregroundStyle(.primary)
+                bannerActionButton(for: banner)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(nsColor: .controlBackgroundColor).opacity(0.75))
+            Divider()
+        }
+        if model.isIndexing && !model.isAnswering {
+            HStack(spacing: 8) {
+                ProgressView()
+                    .controlSize(.small)
+                Text("Indexing recent changes...")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            Divider()
+        }
+    }
+
+    @ViewBuilder
+    private func bannerActionButton(for banner: KeeperPauseBanner) -> some View {
+        switch banner {
+        case .noFullDiskAccess:
+            Button(banner.actionTitle) {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            .buttonStyle(.link)
+        case .paused:
+            Button(banner.actionTitle) { showingSightLimits = true }
+                .buttonStyle(.link)
+        case .noPickedFolders:
+            Button(banner.actionTitle) {
+                showingSightLimits = true
+            }
+            .buttonStyle(.link)
         }
     }
 
@@ -90,6 +149,11 @@ struct ConversationView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
+            Button("Ask a question") {
+                questionFocused = true
+            }
+            .buttonStyle(.link)
+            .font(.subheadline)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -99,20 +163,26 @@ struct ConversationView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 if message.role == .keeper {
-                    Text(message.text)
-                        .font(.body)
-                        .foregroundStyle(message.kind == .normal ? .primary : .secondary)
-                        .textSelection(.enabled)
-                        .padding(10)
-                        .background(Color(nsColor: .controlBackgroundColor))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(message.text)
+                            .font(.body)
+                            .foregroundStyle(message.kind == .normal ? .primary : .secondary)
+                            .textSelection(.enabled)
+                        if message.id == model.messages.last(where: { $0.role == .keeper })?.id,
+                           let action = model.actionForLastResult() {
+                            actionButton(for: action)
+                        }
+                    }
+                    .padding(10)
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.85))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     Spacer(minLength: 24)
                 } else {
                     Spacer(minLength: 24)
                     Text(message.text)
                         .font(.body)
                         .padding(10)
-                        .background(Color(nsColor: .selectedContentBackgroundColor).opacity(0.18))
+                        .background(Color.accentColor.opacity(0.16))
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
             }
@@ -120,6 +190,39 @@ struct ConversationView: View {
             if !message.citations.isEmpty {
                 citationChips(for: message)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func actionButton(for action: KeeperPanelAction) -> some View {
+        switch action {
+        case .focusQuestion:
+            Button("Try a file name, folder, or date") {
+                questionFocused = true
+                model.requestFocusQuestion()
+            }
+            .buttonStyle(.link)
+            .font(.callout)
+        case .openSettings:
+            Button("Open Settings") { showingSettings = true }
+                .buttonStyle(.link)
+                .font(.callout)
+        case .tryAgain:
+            Button("Try again") { model.retryLastQuestion() }
+                .buttonStyle(.link)
+                .font(.callout)
+        case .openSystemSettings:
+            Button("Open System Settings") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            .buttonStyle(.link)
+            .font(.callout)
+        case .openSightLimits:
+            Button("Open What Keeper cannot see") { showingSightLimits = true }
+                .buttonStyle(.link)
+                .font(.callout)
         }
     }
 
@@ -139,7 +242,7 @@ struct ConversationView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(Color(nsColor: .controlBackgroundColor))
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.9))
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -160,7 +263,7 @@ struct ConversationView: View {
             Spacer()
         }
         .padding(10)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.85))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
@@ -186,6 +289,7 @@ struct ConversationView: View {
         HStack(spacing: 8) {
             TextField("Ask Keeper", text: $model.draft)
                 .textFieldStyle(.plain)
+                .focused($questionFocused)
                 .disabled(model.isAnswering)
                 .onSubmit {
                     model.submitDraft()
@@ -247,5 +351,24 @@ struct ConversationView: View {
             out.append(citation)
         }
         return out
+    }
+}
+
+private struct VisualEffectBackground: NSViewRepresentable {
+    let material: NSVisualEffectView.Material
+    let blendingMode: NSVisualEffectView.BlendingMode
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = material
+        view.blendingMode = blendingMode
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.material = material
+        nsView.blendingMode = blendingMode
+        nsView.state = .active
     }
 }

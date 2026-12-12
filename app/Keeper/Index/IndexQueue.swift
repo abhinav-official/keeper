@@ -35,7 +35,15 @@ final class IndexQueue: @unchecked Sendable {
         isStopped = true
         isStarted = false
         pending.removeAll()
+        running = false
         stateLock.unlock()
+    }
+
+    var isWorkInProgress: Bool {
+        stateLock.lock()
+        let value = running || !pending.isEmpty
+        stateLock.unlock()
+        return value
     }
 
     func enqueue(path: String, eventTime: Date?, reason: String = "event") {

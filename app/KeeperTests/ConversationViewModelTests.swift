@@ -31,4 +31,56 @@ final class ConversationViewModelTests: XCTestCase {
         XCTAssertTrue(model.messages.isEmpty)
         XCTAssertEqual(model.draft, "   \n  ")
     }
+
+    func testNoResultActionFocusesQuestion() async {
+        let model = ConversationViewModel(chatService: StubChatService(result: .failure(.noRecord)))
+        model.draft = "what changed?"
+        model.submitDraft()
+        await Task.yield()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        XCTAssertEqual(model.lastKeeperMessageKind, .noRecord)
+        XCTAssertEqual(model.actionForLastResult(), .focusQuestion)
+    }
+
+    func testUnavailableFailureActionOpensSettings() async {
+        let model = ConversationViewModel(chatService: StubChatService(result: .failure(.foundationModelsUnavailable)))
+        model.draft = "what changed?"
+        model.submitDraft()
+        await Task.yield()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        XCTAssertEqual(model.lastKeeperMessageKind, .unavailable)
+        XCTAssertEqual(model.actionForLastResult(), .openSettings)
+    }
+
+    func testTransientFailureActionRetries() async {
+        let model = ConversationViewModel(chatService: StubChatService(result: .failure(.storeUnavailable("db"))))
+        model.draft = "what changed?"
+        model.submitDraft()
+        await Task.yield()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        XCTAssertEqual(model.lastKeeperMessageKind, .failure)
+        XCTAssertEqual(model.actionForLastResult(), .tryAgain)
+    }
+
+    func testPauseBannerLinesAndActions() {
+        XCTAssertEqual(KeeperPauseBanner.noFullDiskAccess.line, "Keeper is paused because Full Disk Access is not granted.")
+        XCTAssertEqual(KeeperPauseBanner.noFullDiskAccess.actionTitle, "Open System Settings")
+        XCTAssertEqual(KeeperPauseBanner.paused.line, "Keeper is paused.")
+        XCTAssertEqual(KeeperPauseBanner.noPickedFolders.line, "No folders are picked for Keeper to watch.")
+    }
+
+    func testRequestFocusQuestionIncrementsTrigger() {
+        let model = ConversationViewModel()
+        let before = model.focusQuestionTrigger
+        model.requestFocusQuestion()
+        XCTAssertEqual(model.focusQuestionTrigger, before + 1)
+    }
+}
+
+private struct StubChatService: ChatAnswering {
+    let result: Result<ChatAnswer, ChatFailure>
+    func answer(question: String) async -> Result<ChatAnswer, ChatFailure> { result }
 }

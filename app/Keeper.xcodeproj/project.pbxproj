@@ -130,6 +130,8 @@
 		29F8ED9D8B544B3C9EF8B0EF /* GitScanCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B951C94F25704FB0B600920B /* GitScanCoordinatorTests.swift */; };
 		FDA3992D01EE4E15B4524092 /* ChatGitCitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76A24296009F499395E78499 /* ChatGitCitationTests.swift */; };
 		C93E950EB8B74C899A7FC49F /* GitConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EFEAE4A2F84DD78566AB48 /* GitConversationViewModelTests.swift */; };
+		B10000000000000000000001 /* KeeperFaceStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* KeeperFaceStateTests.swift */; };
+		B10000000000000000000002 /* NoSoundGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* NoSoundGuardTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -274,6 +276,8 @@
 		B951C94F25704FB0B600920B /* GitScanCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitScanCoordinatorTests.swift; sourceTree = "<group>"; };
 		76A24296009F499395E78499 /* ChatGitCitationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGitCitationTests.swift; sourceTree = "<group>"; };
 		A7EFEAE4A2F84DD78566AB48 /* GitConversationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitConversationViewModelTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 /* KeeperFaceStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeperFaceStateTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* NoSoundGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoSoundGuardTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -336,6 +340,8 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				B20000000000000000000002 /* NoSoundGuardTests.swift */,
+				B20000000000000000000001 /* KeeperFaceStateTests.swift */,
 				F1B100000000000000000002 /* ConversationViewModelChatTests.swift */,
 				81640ADE086B47CE864C122A /* GitRepoDetectorTests.swift */,
 				767A118948834F838965B778 /* GitLogReaderTests.swift */,
@@ -750,6 +756,8 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				B10000000000000000000002 /* NoSoundGuardTests.swift in Sources */,
+				B10000000000000000000001 /* KeeperFaceStateTests.swift in Sources */,
 				F1B100000000000000000001 /* ConversationViewModelChatTests.swift in Sources */,
 				939D30001B694A5FB36EA180 /* GitRepoDetectorTests.swift in Sources */,
 				0563321B0A9C48D6B24CCC86 /* GitLogReaderTests.swift in Sources */,
