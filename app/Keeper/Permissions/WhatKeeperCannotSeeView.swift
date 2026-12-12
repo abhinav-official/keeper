@@ -39,6 +39,9 @@ struct WhatKeeperCannotSeeView: View {
                     Text("Keeper reads file text later, only when needed for an answer. It does not read file text at watch time.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    Text(model.systemSnapshotLimitText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)

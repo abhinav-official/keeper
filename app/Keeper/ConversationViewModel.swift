@@ -74,6 +74,8 @@ final class ConversationViewModel: ObservableObject {
     @Published private(set) var lastFailure: ChatFailure?
     @Published private(set) var pauseBanner: KeeperPauseBanner?
     @Published private(set) var isIndexing: Bool = false
+    @Published private(set) var snapshotSummaryLine: String = "No system snapshot yet."
+    @Published private(set) var snapshotDetailLine: String = "Snapshots run every 5 minutes while Keeper is active."
     @Published var focusQuestionTrigger: Int = 0
 
     private var chatServiceProvider: () -> any ChatAnswering
@@ -150,7 +152,86 @@ final class ConversationViewModel: ObservableObject {
         onStateChanged?()
     }
 
+    func setSystemSnapshot(latest: SystemSnapshotRecord?, isPaused: Bool, lastSaveFailed: Bool) {
+        if isPaused {
+            if let latest {
+                snapshotSummaryLine = Self.snapshotSummary(for: latest)
+                snapshotDetailLine = "Snapshots paused while Keeper is paused."
+            } else {
+                snapshotSummaryLine = "No system snapshot yet."
+                snapshotDetailLine = "Snapshots paused while Keeper is paused."
+            }
+            onStateChanged?()
+            return
+        }
+
+        if lastSaveFailed {
+            if let latest {
+                snapshotSummaryLine = Self.snapshotSummary(for: latest)
+            } else {
+                snapshotSummaryLine = "No system snapshot yet."
+            }
+            snapshotDetailLine = "Keeper couldn't save the latest system snapshot. Try again later."
+            onStateChanged?()
+            return
+        }
+
+        guard let latest else {
+            snapshotSummaryLine = "No system snapshot yet."
+            snapshotDetailLine = "Snapshots run every 5 minutes while Keeper is active."
+            onStateChanged?()
+            return
+        }
+
+        snapshotSummaryLine = Self.snapshotSummary(for: latest)
+        snapshotDetailLine = Self.snapshotTopAppsLine(for: latest)
+        onStateChanged?()
+    }
+
+    static func snapshotSummary(for record: SystemSnapshotRecord) -> String {
+        let time = snapshotTimeFormatter.string(from: record.capturedDate)
+        let ramUsed = formatBytes(record.ramUsedBytes)
+        let ramTotal = formatBytes(record.ramTotalBytes)
+        let cpu = String(format: "%.0f%%", record.cpuPercent)
+        let diskFree = formatBytes(record.diskAvailableBytes)
+        return "Last snapshot: \(time) — RAM \(ramUsed) / \(ramTotal), CPU \(cpu), Disk \(diskFree) free."
+    }
+
+    static func snapshotTopAppsLine(for record: SystemSnapshotRecord) -> String {
+        guard record.topAppsStatus != .unavailable, !record.topApps.isEmpty else {
+            return "Top apps by memory unavailable for this snapshot."
+        }
+        let names = record.topApps.prefix(5).map { app in
+            "\(app.appName) \(formatBytes(app.measureValueBytes))"
+        }
+        let prefix = record.topAppsStatus == .partial ? "Top apps by memory (partial): " : "Top apps by memory: "
+        return prefix + names.joined(separator: ", ")
+    }
+
+    private static func formatBytes(_ bytes: Int64) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useGB, .useMB]
+        formatter.countStyle = .memory
+        formatter.includesUnit = true
+        formatter.isAdaptive = true
+        return formatter.string(fromByteCount: bytes)
+    }
+
+    private static let snapshotTimeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone.current
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
     func openCitation(_ citation: Citation) {
+        if citation.kind == .systemSnapshot {
+            let detail = citation.snippet.trimmingCharacters(in: .whitespacesAndNewlines)
+            inlineNotice = detail.isEmpty ? "System snapshot: \(citation.eventDateText)" : "System snapshot (\(citation.eventDateText)): \(detail)"
+            return
+        }
         let ok = citationOpener.openCitation(citation)
         let missing = CitationOpenMessages.missing(for: citation.kind)
         if ok {

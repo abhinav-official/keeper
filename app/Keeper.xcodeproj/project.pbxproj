@@ -40,6 +40,7 @@
 		A10000010000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* Assets.xcassets */; };
 		A10000010000000000000009 /* PanelControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000009 /* PanelControllerTests.swift */; };
 		A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* ConversationViewModelTests.swift */; };
+		AA20B0000000000000000001 /* SystemSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20F0000000000000000001 /* SystemSnapshotTests.swift */; };
 		F1B100000000000000000001 /* ConversationViewModelChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000002 /* ConversationViewModelChatTests.swift */; };
 		F1B100000000000000000003 /* ConversationViewCitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000004 /* ConversationViewCitationTests.swift */; };
 		F1B100000000000000000005 /* ChatSettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000006 /* ChatSettingsStoreTests.swift */; };
@@ -132,6 +133,9 @@
 		C93E950EB8B74C899A7FC49F /* GitConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EFEAE4A2F84DD78566AB48 /* GitConversationViewModelTests.swift */; };
 		B10000000000000000000001 /* KeeperFaceStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* KeeperFaceStateTests.swift */; };
 		B10000000000000000000002 /* NoSoundGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* NoSoundGuardTests.swift */; };
+		AA10B0000000000000000001 /* SystemSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000001 /* SystemSnapshot.swift */; };
+		AA10B0000000000000000002 /* SystemSnapshotCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000002 /* SystemSnapshotCapture.swift */; };
+		AA10B0000000000000000003 /* SystemSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10F0000000000000000003 /* SystemSnapshotService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -178,6 +182,7 @@
 		A20000010000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000010000000000000009 /* PanelControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelControllerTests.swift; sourceTree = "<group>"; };
 		A2000001000000000000000A /* ConversationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewModelTests.swift; sourceTree = "<group>"; };
+		AA20F0000000000000000001 /* SystemSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshotTests.swift; sourceTree = "<group>"; };
 		F1B100000000000000000002 /* ConversationViewModelChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewModelChatTests.swift; sourceTree = "<group>"; };
 		F1B100000000000000000004 /* ConversationViewCitationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewCitationTests.swift; sourceTree = "<group>"; };
 		F1B100000000000000000006 /* ChatSettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsStoreTests.swift; sourceTree = "<group>"; };
@@ -278,6 +283,9 @@
 		A7EFEAE4A2F84DD78566AB48 /* GitConversationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitConversationViewModelTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000001 /* KeeperFaceStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeperFaceStateTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* NoSoundGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoSoundGuardTests.swift; sourceTree = "<group>"; };
+		AA10F0000000000000000001 /* SystemSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshot.swift; sourceTree = "<group>"; };
+		AA10F0000000000000000002 /* SystemSnapshotCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshotCapture.swift; sourceTree = "<group>"; };
+		AA10F0000000000000000003 /* SystemSnapshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSnapshotService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -317,6 +325,8 @@
 				A20000010000000000000004 /* PanelController.swift */,
 				A20000010000000000000005 /* ConversationView.swift */,
 				A20000010000000000000006 /* ConversationViewModel.swift */,
+				AA10F0000000000000000003 /* SystemSnapshotService.swift */,
+				AA10F0000000000000000002 /* SystemSnapshotCapture.swift */,
 				A20000010000000000000007 /* OwlFace.swift */,
 				B60000010000000000000001 /* Watcher */,
 				E90000010000000000000099 /* EndpointSecurity */,
@@ -340,6 +350,7 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				AA20F0000000000000000001 /* SystemSnapshotTests.swift */,
 				B20000000000000000000002 /* NoSoundGuardTests.swift */,
 				B20000000000000000000001 /* KeeperFaceStateTests.swift */,
 				F1B100000000000000000002 /* ConversationViewModelChatTests.swift */,
@@ -435,6 +446,7 @@
 				C20000010000000000000004 /* StoreStatus.swift */,
 				C20000010000000000000005 /* SQLiteStore.swift */,
 				C20000010000000000000006 /* SQLiteStoreSink.swift */,
+				AA10F0000000000000000001 /* SystemSnapshot.swift */,
 			);
 			path = Store;
 			sourceTree = "<group>";
@@ -680,6 +692,8 @@
 				A10000010000000000000004 /* PanelController.swift in Sources */,
 				A10000010000000000000005 /* ConversationView.swift in Sources */,
 				A10000010000000000000006 /* ConversationViewModel.swift in Sources */,
+				AA10B0000000000000000003 /* SystemSnapshotService.swift in Sources */,
+				AA10B0000000000000000002 /* SystemSnapshotCapture.swift in Sources */,
 				A10000010000000000000007 /* OwlFace.swift in Sources */,
 				B10000010000000000000001 /* ChangeEventKind.swift in Sources */,
 				B10000010000000000000002 /* ChangeRecord.swift in Sources */,
@@ -701,6 +715,7 @@
 				C10000010000000000000001 /* StorePaths.swift in Sources */,
 				C10000010000000000000002 /* StoreSchema.swift in Sources */,
 				C10000010000000000000003 /* StoreRow.swift in Sources */,
+				AA10B0000000000000000001 /* SystemSnapshot.swift in Sources */,
 				C10000010000000000000004 /* StoreStatus.swift in Sources */,
 				C10000010000000000000005 /* SQLiteStore.swift in Sources */,
 				C10000010000000000000006 /* SQLiteStoreSink.swift in Sources */,
@@ -756,6 +771,7 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				AA20B0000000000000000001 /* SystemSnapshotTests.swift in Sources */,
 				B10000000000000000000002 /* NoSoundGuardTests.swift in Sources */,
 				B10000000000000000000001 /* KeeperFaceStateTests.swift in Sources */,
 				F1B100000000000000000001 /* ConversationViewModelChatTests.swift in Sources */,

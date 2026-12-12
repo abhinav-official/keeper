@@ -51,6 +51,7 @@ struct AnswerCitationValidator: Sendable {
         // Formats:
         // [cite: <file path> | <date>]
         // [cite: commit <hash> | <date>]
+        // [cite: snapshot | <date>]
         let pattern = #"\[cite:\s*(.+?)\s*\|\s*(.+?)\s*\]"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
         let ns = text as NSString
@@ -61,6 +62,9 @@ struct AnswerCitationValidator: Sendable {
             let date = ns.substring(with: m.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !rawValue.isEmpty, !date.isEmpty else { return nil }
             let lower = rawValue.lowercased()
+            if lower == "snapshot" {
+                return CitationMarker(kind: .systemSnapshot, value: "snapshot", dateText: date)
+            }
             if lower.hasPrefix("commit ") {
                 let hash = String(rawValue.dropFirst("commit ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !hash.isEmpty else { return nil }
@@ -74,9 +78,26 @@ struct AnswerCitationValidator: Sendable {
         switch marker.kind {
         case .gitCommit:
             return matchGit(marker: marker, groundedChunks: groundedChunks)
+        case .systemSnapshot:
+            return matchSnapshot(marker: marker, groundedChunks: groundedChunks)
         case .file:
             return matchFile(marker: marker, groundedChunks: groundedChunks)
         }
+    }
+
+    private static func matchSnapshot(marker: CitationMarker, groundedChunks: [GroundedChunk]) -> Citation? {
+        let candidates = groundedChunks.filter { $0.citation.kind == .systemSnapshot }
+        guard !candidates.isEmpty else { return nil }
+        func dateMatches(_ citation: Citation) -> Bool {
+            if citation.eventDateText == marker.dateText { return true }
+            if citation.eventDateText.hasPrefix(marker.dateText) { return true }
+            if marker.dateText.hasPrefix(citation.eventDateText) { return true }
+            return false
+        }
+        if let exact = candidates.first(where: { dateMatches($0.citation) }) {
+            return exact.citation
+        }
+        return nil
     }
 
     private static func matchFile(marker: CitationMarker, groundedChunks: [GroundedChunk]) -> Citation? {

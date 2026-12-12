@@ -368,6 +368,213 @@ final class SQLiteStore: @unchecked Sendable {
         }
     }
 
+    // MARK: - System snapshots (S10b)
+
+    func insertSystemSnapshot(_ row: SystemSnapshotRow, topApps: [SystemSnapshotTopAppRow]) throws {
+        try sync {
+            try requireOpen()
+            try execute(sql: "BEGIN IMMEDIATE TRANSACTION;")
+            do {
+                let sql = """
+                INSERT INTO system_snapshots
+                (captured_at, ram_used_bytes, ram_total_bytes, cpu_percent, cpu_sample_seconds, disk_available_bytes, disk_total_bytes, top_apps_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                """
+                let stmt = try prepare(sql: sql)
+                defer { sqlite3_finalize(stmt) }
+                sqlite3_bind_double(stmt, 1, row.capturedAt)
+                sqlite3_bind_int64(stmt, 2, row.ramUsedBytes)
+                sqlite3_bind_int64(stmt, 3, row.ramTotalBytes)
+                sqlite3_bind_double(stmt, 4, row.cpuPercent)
+                sqlite3_bind_double(stmt, 5, row.cpuSampleSeconds)
+                sqlite3_bind_int64(stmt, 6, row.diskAvailableBytes)
+                sqlite3_bind_int64(stmt, 7, row.diskTotalBytes)
+                bindText(stmt, 8, row.topAppsStatus.rawValue)
+                guard sqlite3_step(stmt) == SQLITE_DONE else {
+                    throw SQLiteStoreError.stepFailed(errorMessage())
+                }
+                let snapshotID = sqlite3_last_insert_rowid(db)
+                try insertSystemSnapshotTopApps(snapshotID: snapshotID, topApps: topApps)
+                try execute(sql: "COMMIT TRANSACTION;")
+            } catch {
+                _ = try? execute(sql: "ROLLBACK TRANSACTION;")
+                throw error
+            }
+        }
+    }
+
+    func fetchLatestSystemSnapshot() throws -> SystemSnapshotRecord? {
+        try sync {
+            try requireOpen()
+            let sql = """
+            SELECT id, captured_at, ram_used_bytes, ram_total_bytes, cpu_percent, cpu_sample_seconds, disk_available_bytes, disk_total_bytes, top_apps_status
+            FROM system_snapshots
+            ORDER BY captured_at DESC, id DESC
+            LIMIT 1;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            guard sqlite3_step(stmt) == SQLITE_ROW else { return nil }
+            let base = snapshotRecordBase(from: stmt)
+            let apps = try fetchSystemSnapshotTopApps(snapshotID: base.id)
+            return SystemSnapshotRecord(
+                id: base.id,
+                capturedAt: base.capturedAt,
+                ramUsedBytes: base.ramUsedBytes,
+                ramTotalBytes: base.ramTotalBytes,
+                cpuPercent: base.cpuPercent,
+                cpuSampleSeconds: base.cpuSampleSeconds,
+                diskAvailableBytes: base.diskAvailableBytes,
+                diskTotalBytes: base.diskTotalBytes,
+                topAppsStatus: base.topAppsStatus,
+                topApps: apps
+            )
+        }
+    }
+
+    func fetchSystemSnapshots(from start: Double? = nil, to end: Double? = nil, limit: Int = 10) throws -> [SystemSnapshotRecord] {
+        try sync {
+            try requireOpen()
+            var clauses: [String] = []
+            if start != nil { clauses.append("captured_at >= ?") }
+            if end != nil { clauses.append("captured_at <= ?") }
+            let whereSQL = clauses.isEmpty ? "" : "WHERE " + clauses.joined(separator: " AND ")
+            let sql = """
+            SELECT id, captured_at, ram_used_bytes, ram_total_bytes, cpu_percent, cpu_sample_seconds, disk_available_bytes, disk_total_bytes, top_apps_status
+            FROM system_snapshots
+            \(whereSQL)
+            ORDER BY captured_at DESC, id DESC
+            LIMIT ?;
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            var bindIndex: Int32 = 1
+            if let start { sqlite3_bind_double(stmt, bindIndex, start); bindIndex += 1 }
+            if let end { sqlite3_bind_double(stmt, bindIndex, end); bindIndex += 1 }
+            sqlite3_bind_int(stmt, bindIndex, Int32(max(0, limit)))
+
+            var rows: [(id: Int64, capturedAt: Double, ramUsedBytes: Int64, ramTotalBytes: Int64, cpuPercent: Double, cpuSampleSeconds: Double, diskAvailableBytes: Int64, diskTotalBytes: Int64, topAppsStatus: SystemSnapshotTopAppsStatus)] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                rows.append(snapshotRecordBase(from: stmt))
+            }
+            return try rows.map { base in
+                let apps = try fetchSystemSnapshotTopApps(snapshotID: base.id)
+                return SystemSnapshotRecord(
+                    id: base.id,
+                    capturedAt: base.capturedAt,
+                    ramUsedBytes: base.ramUsedBytes,
+                    ramTotalBytes: base.ramTotalBytes,
+                    cpuPercent: base.cpuPercent,
+                    cpuSampleSeconds: base.cpuSampleSeconds,
+                    diskAvailableBytes: base.diskAvailableBytes,
+                    diskTotalBytes: base.diskTotalBytes,
+                    topAppsStatus: base.topAppsStatus,
+                    topApps: apps
+                )
+            }
+        }
+    }
+
+    func pruneSystemSnapshots(olderThan cutoff: Double, keepLast: Int = 9000) throws -> Int {
+        try sync {
+            try requireOpen()
+            let before = try scalarInt(sql: "SELECT COUNT(*) FROM system_snapshots;")
+            let sql = """
+            DELETE FROM system_snapshots
+            WHERE captured_at < ?
+               OR id NOT IN (
+                    SELECT id FROM system_snapshots
+                    ORDER BY captured_at DESC, id DESC
+                    LIMIT ?
+               );
+            """
+            let stmt = try prepare(sql: sql)
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_double(stmt, 1, cutoff)
+            sqlite3_bind_int64(stmt, 2, Int64(max(0, keepLast)))
+            guard sqlite3_step(stmt) == SQLITE_DONE else {
+                throw SQLiteStoreError.stepFailed(errorMessage())
+            }
+            let after = try scalarInt(sql: "SELECT COUNT(*) FROM system_snapshots;")
+            return max(0, before - after)
+        }
+    }
+
+    func systemSnapshotCount() throws -> Int {
+        try sync {
+            try requireOpen()
+            return try scalarInt(sql: "SELECT COUNT(*) FROM system_snapshots;")
+        }
+    }
+
+    func systemSnapshotTopAppCount() throws -> Int {
+        try sync {
+            try requireOpen()
+            return try scalarInt(sql: "SELECT COUNT(*) FROM system_snapshot_top_apps;")
+        }
+    }
+
+    private func insertSystemSnapshotTopApps(snapshotID: Int64, topApps: [SystemSnapshotTopAppRow]) throws {
+        guard !topApps.isEmpty else { return }
+        let sql = """
+        INSERT INTO system_snapshot_top_apps (snapshot_id, rank, app_name, measure, measure_value_bytes)
+        VALUES (?, ?, ?, ?, ?);
+        """
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+        for app in topApps {
+            sqlite3_reset(stmt)
+            sqlite3_clear_bindings(stmt)
+            sqlite3_bind_int64(stmt, 1, snapshotID)
+            sqlite3_bind_int(stmt, 2, Int32(app.rank))
+            bindText(stmt, 3, app.appName)
+            bindText(stmt, 4, app.measure)
+            sqlite3_bind_int64(stmt, 5, app.measureValueBytes)
+            guard sqlite3_step(stmt) == SQLITE_DONE else {
+                throw SQLiteStoreError.stepFailed(errorMessage())
+            }
+        }
+    }
+
+    private func snapshotRecordBase(from stmt: OpaquePointer) -> (id: Int64, capturedAt: Double, ramUsedBytes: Int64, ramTotalBytes: Int64, cpuPercent: Double, cpuSampleSeconds: Double, diskAvailableBytes: Int64, diskTotalBytes: Int64, topAppsStatus: SystemSnapshotTopAppsStatus) {
+        let statusRaw = columnText(stmt, 8) ?? "ok"
+        let status = SystemSnapshotTopAppsStatus(rawValue: statusRaw) ?? .ok
+        return (
+            id: sqlite3_column_int64(stmt, 0),
+            capturedAt: sqlite3_column_double(stmt, 1),
+            ramUsedBytes: sqlite3_column_int64(stmt, 2),
+            ramTotalBytes: sqlite3_column_int64(stmt, 3),
+            cpuPercent: sqlite3_column_double(stmt, 4),
+            cpuSampleSeconds: sqlite3_column_double(stmt, 5),
+            diskAvailableBytes: sqlite3_column_int64(stmt, 6),
+            diskTotalBytes: sqlite3_column_int64(stmt, 7),
+            topAppsStatus: status
+        )
+    }
+
+    private func fetchSystemSnapshotTopApps(snapshotID: Int64) throws -> [SystemSnapshotTopAppRecord] {
+        let sql = """
+        SELECT snapshot_id, rank, app_name, measure, measure_value_bytes
+        FROM system_snapshot_top_apps
+        WHERE snapshot_id = ?
+        ORDER BY rank ASC;
+        """
+        let stmt = try prepare(sql: sql)
+        defer { sqlite3_finalize(stmt) }
+        sqlite3_bind_int64(stmt, 1, snapshotID)
+        var rows: [SystemSnapshotTopAppRecord] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            rows.append(SystemSnapshotTopAppRecord(
+                snapshotID: sqlite3_column_int64(stmt, 0),
+                rank: Int(sqlite3_column_int64(stmt, 1)),
+                appName: columnText(stmt, 2) ?? "",
+                measure: columnText(stmt, 3) ?? SystemSnapshotTopAppRow.rssMeasure,
+                measureValueBytes: sqlite3_column_int64(stmt, 4)
+            ))
+        }
+        return rows
+    }
+
     // MARK: - Private
 
     private func sync<T>(_ work: () throws -> T) rethrows -> T {

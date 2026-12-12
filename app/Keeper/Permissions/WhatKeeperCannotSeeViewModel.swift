@@ -61,6 +61,10 @@ final class WhatKeeperCannotSeeViewModel: ObservableObject {
         watchLevelStatus.appNameLimitRowText
     }
 
+    var systemSnapshotLimitText: String {
+        "System snapshots record memory, CPU, disk free, and the names of up to 5 apps using the most memory. They do not include file contents, window titles, command lines, or what you typed."
+    }
+
     func updateWatchLevelStatus(_ status: WatchLevelStatus) {
         watchLevelStatus = status
     }

@@ -39,14 +39,14 @@ final class EndpointSecurityStoreAndPanelTests: XCTestCase {
         XCTAssertEqual(try store.journalMode().lowercased(), "wal")
     }
 
-    func testV3DatabaseOpensWithoutV4Migration() throws {
+    func testDatabaseMigratesToV4AndKeepsEventAppName() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = SQLiteStore(paths: StorePaths(directoryURL: dir))
         try store.open()
         defer { store.close() }
 
-        // No v4 migration by default: schema stays at v3 and accepts C rows with app_name.
-        XCTAssertEqual(StoreSchema.currentVersion, 3)
+        // S10b adds v4 snapshot tables; existing S9 event/app_name data remains valid.
+        XCTAssertEqual(StoreSchema.currentVersion, 4)
         let maxVersion = try store.withDatabase { db -> Int in
             var stmt: OpaquePointer?
             defer { sqlite3_finalize(stmt) }
@@ -54,8 +54,10 @@ final class EndpointSecurityStoreAndPanelTests: XCTestCase {
             if sqlite3_step(stmt) == SQLITE_ROW { return Int(sqlite3_column_int(stmt, 0)) }
             return -1
         }
-        XCTAssertEqual(maxVersion, 3)
+        XCTAssertEqual(maxVersion, 4)
         XCTAssertTrue(try store.tableExists("events"))
+        XCTAssertTrue(try store.tableExists("system_snapshots"))
+        XCTAssertTrue(try store.tableExists("system_snapshot_top_apps"))
     }
 
     func testSightPanelShowsLevelAndCNotActiveLimit() {

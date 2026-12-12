@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let chatSettingsStore = ChatSettingsStore()
     private let byokKeyStore = KeychainBYOKKeyStore()
 
+    // S10b: local system snapshots (native, no shell-out, no cloud)
+    private var systemSnapshotService: SystemSnapshotService?
+
     private var indexingPollTimer: DispatchSourceTimer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -91,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItemController.setAccessMissing(true)
             panelController.viewModel.setPauseBanner(.noFullDiskAccess)
             refreshFaceFromViewModel()
+            refreshSnapshotPanelState()
             showPermissionAsk()
         } else {
             statusItemController.setHasCompletedFirstRun(true)
@@ -104,6 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fileWatcherService?.stop()
         indexQueue?.stop()
         gitScanQueue?.stop()
+        systemSnapshotService?.stop()
         do {
             try storeSink?.close()
         } catch {
@@ -123,10 +128,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 statusItemController?.setAccessMissing(false)
                 panelController?.viewModel.setPauseBanner(nil)
                 refreshFaceFromViewModel()
+                updateSystemSnapshotCaptureForCurrentState()
             }
         }
         sightLimitsViewModel?.refresh()
         refreshIndexingState()
+        refreshSnapshotPanelState()
     }
 
     private func showPermissionAsk() {
@@ -157,6 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 startWatcherForCurrentPolicy()
             } else {
                 handleRevocationIfNeeded()
+                return
             }
         case .pickedFolders:
             statusItemController?.setPaused(false)
@@ -169,6 +177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             startWatcherForCurrentPolicy()
         }
         refreshFaceFromViewModel()
+        updateSystemSnapshotCaptureForCurrentState()
     }
 
     private func handleRevocationIfNeeded() {
@@ -177,12 +186,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard !granted else { return }
         fileWatcherService?.stop()
         fileWatcherService = nil
+        systemSnapshotService?.stop()
         statusItemController?.setPaused(true)
         statusItemController?.setAccessMissing(true)
         statusItemController?.setIndexing(false)
         panelController?.viewModel.setIndexing(false)
         panelController?.viewModel.setPauseBanner(.noFullDiskAccess)
         refreshFaceFromViewModel()
+        refreshSnapshotPanelState()
         sightLimitsViewModel?.refresh()
     }
 
@@ -206,6 +217,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController?.viewModel.setPauseBanner(nil)
         }
         refreshFaceFromViewModel()
+        updateSystemSnapshotCaptureForCurrentState()
     }
 
     private func startWatcherForCurrentPolicy() {
@@ -270,6 +282,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItemController.setLastResultKind(panelController.viewModel.lastKeeperMessageKind)
     }
 
+    private func refreshSnapshotPanelState() {
+        guard let panelController else { return }
+        let isPaused = !preferences.hasCompletedFirstRun || (preferences.scopeMode == .fullDiskAccess && !accessChecker.check().isGranted)
+        let service = systemSnapshotService
+        let latest = service?.latestSnapshot()
+        let saveFailed = service?.lastErrorMessage == "store_write_failed"
+        panelController.viewModel.setSystemSnapshot(latest: latest, isPaused: isPaused, lastSaveFailed: saveFailed)
+    }
+
+    private func updateSystemSnapshotCaptureForCurrentState() {
+        guard preferences.hasCompletedFirstRun else {
+            systemSnapshotService?.stop()
+            refreshSnapshotPanelState()
+            return
+        }
+        let paused = (preferences.scopeMode == .fullDiskAccess && !accessChecker.check().isGranted)
+        if paused {
+            systemSnapshotService?.stop()
+            refreshSnapshotPanelState()
+            return
+        }
+        // Active (full access granted, or picked-folders mode). No FDA required for snapshots.
+        _ = ensureSink()
+        guard let service = ensureSystemSnapshotService() else {
+            refreshSnapshotPanelState()
+            return
+        }
+        service.startIfNeeded()
+        refreshSnapshotPanelState()
+    }
+
+    private func ensureSystemSnapshotService() -> SystemSnapshotService? {
+        if let systemSnapshotService { return systemSnapshotService }
+        guard let sqliteSink = storeSink else { return nil }
+        let service = SystemSnapshotService(store: sqliteSink.underlyingStore) { [weak self] in
+            Task { @MainActor in
+                self?.refreshSnapshotPanelState()
+            }
+        }
+        systemSnapshotService = service
+        return service
+    }
+
     private func ensureSink() -> WatcherEventSink {
         if let storeSink { return storeSink }
         do {
@@ -317,7 +372,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func ensureChatService(indexStore: IndexStore, embedder: EmbeddingProvider, gitStore: GitStore?, policyProvider: @escaping () -> WatchPolicy) -> ChatService {
         if let chatService { return chatService }
-        let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder, gitStore: gitStore)
+        let snapshotStore: (any SystemSnapshotStoring)? = storeSink?.underlyingStore
+        let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder, gitStore: gitStore, snapshotStore: snapshotStore)
         let keyStore = byokKeyStore
         let settingsStore = chatSettingsStore
         let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settingsStore.load() })

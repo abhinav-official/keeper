@@ -3,7 +3,8 @@ import Foundation
 enum StoreSchema {
     // S5: v2 adds index tables (indexed_files, chunks, chunks_fts, chunks_vec).
     // S8: v3 adds git metadata tables (no diff text).
-    static let currentVersion: Int = 3
+    // S10b: v4 adds local system snapshot tables (RAM/CPU/disk/top apps). No file contents, no command lines.
+    static let currentVersion: Int = 4
 
     static let migrations: [Int: String] = [
         1: """
@@ -126,6 +127,35 @@ enum StoreSchema {
             message_subject,
             files_text
         );
+        """,
+        4: """
+        CREATE TABLE IF NOT EXISTS system_snapshots (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            captured_at REAL NOT NULL,
+            ram_used_bytes INTEGER NOT NULL,
+            ram_total_bytes INTEGER NOT NULL,
+            cpu_percent REAL NOT NULL,
+            cpu_sample_seconds REAL NOT NULL,
+            disk_available_bytes INTEGER NOT NULL,
+            disk_total_bytes INTEGER NOT NULL,
+            top_apps_status TEXT NOT NULL DEFAULT 'ok'
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_system_snapshots_captured_at
+            ON system_snapshots(captured_at);
+
+        CREATE TABLE IF NOT EXISTS system_snapshot_top_apps (
+            snapshot_id INTEGER NOT NULL,
+            rank INTEGER NOT NULL,
+            app_name TEXT NOT NULL,
+            measure TEXT NOT NULL,
+            measure_value_bytes INTEGER NOT NULL,
+            PRIMARY KEY(snapshot_id, rank),
+            FOREIGN KEY(snapshot_id) REFERENCES system_snapshots(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_system_snapshot_top_apps_snapshot_id
+            ON system_snapshot_top_apps(snapshot_id);
         """
     ]
 

@@ -46,6 +46,16 @@ struct AnswerContextBuilder: Sendable {
                     repoPath: repo,
                     messageSubject: message
                 )
+            } else if chunk.kind == .systemSnapshot {
+                line = "System snapshot\nDate: \(dateText)\nSnapshot: \(snippet)"
+                citation = Citation(
+                    kind: .systemSnapshot,
+                    path: "System snapshot",
+                    eventDate: chunk.eventTime,
+                    eventDateText: dateText,
+                    chunkIndex: 0,
+                    snippet: snippet
+                )
             } else {
                 line = "File: \(chunk.path)\nDate: \(dateText)\nExcerpt: \(snippet)"
                 citation = Citation(

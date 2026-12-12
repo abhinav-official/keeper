@@ -234,7 +234,7 @@ struct ConversationView: View {
                     model.openCitation(citation)
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: citation.kind == .gitCommit ? "arrow.triangle.branch" : "doc")
+                        Image(systemName: citationIconName(for: citation.kind))
                             .font(.caption2)
                         Text(chipLabel(for: citation))
                             .font(.caption)
@@ -268,18 +268,29 @@ struct ConversationView: View {
     }
 
     private var footer: some View {
-        HStack {
-            Button("What Keeper cannot see") {
-                showingSightLimits = true
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.snapshotSummaryLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(model.snapshotDetailLine)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
-            .buttonStyle(.link)
-            .font(.caption)
-            Spacer()
-            Button("Settings") {
-                showingSettings = true
+            HStack {
+                Button("What Keeper cannot see") {
+                    showingSightLimits = true
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+                Spacer()
+                Button("Settings") {
+                    showingSettings = true
+                }
+                .buttonStyle(.link)
+                .font(.caption)
             }
-            .buttonStyle(.link)
-            .font(.caption)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -310,6 +321,8 @@ struct ConversationView: View {
         case .gitCommit:
             let short = citation.shortHash ?? String((citation.commitHash ?? "").prefix(7))
             return "\(short) · \(citation.eventDateText)"
+        case .systemSnapshot:
+            return "System snapshot · \(citation.eventDateText)"
         }
     }
 
@@ -322,6 +335,8 @@ struct ConversationView: View {
             let message = citation.messageSubject ?? ""
             if message.isEmpty { return repo }
             return "\(repo)\n\(message)"
+        case .systemSnapshot:
+            return citation.snippet.isEmpty ? "System snapshot \(citation.eventDateText)" : citation.snippet
         }
     }
 
@@ -332,6 +347,16 @@ struct ConversationView: View {
         case .gitCommit:
             let repo = citation.repoPath ?? citation.path
             return "Open repository folder \(repo)"
+        case .systemSnapshot:
+            return "System snapshot \(citation.eventDateText)"
+        }
+    }
+
+    private func citationIconName(for kind: CitationKind) -> String {
+        switch kind {
+        case .file: return "doc"
+        case .gitCommit: return "arrow.triangle.branch"
+        case .systemSnapshot: return "clock"
         }
     }
 
@@ -345,6 +370,8 @@ struct ConversationView: View {
                 key = "file|" + PermissionPreferences.normalize(path: citation.path) + "|" + citation.eventDateText
             case .gitCommit:
                 key = "git|" + (citation.commitHash ?? "") + "|" + citation.eventDateText
+            case .systemSnapshot:
+                key = "snapshot|" + citation.eventDateText
             }
             if seen.contains(key) { continue }
             seen.insert(key)

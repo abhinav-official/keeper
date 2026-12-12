@@ -22,6 +22,7 @@ struct ChatSettings: Equatable, Sendable {
 enum CitationKind: String, Codable, Equatable, Sendable {
     case file
     case gitCommit
+    case systemSnapshot
 }
 
 struct RetrievedChunk: Equatable, Sendable {

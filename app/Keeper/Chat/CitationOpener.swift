@@ -14,6 +14,8 @@ struct WorkspaceCitationOpener: CitationOpening {
             rawPath = citation.path
         case .gitCommit:
             rawPath = citation.repoPath ?? citation.path
+        case .systemSnapshot:
+            return false
         }
         let trimmed = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
@@ -32,6 +34,7 @@ enum CitationOpenMessages {
         switch kind {
         case .file: return missingFile
         case .gitCommit: return missingRepoFolder
+        case .systemSnapshot: return ""
         }
     }
 }
