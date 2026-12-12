@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S13 plan written (dock icon + menu bar + transparent floating message surface). Plan only; no app code. |
-| Next step | S13 build from `docs/plans/S13-dock-floating-plan.md`, then S11 manual check by Abhinav, then release. |
-| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check or S13 plan/build. |
-| Last proof | S12 (code 92c60c7, test-fix 087e1a6): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing` BUILD SUCCEEDED. `xcrun xctest /tmp/opencode/keeper-dd/Build/Products/Debug/Keeper.app/Contents/PlugIns/KeeperTests.xctest` (S5 route; symlinked `Keeper.debug.dylib` into xctest bundle `Contents/Frameworks` for hosted-bundle load) => 216 passed, 0 failed, 0 skipped. Fix: `EndpointSecurityStoreAndPanelTests` updated for current schema v5 (S12 migration). Prior 92c60c7 build/install/smoke proof unchanged (install+codesign valid on disk; AppleScript quit timed out on Debug smoke, /Applications smoke quit clean). Not visually verified on screen; no S9 claim (level B only). |
+| Current step | S13 built (dock icon + menu bar + transparent floating message surface). Code committed; in Review. |
+| Next step | S11 manual check by Abhinav (S10b + S12 + S13 real-surface check), then release. |
+| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
+| Last proof | S13 (code bbc79f3): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing` BUILD SUCCEEDED. `xcrun xctest /tmp/opencode/keeper-dd/Build/Products/Debug/Keeper.app/Contents/PlugIns/KeeperTests.xctest` (S5 route; symlinked `Keeper.debug.dylib` into xctest bundle `Contents/Frameworks`) => 222 passed, 0 failed, 0 skipped (3.641s, includes S5_REAL_MODEL_SMOKE). Screenshots (real captures, debug build PID 63465): `docs/design/shots/s13-floating-messages.png` (transparent floating panel, empty floating hint card + floating input pill, no enclosing chat-box chrome; no answered conversation/citation chip shown because isolated debug run had no conversation messages), `docs/design/shots/s13-full-window.png` (full window), `docs/design/shots/s13-settings.png` (Settings window with visible painted Permission tab content), `docs/design/shots/s13-dock-menubar.png` (fullscreen capture while S13 debug app active; Dock icon/menu bar presence evidenced in session; /Applications Keeper S12 PID 55676 was also running on machine). No S9 claim; Keeper stays at level B. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -39,13 +39,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S13 | Dock icon + menu bar + transparent floating message surface (Siri/Eney form), Settings paint fix/verification, screenshots of every surface | S12, D-012 amended (f0ec662), Abhinav correction 12 Dec 2026 | Plan: `docs/plans/S13-dock-floating-plan.md` |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S13 | Dock icon + menu bar + transparent floating message surface (Siri/Eney form), Settings paint fix/verification, screenshots of every surface | S12, D-012 amended (f0ec662), Abhinav correction 12 Dec 2026 | Code bbc79f3. Plan: `docs/plans/S13-dock-floating-plan.md`. Build-for-testing BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing`). Tests (S5 xcrun xctest route, Keeper.debug.dylib symlinked into xctest bundle Contents/Frameworks): `xcrun xctest /tmp/opencode/keeper-dd/Build/Products/Debug/Keeper.app/Contents/PlugIns/KeeperTests.xctest` => 222 passed, 0 failed, 0 skipped. Shots: `docs/design/shots/s13-floating-messages.png`, `docs/design/shots/s13-full-window.png`, `docs/design/shots/s13-settings.png`, `docs/design/shots/s13-dock-menubar.png` (real captures; floating shot shows empty floating hint card + input pill + transparent no-chrome surface, no answered citation card in isolated debug run; Settings shot shows visible painted Permission content). No S9 claim; level B. |
 
 ## Done
 
