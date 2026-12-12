@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S7 in Review: chat panel wired to S6 ChatService (floating, resizable, cited answers) |
-| Next step | CTO review of S7, then S8 (Git read) |
+| Current step | S7 Done. S8 is Next (Git read) |
+| Next step | S8 gstack plan, then S8 build after plan review |
 | Block | None |
 | Last proof | S7: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult: 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). Proof by tests: S6 ChatService wired into panel, idle/asking/answered/no-record/error states, citation chips open file path (missing-file plain notice), Escape/click-away close does not lose in-flight answer (answer appears after reopen), resizable panel size persisted, BYOK settings sheet shows disclosure first, BYOK off by default, disclosure+key+https endpoint required before BYOK route, key stored via Keychain store seam (no secret in UserDefaults). No history sidebar, no Ollama, no new answer logic. |
 | Last update | 12 Dec 2026 |
@@ -29,13 +29,14 @@ flowchart LR
 
 ## Next
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | None yet |
 | S9 | Step up to level C: Endpoint Security system extension, writing app name in records | D-002 | None yet |
 | S10 | Polish: all designed states, sound, motion, dark mode, reduce motion | D-009, plan v1 | None yet |
 | S11 | Manual check by Abhinav, then release | Plan v1 | None yet |
@@ -46,9 +47,7 @@ No card.
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | Plan: `docs/plans/S7-panel-plan.md`. Manager+engineer review passes run against plan (scope, state ownership, in-flight close, citation safety, BYOK seam, no-guess failures). Code: `ConversationViewModel` state machine wired to `ChatService` (ChatAnswering seam), conversation UI states idle/asking/answered/no-record/error, citation chips (file name + date, tooltip path) open file via WorkspaceCitationOpener (missing-file plain notice), Escape/click-away close keeps in-flight answer (view-model-owned task), panel resizable/size persisted (S1 behavior kept), StatusItemController answering-state hook, BYOK settings sheet with disclosure-first flow + non-secret ChatSettingsStore + Keychain key store (BYOK off by default). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). No history sidebar, no Ollama, no new answer logic, no S8/S9/telemetry. |
+No card.
 
 ## Done
 
@@ -62,3 +61,4 @@ No card.
 | S4 | Permission ask at first run, plus the What Keeper cannot see panel | Commit 21bd039 (board proof hash d8eaf4a did not exist on GitHub; corrected to the S4 work commit, verified on main); `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED; `xcodebuild ... test` TEST SUCCEEDED (48 tests: 5 PanelControllerTests, 3 ConversationViewModelTests, 2 ChangeRecordTests, 3 NoiseRuleMatcherTests, 2 WatchScopeTests, 5 FileWatcherServiceTests, 7 SQLiteStoreTests, 5 SQLiteStoreSinkTests, 2 StoreBackupTests, 3 PermissionPreferencesTests, 2 FullDiskAccessCheckerTests, 4 WatchPolicyTests, 2 SightLimitsTests, 3 WhatKeeperCannotSeeViewModelTests; 0 failures). Smoke: fresh defaults launch showed permission gate (no watcher start; touched /tmp file produced 0 DB events before choice); pre-seeded picked-folder mode recorded inside picked folder (1 event) and blocked outside folder (0); excluded picked folder produced 0 events after restart; clean quit. GUI button/sheet visuals not automatable from shell. |
 | S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | Commit 916de78 (verified on main by CTO, 10 Dec 2026); Plan: `docs/plans/S5-index-plan.md`. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: full suite 76 tests, 0 failures, 0 skipped (`xcrun xctest` on built KeeperTests.xctest; `xcodebuild test` runner hung before connecting on this Mac, env issue). Real MiniLM smoke (vendored ONNX Runtime 1.20.1 macOS arm64, pinned, in-process, no model server, no network at run time): dim=384 similar(cat/kitten)=0.388340 different(cat/quantum)=1.055770 different(kitten/quantum)=1.025010 (similar nearer=true). Missing-model-file path fails explicitly with `EmbeddingProviderError.modelUnavailable`. sqlite-vec 0.1.6 vendored C remains the index store; MiniLM assets bundled (model_quantized.onnx + vocab/tokenizer files). |
 | S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | Commit d4de7f1 (verified on main by CTO, 10 Dec 2026); Plan: `docs/plans/S6-chat-plan.md`. Build BUILD SUCCEEDED. Tests 105 passed, 0 failed, 0 skipped. Smoke: Debug app launched/quit cleanly. FM available=true on this Mac; no fake model answer. FM-unavailable path proven by tests. BYOK optional/off default, Keychain key, plain disclosure, HTTPS-only; no Ollama. |
+| S7 | Chat panel: floating, resizable, citation chips open the file | Commit 76e07e5 (verified on main by CTO, 12 Dec 2026); Plan: `docs/plans/S7-panel-plan.md`. Manager+engineer review passes run against plan (scope, state ownership, in-flight close, citation safety, BYOK seam, no-guess failures). Code: `ConversationViewModel` state machine wired to `ChatService` (ChatAnswering seam), conversation UI states idle/asking/answered/no-record/error, citation chips (file name + date, tooltip path) open file via WorkspaceCitationOpener (missing-file plain notice), Escape/click-away close keeps in-flight answer (view-model-owned task), panel resizable/size persisted (S1 behavior kept), StatusItemController answering-state hook, BYOK settings sheet with disclosure-first flow + non-secret ChatSettingsStore + Keychain key store (BYOK off by default). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). No history sidebar, no Ollama, no new answer logic, no S8/S9/telemetry. |
