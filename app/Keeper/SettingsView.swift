@@ -32,7 +32,7 @@ struct SettingsView: View {
                 .tag(SettingsTab.answering)
         }
         .padding(20)
-        .frame(width: 680, height: 560)
+        .frame(minWidth: 640, minHeight: 480)
         .onAppear { sightLimitsModel.refresh() }
     }
 

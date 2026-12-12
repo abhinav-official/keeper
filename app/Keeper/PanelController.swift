@@ -52,7 +52,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.level = .floating
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = false
         panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false
         panel.minSize = Self.minimumSize

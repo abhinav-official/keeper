@@ -13,55 +13,229 @@ struct ConversationView: View {
     var onOpenSettings: (() -> Void)? = nil
     @FocusState private var questionFocused: Bool
 
+    private var keeperBlueGradient: LinearGradient {
+        LinearGradient(
+            colors: [Color(red: 0.231, green: 0.353, blue: 0.600), Color(red: 0.294, green: 0.431, blue: 0.698)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            bannerArea
-            messageArea
-            Divider()
-            footer
-            Divider()
-            inputBar
+        Group {
+            switch mode {
+            case .floating:
+                floatingBody
+            case .full:
+                fullBody
+            }
         }
-        .frame(minWidth: mode == .floating ? 340 : 420, minHeight: mode == .floating ? 360 : 420)
-        .background {
-            VisualEffectBackground(material: mode == .floating ? .hudWindow : .underWindowBackground, blendingMode: .behindWindow)
-                .ignoresSafeArea()
-        }
-        .background(Color(nsColor: .windowBackgroundColor).opacity(mode == .floating ? 0.72 : 0.92))
         .onChange(of: model.focusQuestionTrigger) { _, _ in
             questionFocused = true
         }
     }
 
-    @ViewBuilder
-    private var header: some View {
-        if mode == .floating {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Keeper")
-                        .font(.headline)
-                    Text("Ask your Mac.")
+    // MARK: - Floating (Siri/Eney) surface
+
+    private var floatingBody: some View {
+        VStack(spacing: 10) {
+            floatingTopControls
+            floatingMessageArea
+            floatingInputPill
+            floatingStatusHint
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
+        .frame(minWidth: 340, minHeight: 360)
+        .background(Color.clear)
+    }
+
+    private var floatingTopControls: some View {
+        HStack(spacing: 8) {
+            Text("Keeper")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button { onOpenSettings?() } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 12, weight: .medium))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help("Settings")
+            .accessibilityLabel("Settings")
+
+            Button { onExpand?() } label: {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 12, weight: .semibold))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help("Open full window")
+            .accessibilityLabel("Open full window")
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private var floatingMessageArea: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 10) {
+                if let banner = model.pauseBanner {
+                    floatingBannerCard(banner)
+                }
+                if model.isIndexing && !model.isAnswering {
+                    floatingIndexingCard
+                }
+
+                if model.messages.isEmpty && !model.isAnswering {
+                    floatingEmptyCard
+                } else {
+                    ForEach(model.messages) { message in
+                        messageRow(message, floating: true)
+                    }
+                    if model.isAnswering {
+                        floatingAnsweringCard
+                    }
+                }
+
+                if let notice = model.inlineNotice {
+                    Text(notice)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 4)
                 }
-                Spacer()
-                Button {
-                    onExpand?()
-                } label: {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .frame(width: 24, height: 24)
-                }
-                .buttonStyle(.borderless)
-                .help("Open full window")
-                .accessibilityLabel("Open full window")
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-            Divider()
+            .padding(.vertical, 4)
+            .padding(.horizontal, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollContentBackground(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func floatingBannerCard(_ banner: KeeperPauseBanner) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(banner.line)
+                .font(.callout)
+                .foregroundStyle(.primary)
+            bannerActionButton(for: banner)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .floatingCardBackground()
+    }
+
+    private var floatingIndexingCard: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text("Indexing recent changes...")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .floatingCardBackground()
+    }
+
+    private var floatingEmptyCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Ask about a file, a change, or a day.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button("Ask a question") { questionFocused = true }
+                .buttonStyle(.link)
+                .font(.subheadline)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .floatingCardBackground()
+    }
+
+    private var floatingAnsweringCard: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text("Finding an answer...")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .floatingCardBackground()
+    }
+
+    private var floatingInputPill: some View {
+        HStack(spacing: 8) {
+            TextField("Ask Keeper", text: $model.draft)
+                .textFieldStyle(.plain)
+                .focused($questionFocused)
+                .disabled(model.isAnswering)
+                .onSubmit { model.submitDraft() }
+
+            Button { model.submitDraft() } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(sendButtonEnabled ? AnyShapeStyle(keeperBlueGradient) : AnyShapeStyle(Color.secondary.opacity(0.5)))
+            }
+            .buttonStyle(.plain)
+            .disabled(!sendButtonEnabled)
+            .accessibilityLabel("Ask")
+            .help("Ask")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background {
+            Capsule(style: .continuous)
+                .fill(.regularMaterial)
+                .shadow(color: Color.black.opacity(0.10), radius: 10, x: 0, y: 4)
+        }
+        .overlay {
+            Capsule(style: .continuous)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+        }
+    }
+
+    private var sendButtonEnabled: Bool {
+        !model.isAnswering && !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    @ViewBuilder
+    private var floatingStatusHint: some View {
+        if model.isIndexing && model.isAnswering {
+            Text("Indexing recent changes")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 6)
+        } else if let notice = model.inlineNotice {
+            // notice shown in message area; avoid duplicate
+            EmptyView()
+        } else {
+            // Keep surface minimal: no permanent footer bar.
+            EmptyView()
+        }
+    }
+
+    // MARK: - Full window surface (standard chrome)
+
+    private var fullBody: some View {
+        VStack(spacing: 0) {
+            bannerArea
+            fullMessageArea
+            Divider()
+            footer
+            Divider()
+            inputBar
+        }
+        .frame(minWidth: 420, minHeight: 420)
+        .background {
+            VisualEffectBackground(material: .underWindowBackground, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+        }
+        .background(Color(nsColor: .windowBackgroundColor).opacity(0.92))
     }
 
     @ViewBuilder
@@ -80,8 +254,7 @@ struct ConversationView: View {
         }
         if model.isIndexing && !model.isAnswering {
             HStack(spacing: 8) {
-                ProgressView()
-                    .controlSize(.small)
+                ProgressView().controlSize(.small)
                 Text("Indexing recent changes...")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -93,23 +266,7 @@ struct ConversationView: View {
         }
     }
 
-    @ViewBuilder
-    private func bannerActionButton(for banner: KeeperPauseBanner) -> some View {
-        switch banner {
-        case .noFullDiskAccess:
-            Button(banner.actionTitle) {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                    NSWorkspace.shared.open(url)
-                }
-            }
-            .buttonStyle(.link)
-        case .paused, .noPickedFolders:
-            Button(banner.actionTitle) { onOpenSettings?() }
-                .buttonStyle(.link)
-        }
-    }
-
-    private var messageArea: some View {
+    private var fullMessageArea: some View {
         Group {
             if model.messages.isEmpty && !model.isAnswering {
                 emptyState
@@ -117,7 +274,7 @@ struct ConversationView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
                         ForEach(model.messages) { message in
-                            messageRow(message)
+                            messageRow(message, floating: false)
                         }
                         if model.isAnswering {
                             answeringRow
@@ -145,47 +302,105 @@ struct ConversationView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            Button("Ask a question") {
-                questionFocused = true
-            }
-            .buttonStyle(.link)
-            .font(.subheadline)
+            Button("Ask a question") { questionFocused = true }
+                .buttonStyle(.link)
+                .font(.subheadline)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func messageRow(_ message: ConversationMessage) -> some View {
+    // MARK: - Shared message rendering
+
+    private func messageRow(_ message: ConversationMessage, floating: Bool) -> some View {
+        HStack {
+            if message.role == .keeper {
+                keeperCard(message, floating: floating)
+                Spacer(minLength: floating ? 28 : 24)
+            } else {
+                Spacer(minLength: floating ? 28 : 24)
+                userCard(message, floating: floating)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func keeperCard(_ message: ConversationMessage, floating: Bool) -> some View {
+        let isLastKeeper = message.id == model.messages.last(where: { $0.role == .keeper })?.id
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                if message.role == .keeper {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(message.text)
-                            .font(.body)
-                            .foregroundStyle(message.kind == .normal ? .primary : .secondary)
-                            .textSelection(.enabled)
-                        if message.id == model.messages.last(where: { $0.role == .keeper })?.id,
-                           let action = model.actionForLastResult() {
-                            actionButton(for: action)
-                        }
-                    }
-                    .padding(10)
-                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.85))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    Spacer(minLength: 24)
-                } else {
-                    Spacer(minLength: 24)
-                    Text(message.text)
-                        .font(.body)
-                        .padding(10)
-                        .background(Color.accentColor.opacity(0.16))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
+            Text(message.text)
+                .font(.body)
+                .foregroundStyle(message.kind == .normal ? .primary : .secondary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if isLastKeeper, let action = model.actionForLastResult() {
+                actionButton(for: action)
             }
 
             if !message.citations.isEmpty {
                 citationChips(for: message)
             }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if floating {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.regularMaterial)
+                    .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
+            } else {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.85))
+            }
+        }
+        .overlay {
+            if floating {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func userCard(_ message: ConversationMessage, floating: Bool) -> some View {
+        Text(message.text)
+            .font(.body)
+            .foregroundStyle(floating ? Color.white : Color.primary)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(12)
+            .background {
+                if floating {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(keeperBlueGradient)
+                        .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+                } else {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.16))
+                }
+            }
+            .overlay {
+                if floating {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+                }
+            }
+    }
+
+    @ViewBuilder
+    private func bannerActionButton(for banner: KeeperPauseBanner) -> some View {
+        switch banner {
+        case .noFullDiskAccess:
+            Button(banner.actionTitle) {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            .buttonStyle(.link)
+        case .paused, .noPickedFolders:
+            Button(banner.actionTitle) { onOpenSettings?() }
+                .buttonStyle(.link)
         }
     }
 
@@ -224,7 +439,7 @@ struct ConversationView: View {
 
     private func citationChips(for message: ConversationMessage) -> some View {
         let items = dedupedCitations(message.citations)
-        return VStack(alignment: .leading, spacing: 6) {
+        return FlowLayout(spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, citation in
                 Button {
                     model.openCitation(citation)
@@ -238,21 +453,23 @@ struct ConversationView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.9))
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.82))
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    }
                 }
                 .buttonStyle(.plain)
                 .help(chipTooltip(for: citation))
                 .accessibilityLabel(accessibilityLabel(for: citation))
             }
         }
-        .padding(.leading, 2)
     }
 
     private var answeringRow: some View {
         HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
+            ProgressView().controlSize(.small)
             Text("Finding an answer...")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -262,6 +479,8 @@ struct ConversationView: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.85))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
+
+    // MARK: - Full mode footer/input
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -296,12 +515,8 @@ struct ConversationView: View {
                 .textFieldStyle(.plain)
                 .focused($questionFocused)
                 .disabled(model.isAnswering)
-                .onSubmit {
-                    model.submitDraft()
-                }
-            Button {
-                model.submitDraft()
-            } label: {
+                .onSubmit { model.submitDraft() }
+            Button { model.submitDraft() } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 20, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
@@ -314,6 +529,8 @@ struct ConversationView: View {
         }
         .padding(12)
     }
+
+    // MARK: - Citation helpers
 
     private func chipLabel(for citation: Citation) -> String {
         switch citation.kind {
@@ -380,6 +597,61 @@ struct ConversationView: View {
             out.append(citation)
         }
         return out
+    }
+}
+
+private extension View {
+    func floatingCardBackground() -> some View {
+        self
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.regularMaterial)
+                    .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5)
+            }
+    }
+}
+
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? 320
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            rowHeight = max(rowHeight, size.height)
+            x += size.width + spacing
+        }
+        return CGSize(width: maxWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxWidth = bounds.width
+        var x: CGFloat = bounds.minX
+        var y: CGFloat = bounds.minY
+        var rowHeight: CGFloat = 0
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            sub.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            rowHeight = max(rowHeight, size.height)
+            x += size.width + spacing
+        }
     }
 }
 

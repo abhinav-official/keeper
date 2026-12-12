@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var indexingPollTimer: DispatchSourceTimer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.regular)
         // Don't run the full app shell when launched as a test host.
         let env = ProcessInfo.processInfo.environment
         if env["XCTestConfigurationFilePath"] != nil
@@ -135,6 +135,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItemController.setHasCompletedFirstRun(true)
             applyCurrentPermissionStateAndStartIfAllowed()
         }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            showConversationWindow()
+        } else {
+            // Bring full window to front when app is re-activated from Dock.
+            conversationWindowController?.show()
+        }
+        return true
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
     }
 
     func applicationWillTerminate(_ notification: Notification) {

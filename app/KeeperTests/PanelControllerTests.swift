@@ -28,6 +28,15 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertFalse(controller.panel.isReleasedWhenClosed)
     }
 
+    func testPanelIsTransparentFloatingSurface() {
+        let controller = PanelController(defaults: makeDefaults())
+
+        XCTAssertFalse(controller.panel.isOpaque)
+        XCTAssertEqual(controller.panel.backgroundColor, .clear)
+        XCTAssertFalse(controller.panel.hasShadow)
+        XCTAssertEqual(controller.panel.level, .floating)
+    }
+
     func testSavesAndRestoresPanelSize() {
         let defaults = makeDefaults()
         defaults.set("520,640", forKey: PanelController.frameDefaultsKey)
