@@ -45,8 +45,8 @@ final class EndpointSecurityStoreAndPanelTests: XCTestCase {
         try store.open()
         defer { store.close() }
 
-        // S10b adds v4 snapshot tables; existing S9 event/app_name data remains valid.
-        XCTAssertEqual(StoreSchema.currentVersion, 4)
+        // S10b added v4 snapshot tables; S12 added v5 conversation history. Existing S9 event/app_name data remains valid.
+        XCTAssertEqual(StoreSchema.currentVersion, 5)
         let maxVersion = try store.withDatabase { db -> Int in
             var stmt: OpaquePointer?
             defer { sqlite3_finalize(stmt) }
@@ -54,7 +54,7 @@ final class EndpointSecurityStoreAndPanelTests: XCTestCase {
             if sqlite3_step(stmt) == SQLITE_ROW { return Int(sqlite3_column_int(stmt, 0)) }
             return -1
         }
-        XCTAssertEqual(maxVersion, 4)
+        XCTAssertEqual(maxVersion, 5)
         XCTAssertTrue(try store.tableExists("events"))
         XCTAssertTrue(try store.tableExists("system_snapshots"))
         XCTAssertTrue(try store.tableExists("system_snapshot_top_apps"))
