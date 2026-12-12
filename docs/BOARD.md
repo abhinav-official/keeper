@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S10b Done (commit 49835ec, verified by CTO 12 Dec 2026). S11 manual check by Abhinav is Next. |
-| Next step | S11 manual check by Abhinav, then release (release gate). No OpenCode dispatch; this card waits on Abhinav. |
+| Current step | S12 Siri form redesign plan (D-012, D-013). Plan written; no app code in this step. |
+| Next step | S12 implementation (after plan review), then S11 manual check by Abhinav, then release. |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
 | Last proof | S10b (commit 49835ec, verified on main by CTO 12 Dec 2026): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (205 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 205, result Passed). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real ~/Library/Application Support/Keeper/keeper.sqlite on this Mac was pre-v3 (events/noise_counts/schema_migrations only); v4 migration proven by tests (fresh DB + v3->v4 data-preserving migration). Did not wait the full 5-minute live interval for a snapshot row; no row faked. No window titles/command lines/file contents/network/telemetry. No S11 work. No S9 entitlement claim; Keeper stays at level B. |
 | Last update | 12 Dec 2026 |
@@ -31,7 +31,7 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S11 | Manual check by Abhinav, then release | S10b, plan v1 | None yet |
+| S11 | Manual check by Abhinav, then release | S10b, S12, plan v1 | None yet |
 
 ## Backlog
 
@@ -39,7 +39,9 @@ No card.
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S12 | Siri form redesign (D-012): floating corner chat, full history+chat window, native Settings window, shared chat engine/state, conversation history migration (v5), Apple design-system pass, D-013 icon, install to /Applications + sign in place. Plan only in this step; no app code. | S10b, D-012, D-013 | Plan: `docs/plans/S12-siri-form-plan.md` |
 
 ## Review
 
