@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S10 plan: polish (all D-009 states, final owl face art + small/slow motion with Reduce Motion, dark mode/vibrancy native-only, no state-change sound, empty states with one plain line + one clear action). Plan only, no app code. |
-| Next step | CTO reviews S10 plan (`docs/plans/S10-polish-plan.md`), then build S10. External S9 gate remains Abhinav's decision. |
-| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S10 planning. |
-| Last proof | S9 (commit bd4dcdb, corrected from board hash 5a39a8b which did not exist on GitHub; verified on main by CTO, 12 Dec 2026): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (167 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 167). Smoke: Debug app launched (process confirmed) and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real C code: `ESEvent`/`ESEventMapper` (pure ES->ChangeRecord mapping, close(modified=false) dropped, app display name else executable name else nil, never guess), `EndpointSecurityEventHandler` (gate order WatchPolicy -> NoiseRuleMatcher -> record; dedup 1s per path+kind+appName; metadata-only size stat; no file text read; ignores .git/store internal by noise rules), `EventDeduper`, `WatchLevel`/`EndpointSecurityActivationState` (C active only when extension installed+user approved+FDA granted+ES client started no error; any missing => B; no fake approval state), `EndpointSecurityXPCContract` (XPC service name/payload/protocol shape), panel Level row + B/C status line + C-not-active app-name limit + never-claims-full-sight, noise rule `**/.git/**` + Keeper store path. No v4 migration (schema v3). B fallback remains only active source (FileWatcherService). Extension target NOT added to Xcode project (would require signing/entitlements/profiles we do not have); shell source placeholder added at `app/KeeperEndpointSecurity/main.swift` (not wired). No Apple entitlement approval claimed. |
+| Current step | S10 polish in Review (commit 3020582). S10b system snapshot is next planned card before S11. |
+| Next step | CTO/Abhinav reviews S10. Then plan/build S10b System snapshot (5-minute RAM, CPU, disk free and top apps, per plan v1). External S9 gate remains Abhinav's decision. |
+| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S10/S10b planning. |
+| Last proof | S10 (commit 3020582, verified on main by local build+tests): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (184 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 184). Smoke: Debug app launched (process confirmed) and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real signals wired: first run, permission/no-grant paused, indexing work-in-progress, answering, no-result, error/unavailable. One KeeperFaceState resolver (paused/no-grant > answering/indexing > error > no-result/idle). Final owl rest/working assets in catalog; small/slow motion only while indexing/answering; Reduce Motion uses still working form (never animates). Native vibrancy/material + semantic colors; no hard-coded hex colors in app Swift. No sound APIs in app target (guard test). Empty/error states give one plain line + one clear action. No snapshot code, no S9 entitlement claim, no new watcher/index/chat/Git logic, no Ollama/cloud/telemetry. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -35,17 +35,18 @@ No card.
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S11 | Manual check by Abhinav, then release | Plan v1 | None yet |
+| S10b | System snapshot (5-minute RAM, CPU, disk free and top apps, per plan v1) | S10, plan v1 | None yet |
+| S11 | Manual check by Abhinav, then release | S10b, plan v1 | None yet |
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S10 | Polish: all designed states, sound, motion, dark mode, reduce motion | D-009, plan v1 | Plan: `docs/plans/S10-polish-plan.md` (plan only, no app code, no commit hash in board) |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S10 | Polish: all designed states, final owl face art + small/slow motion with Reduce Motion, dark mode/vibrancy native-only, no state-change sound, empty states with one plain line + one clear action | D-009, D-010, plan v1 | Commit 3020582. `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (184 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 184). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Plan: `docs/plans/S10-polish-plan.md`. |
 
 ## Done
 
