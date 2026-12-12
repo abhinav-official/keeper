@@ -4,8 +4,8 @@
 
 | Line | Value |
 |---|---|
-| Current step | S7 Done. S8 is Next (Git read) |
-| Next step | S8 gstack plan, then S8 build after plan review |
+| Current step | S8 Doing: Git read plan written; implementation next |
+| Next step | S8 implementation (Git read), then move to Review with proof |
 | Block | None |
 | Last proof | S7: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult: 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). Proof by tests: S6 ChatService wired into panel, idle/asking/answered/no-record/error states, citation chips open file path (missing-file plain notice), Escape/click-away close does not lose in-flight answer (answer appears after reopen), resizable panel size persisted, BYOK settings sheet shows disclosure first, BYOK off by default, disclosure+key+https endpoint required before BYOK route, key stored via Keychain store seam (no secret in UserDefaults). No history sidebar, no Ollama, no new answer logic. |
 | Last update | 12 Dec 2026 |
@@ -29,9 +29,7 @@ flowchart LR
 
 ## Next
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | None yet |
+No card.
 
 ## Backlog
 
@@ -43,7 +41,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | Plan: `docs/plans/S8-git-read-plan.md` (manager+engineer review passes run; implementation next) |
 
 ## Review
 
