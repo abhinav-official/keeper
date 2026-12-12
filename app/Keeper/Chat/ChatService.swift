@@ -1,6 +1,10 @@
 import Foundation
 
-final class ChatService: @unchecked Sendable {
+protocol ChatAnswering: Sendable {
+    func answer(question: String) async -> Result<ChatAnswer, ChatFailure>
+}
+
+final class ChatService: @unchecked Sendable, ChatAnswering {
     private let settingsProvider: () -> ChatSettings
     private let policyProvider: () -> WatchPolicy
     private let retriever: any ChunkRetrieving

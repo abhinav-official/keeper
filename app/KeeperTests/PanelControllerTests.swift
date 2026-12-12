@@ -62,4 +62,75 @@ final class PanelControllerTests: XCTestCase {
 
         XCTAssertFalse(controller.panel.isVisible)
     }
+
+    func testInFlightAnswerIsNotLostWhenPanelCloses() async {
+        let service = BlockingPanelChatAnswering()
+        let viewModel = ConversationViewModel(chatService: service)
+        let controller = PanelController(defaults: makeDefaults(), viewModel: viewModel)
+        controller.showPanel(relativeTo: nil)
+
+        viewModel.draft = "What changed?"
+        viewModel.submitDraft()
+        XCTAssertTrue(viewModel.isAnswering)
+
+        controller.handleEscape()
+        XCTAssertFalse(controller.panel.isVisible)
+        XCTAssertTrue(viewModel.isAnswering)
+        XCTAssertEqual(viewModel.messages.count, 1)
+
+        service.resume(with: .success(ChatAnswer(text: "Answer [cite: /tmp/a.md | 2026-12-10 10:00]", citations: [Citation(path: "/tmp/a.md", eventDate: nil, eventDateText: "2026-12-10 10:00", chunkIndex: 0, snippet: "x")], route: .foundationModels)))
+        let deadline = Date().addingTimeInterval(2)
+        while viewModel.isAnswering && Date() < deadline {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertFalse(viewModel.isAnswering)
+        XCTAssertEqual(viewModel.messages.last?.role, .keeper)
+        XCTAssertEqual(viewModel.messages.last?.citations.count, 1)
+
+        controller.showPanel(relativeTo: nil)
+        XCTAssertTrue(controller.panel.isVisible)
+        XCTAssertEqual(viewModel.messages.count, 2)
+    }
+}
+
+private final class BlockingPanelChatAnswering: ChatAnswering, @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Result<ChatAnswer, ChatFailure>, Never>?
+    private var pendingResult: Result<ChatAnswer, ChatFailure>?
+
+    func answer(question: String) async -> Result<ChatAnswer, ChatFailure> {
+        lock.lock()
+        if let pending = pendingResult {
+            pendingResult = nil
+            lock.unlock()
+            return pending
+        }
+        lock.unlock()
+        return await withCheckedContinuation { cont in
+            lock.lock()
+            if let pending = pendingResult {
+                pendingResult = nil
+                continuation = nil
+                lock.unlock()
+                cont.resume(returning: pending)
+            } else {
+                continuation = cont
+                lock.unlock()
+            }
+        }
+    }
+
+    func resume(with result: Result<ChatAnswer, ChatFailure>) {
+        lock.lock()
+        if let cont = continuation {
+            continuation = nil
+            lock.unlock()
+            cont.resume(returning: result)
+        } else {
+            pendingResult = result
+            lock.unlock()
+        }
+    }
 }

@@ -1,13 +1,24 @@
+import AppKit
 import SwiftUI
 
 struct ConversationView: View {
     @ObservedObject var model: ConversationViewModel
     let sightLimitsModel: WhatKeeperCannotSeeViewModel?
+    let chatSettingsStore: ChatSettingsStore
+    let byokKeyStore: any BYOKKeyStore
     @State private var showingSightLimits = false
+    @State private var showingSettings = false
 
-    init(model: ConversationViewModel, sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil) {
+    init(
+        model: ConversationViewModel,
+        sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil,
+        chatSettingsStore: ChatSettingsStore = ChatSettingsStore(),
+        byokKeyStore: any BYOKKeyStore = InMemoryBYOKKeyStore()
+    ) {
         self.model = model
         self.sightLimitsModel = sightLimitsModel
+        self.chatSettingsStore = chatSettingsStore
+        self.byokKeyStore = byokKeyStore
     }
 
     var body: some View {
@@ -35,17 +46,29 @@ struct ConversationView: View {
                 .frame(width: 420, height: 200)
             }
         }
+        .sheet(isPresented: $showingSettings) {
+            ChatSettingsView(model: ChatSettingsViewModel(store: chatSettingsStore, keyStore: byokKeyStore))
+        }
     }
 
     private var messageArea: some View {
         Group {
-            if model.messages.isEmpty {
+            if model.messages.isEmpty && !model.isAnswering {
                 emptyState
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
                         ForEach(model.messages) { message in
                             messageRow(message)
+                        }
+                        if model.isAnswering {
+                            answeringRow
+                        }
+                        if let notice = model.inlineNotice {
+                            Text(notice)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 4)
                         }
                     }
                     .padding(16)
@@ -73,13 +96,72 @@ struct ConversationView: View {
     }
 
     private func messageRow(_ message: ConversationMessage) -> some View {
-        HStack {
-            Text(message.text)
-                .padding(10)
-                .background(Color(nsColor: .controlBackgroundColor))
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Spacer(minLength: 24)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                if message.role == .keeper {
+                    Text(message.text)
+                        .font(.body)
+                        .foregroundStyle(message.kind == .normal ? .primary : .secondary)
+                        .textSelection(.enabled)
+                        .padding(10)
+                        .background(Color(nsColor: .controlBackgroundColor))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    Spacer(minLength: 24)
+                } else {
+                    Spacer(minLength: 24)
+                    Text(message.text)
+                        .font(.body)
+                        .padding(10)
+                        .background(Color(nsColor: .selectedContentBackgroundColor).opacity(0.18))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+            }
+
+            if !message.citations.isEmpty {
+                citationChips(for: message)
+            }
         }
+    }
+
+    private func citationChips(for message: ConversationMessage) -> some View {
+        let items = dedupedCitations(message.citations)
+        return VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, citation in
+                Button {
+                    model.openCitation(citation)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "doc")
+                            .font(.caption2)
+                        Text(chipLabel(for: citation))
+                            .font(.caption)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Color(nsColor: .controlBackgroundColor))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .help(citation.path)
+                .accessibilityLabel("Open \(citation.path)")
+            }
+        }
+        .padding(.leading, 2)
+    }
+
+    private var answeringRow: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("Finding an answer...")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding(10)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var footer: some View {
@@ -90,6 +172,11 @@ struct ConversationView: View {
             .buttonStyle(.link)
             .font(.caption)
             Spacer()
+            Button("Settings") {
+                showingSettings = true
+            }
+            .buttonStyle(.link)
+            .font(.caption)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -99,14 +186,32 @@ struct ConversationView: View {
         HStack(spacing: 8) {
             TextField("Ask Keeper", text: $model.draft)
                 .textFieldStyle(.plain)
+                .disabled(model.isAnswering)
                 .onSubmit {
                     model.submitDraft()
                 }
             Button("Ask") {
                 model.submitDraft()
             }
-            .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(model.isAnswering || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .padding(12)
+    }
+
+    private func chipLabel(for citation: Citation) -> String {
+        let name = URL(fileURLWithPath: citation.path).lastPathComponent
+        return "\(name) · \(citation.eventDateText)"
+    }
+
+    private func dedupedCitations(_ citations: [Citation]) -> [Citation] {
+        var seen: Set<String> = []
+        var out: [Citation] = []
+        for citation in citations {
+            let key = PermissionPreferences.normalize(path: citation.path) + "|" + citation.eventDateText
+            if seen.contains(key) { continue }
+            seen.insert(key)
+            out.append(citation)
+        }
+        return out
     }
 }

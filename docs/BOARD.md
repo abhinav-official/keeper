@@ -4,11 +4,11 @@
 
 | Line | Value |
 |---|---|
-| Current step | S7: Chat panel (floating, resizable, citation chips open the file) (plan written; implementation next) |
-| Next step | CTO review of S7 plan, then S7 implementation |
+| Current step | S7 in Review: chat panel wired to S6 ChatService (floating, resizable, cited answers) |
+| Next step | CTO review of S7, then S8 (Git read) |
 | Block | None |
-| Last proof | S6: commit d4de7f1 (verified on main by CTO, 10 Dec 2026). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` PASSED: 105 tests, 0 failures, 0 skipped (xcresult Passed). Smoke: Debug app launched and quit cleanly (no regression). FM availability on this Mac: available=true (Apple Intelligence on); no fake model answer generated. FM-unavailable path proven by tests (ChatService returns plain unavailable failure; FoundationModelsAnswerProvider throws unavailable when unavailable). BYOK off by default, disclosure+key required, Keychain store, HTTPS-only endpoint; no Ollama. |
-| Last update | 10 Dec 2026 |
+| Last proof | S7: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult: 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). Proof by tests: S6 ChatService wired into panel, idle/asking/answered/no-record/error states, citation chips open file path (missing-file plain notice), Escape/click-away close does not lose in-flight answer (answer appears after reopen), resizable panel size persisted, BYOK settings sheet shows disclosure first, BYOK off by default, disclosure+key+https endpoint required before BYOK route, key stored via Keychain store seam (no secret in UserDefaults). No history sidebar, no Ollama, no new answer logic. |
+| Last update | 12 Dec 2026 |
 
 ## Rules
 
@@ -42,13 +42,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | Plan only: `docs/plans/S7-panel-plan.md` (no app code; manager+engineer review passes included; covers panel/open-close/resize, chat input+answer states, citation chips open file, no-record/unavailable plain words, BYOK disclosure surface, limits, failures, tests). |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S7 | Chat panel: floating, resizable, citation chips open the file | D-010 | Plan: `docs/plans/S7-panel-plan.md`. Manager+engineer review passes run against plan (scope, state ownership, in-flight close, citation safety, BYOK seam, no-guess failures). Code: `ConversationViewModel` state machine wired to `ChatService` (ChatAnswering seam), conversation UI states idle/asking/answered/no-record/error, citation chips (file name + date, tooltip path) open file via WorkspaceCitationOpener (missing-file plain notice), Escape/click-away close keeps in-flight answer (view-model-owned task), panel resizable/size persisted (S1 behavior kept), StatusItemController answering-state hook, BYOK settings sheet with disclosure-first flow + non-secret ChatSettingsStore + Keychain key store (BYOK off by default). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). No history sidebar, no Ollama, no new answer logic, no S8/S9/telemetry. |
 
 ## Done
 

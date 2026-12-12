@@ -16,6 +16,9 @@
 		B9884A3D4080414B85683021 /* AnswerContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */; };
 		63F24710F69448EFAD06C5C8 /* NoRecordAnswerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */; };
 		BD9D5D7F6A2844B091278C4A /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C71D943C0354A7E824328BC /* ChatService.swift */; };
+		F1A100000000000000000001 /* ChatSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000002 /* ChatSettingsStore.swift */; };
+		F1A100000000000000000003 /* CitationOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000004 /* CitationOpener.swift */; };
+		F1A100000000000000000005 /* ChatSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000006 /* ChatSettingsView.swift */; };
 		8FB13A58BC9C4E6B924E3E1C /* BYOKAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */; };
 		A7083463346C40919DF2EDBF /* BYOKKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */; };
 		DC33751A6EDB49D1B745A2B6 /* FoundationModelsAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */; };
@@ -37,6 +40,10 @@
 		A10000010000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* Assets.xcassets */; };
 		A10000010000000000000009 /* PanelControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000009 /* PanelControllerTests.swift */; };
 		A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* ConversationViewModelTests.swift */; };
+		F1B100000000000000000001 /* ConversationViewModelChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000002 /* ConversationViewModelChatTests.swift */; };
+		F1B100000000000000000003 /* ConversationViewCitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000004 /* ConversationViewCitationTests.swift */; };
+		F1B100000000000000000005 /* ChatSettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000006 /* ChatSettingsStoreTests.swift */; };
+		F1B100000000000000000007 /* ChatSettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B100000000000000000008 /* ChatSettingsViewModelTests.swift */; };
 		B10000010000000000000001 /* ChangeEventKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* ChangeEventKind.swift */; };
 		B10000010000000000000002 /* ChangeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000002 /* ChangeRecord.swift */; };
 		B10000010000000000000003 /* NoiseCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000003 /* NoiseCount.swift */; };
@@ -124,6 +131,9 @@
 		CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerContextBuilderTests.swift; sourceTree = "<group>"; };
 		97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoRecordAnswerTests.swift; sourceTree = "<group>"; };
 		0C71D943C0354A7E824328BC /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
+		F1A100000000000000000002 /* ChatSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsStore.swift; sourceTree = "<group>"; };
+		F1A100000000000000000004 /* CitationOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationOpener.swift; sourceTree = "<group>"; };
+		F1A100000000000000000006 /* ChatSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsView.swift; sourceTree = "<group>"; };
 		BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKAnswerProvider.swift; sourceTree = "<group>"; };
 		355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKKeyStore.swift; sourceTree = "<group>"; };
 		66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsAnswerProvider.swift; sourceTree = "<group>"; };
@@ -145,6 +155,10 @@
 		A20000010000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000010000000000000009 /* PanelControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelControllerTests.swift; sourceTree = "<group>"; };
 		A2000001000000000000000A /* ConversationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewModelTests.swift; sourceTree = "<group>"; };
+		F1B100000000000000000002 /* ConversationViewModelChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewModelChatTests.swift; sourceTree = "<group>"; };
+		F1B100000000000000000004 /* ConversationViewCitationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationViewCitationTests.swift; sourceTree = "<group>"; };
+		F1B100000000000000000006 /* ChatSettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsStoreTests.swift; sourceTree = "<group>"; };
+		F1B100000000000000000008 /* ChatSettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsViewModelTests.swift; sourceTree = "<group>"; };
 		A2000001000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A2000001000000000000000C /* Keeper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keeper.entitlements; sourceTree = "<group>"; };
 		A2000001000000000000000D /* Keeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -278,6 +292,10 @@
 			children = (
 				A20000010000000000000009 /* PanelControllerTests.swift */,
 				A2000001000000000000000A /* ConversationViewModelTests.swift */,
+				F1B100000000000000000002 /* ConversationViewModelChatTests.swift */,
+				F1B100000000000000000004 /* ConversationViewCitationTests.swift */,
+				F1B100000000000000000006 /* ChatSettingsStoreTests.swift */,
+				F1B100000000000000000008 /* ChatSettingsViewModelTests.swift */,
 				74C80474B6E7432F90A3BF73 /* ChatServiceTests.swift */,
 				C8D80A9759D74E3FB5B008E6 /* BYOKAnswerProviderTests.swift */,
 				3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */,
@@ -458,6 +476,9 @@
 				355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */,
 				BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */,
 				0C71D943C0354A7E824328BC /* ChatService.swift */,
+				F1A100000000000000000002 /* ChatSettingsStore.swift */,
+				F1A100000000000000000004 /* CitationOpener.swift */,
+				F1A100000000000000000006 /* ChatSettingsView.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -611,6 +632,9 @@
 				A1B2C3D4E5F60123456789AB /* ORTMiniLMShim.c in Sources */,
 				2C4BB439BC613CDA1A14A2F4 /* IndexStore.swift in Sources */,
 				BD9D5D7F6A2844B091278C4A /* ChatService.swift in Sources */,
+				F1A100000000000000000001 /* ChatSettingsStore.swift in Sources */,
+				F1A100000000000000000003 /* CitationOpener.swift in Sources */,
+				F1A100000000000000000005 /* ChatSettingsView.swift in Sources */,
 				8FB13A58BC9C4E6B924E3E1C /* BYOKAnswerProvider.swift in Sources */,
 				A7083463346C40919DF2EDBF /* BYOKKeyStore.swift in Sources */,
 				DC33751A6EDB49D1B745A2B6 /* FoundationModelsAnswerProvider.swift in Sources */,
@@ -635,6 +659,10 @@
 			files = (
 				A10000010000000000000009 /* PanelControllerTests.swift in Sources */,
 				A1000001000000000000000A /* ConversationViewModelTests.swift in Sources */,
+				F1B100000000000000000001 /* ConversationViewModelChatTests.swift in Sources */,
+				F1B100000000000000000003 /* ConversationViewCitationTests.swift in Sources */,
+				F1B100000000000000000005 /* ChatSettingsStoreTests.swift in Sources */,
+				F1B100000000000000000007 /* ChatSettingsViewModelTests.swift in Sources */,
 				AA41A33F31C54B63AC61814C /* ChatServiceTests.swift in Sources */,
 				EBC28D300DB0412BA2D4B865 /* BYOKAnswerProviderTests.swift in Sources */,
 				5661BFBB40D94DCAAF7B2FBA /* FoundationModelsAnswerProviderTests.swift in Sources */,

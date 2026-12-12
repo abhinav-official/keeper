@@ -1,9 +1,11 @@
 import AppKit
 
+@MainActor
 final class StatusItemController {
     private let statusItem: NSStatusItem
     private let panelController: PanelController
     private(set) var isPaused: Bool = false
+    private(set) var isAnswering: Bool = false
 
     init(panelController: PanelController) {
         self.panelController = panelController
@@ -21,9 +23,24 @@ final class StatusItemController {
 
     func setPaused(_ paused: Bool) {
         isPaused = paused
+        refresh()
+    }
+
+    func setAnswering(_ answering: Bool) {
+        isAnswering = answering
+        refresh()
+    }
+
+    private func refresh() {
         guard let button = statusItem.button else { return }
         applyFace(to: button)
-        button.toolTip = paused ? "Keeper (paused)" : "Keeper"
+        if isPaused {
+            button.toolTip = "Keeper (paused)"
+        } else if isAnswering {
+            button.toolTip = "Keeper (finding an answer...)"
+        } else {
+            button.toolTip = "Keeper"
+        }
     }
 
     private func applyFace(to button: NSStatusBarButton) {

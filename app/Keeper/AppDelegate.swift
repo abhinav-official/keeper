@@ -1,5 +1,6 @@
 import AppKit
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItemController: StatusItemController?
     private var panelController: PanelController?
@@ -18,8 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var indexStore: IndexStore?
     private var embedder: EmbeddingProvider?
 
-    // S6 chat (no UI; S7 owns panel)
+    // S6/S7 chat
     private var chatService: ChatService?
+    private let chatSettingsStore = ChatSettingsStore()
+    private let byokKeyStore = KeychainBYOKKeyStore()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -44,8 +47,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         self.sightLimitsViewModel = sightLimitsViewModel
 
-        let panelController = PanelController(sightLimitsModel: sightLimitsViewModel)
+        let panelController = PanelController(
+            defaults: .standard,
+            viewModel: nil,
+            sightLimitsModel: sightLimitsViewModel,
+            chatSettingsStore: chatSettingsStore,
+            byokKeyStore: byokKeyStore
+        )
         let statusItemController = StatusItemController(panelController: panelController)
+        panelController.viewModel.onAnsweringStateChanged = { [weak statusItemController] answering in
+            statusItemController?.setAnswering(answering)
+        }
         self.panelController = panelController
         self.statusItemController = statusItemController
 
@@ -228,17 +240,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func ensureChatService(indexStore: IndexStore, embedder: EmbeddingProvider, policyProvider: @escaping () -> WatchPolicy) -> ChatService {
         if let chatService { return chatService }
         let retriever = HybridChunkRetriever(indexStore: indexStore, embedder: embedder)
-        let settings = ChatSettings.default
-        let keyStore = KeychainBYOKKeyStore()
-        let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settings })
+        let keyStore = byokKeyStore
+        let settingsStore = chatSettingsStore
+        let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settingsStore.load() })
         let service = ChatService(
-            settingsProvider: { settings },
+            settingsProvider: { settingsStore.load() },
             policyProvider: policyProvider,
             retriever: retriever,
             fmProvider: FoundationModelsAnswerProvider(),
             byokProvider: byok
         )
         self.chatService = service
+        if let panelController {
+            Task { @MainActor in
+                panelController.viewModel.setChatService(service)
+            }
+        }
         return service
     }
 

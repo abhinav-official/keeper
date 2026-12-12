@@ -12,6 +12,7 @@ final class KeeperPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
+@MainActor
 final class PanelController: NSObject, NSWindowDelegate {
     static let frameDefaultsKey = "keeper.panel.frame"
     static let defaultSize = NSSize(width: 380, height: 460)
@@ -19,14 +20,27 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     let panel: KeeperPanel
     private let defaults: UserDefaults
-    private let viewModel: ConversationViewModel
+    let viewModel: ConversationViewModel
     private let sightLimitsModel: WhatKeeperCannotSeeViewModel?
+    private let chatSettingsStore: ChatSettingsStore
+    private let byokKeyStore: any BYOKKeyStore
     private var lastHideTime: Date = .distantPast
 
-    init(defaults: UserDefaults = .standard, viewModel: ConversationViewModel = ConversationViewModel(), sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil) {
+    init(
+        defaults: UserDefaults = .standard,
+        viewModel: ConversationViewModel? = nil,
+        sightLimitsModel: WhatKeeperCannotSeeViewModel? = nil,
+        chatSettingsStore: ChatSettingsStore? = nil,
+        byokKeyStore: (any BYOKKeyStore)? = nil
+    ) {
         self.defaults = defaults
-        self.viewModel = viewModel
+        let resolvedSettingsStore = chatSettingsStore ?? ChatSettingsStore(defaults: defaults)
+        let resolvedKeyStore = byokKeyStore ?? KeychainBYOKKeyStore()
+        let resolvedViewModel = viewModel ?? ConversationViewModel()
+        self.viewModel = resolvedViewModel
         self.sightLimitsModel = sightLimitsModel
+        self.chatSettingsStore = resolvedSettingsStore
+        self.byokKeyStore = resolvedKeyStore
 
         let panel = KeeperPanel(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
@@ -46,7 +60,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
 
-        let hostingView = NSHostingView(rootView: ConversationView(model: viewModel, sightLimitsModel: sightLimitsModel))
+        let rootView = ConversationView(
+            model: resolvedViewModel,
+            sightLimitsModel: sightLimitsModel,
+            chatSettingsStore: resolvedSettingsStore,
+            byokKeyStore: resolvedKeyStore
+        )
+        let hostingView = NSHostingView(rootView: rootView)
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
         panel.contentView = hostingView
 

@@ -1,6 +1,7 @@
 import XCTest
 @testable import Keeper
 
+@MainActor
 final class ConversationViewModelTests: XCTestCase {
     func testInitialStateIsEmpty() {
         let model = ConversationViewModel()
