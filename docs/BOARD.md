@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S10b in Review (code committed). Await CTO review. |
-| Next step | CTO reviews S10b proof; then S11 manual check by Abhinav (release gate). |
-| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S10b review/S11 manual check. |
-| Last proof | S10b (commit 49835ec): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (205 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 205, result Passed). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real ~/Library/Application Support/Keeper/keeper.sqlite on this Mac was pre-v3 (events/noise_counts/schema_migrations only); v4 migration proven by tests (fresh DB + v3->v4 data-preserving migration). Did not wait the full 5-minute live interval for a snapshot row; no row faked. No window titles/command lines/file contents/network/telemetry. No S11 work. No S9 entitlement claim; Keeper stays at level B. |
+| Current step | S10b Done (commit 49835ec, verified by CTO 12 Dec 2026). S11 manual check by Abhinav is Next. |
+| Next step | S11 manual check by Abhinav, then release (release gate). No OpenCode dispatch; this card waits on Abhinav. |
+| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
+| Last proof | S10b (commit 49835ec, verified on main by CTO 12 Dec 2026): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (205 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 205, result Passed). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real ~/Library/Application Support/Keeper/keeper.sqlite on this Mac was pre-v3 (events/noise_counts/schema_migrations only); v4 migration proven by tests (fresh DB + v3->v4 data-preserving migration). Did not wait the full 5-minute live interval for a snapshot row; no row faked. No window titles/command lines/file contents/network/telemetry. No S11 work. No S9 entitlement claim; Keeper stays at level B. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -29,13 +29,13 @@ flowchart LR
 
 ## Next
 
-No card.
-
-## Backlog
-
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
 | S11 | Manual check by Abhinav, then release | S10b, plan v1 | None yet |
+
+## Backlog
+
+No card.
 
 ## Doing
 
@@ -43,9 +43,7 @@ No card.
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S10b | System snapshot (5-minute RAM, CPU, disk free, top apps by RSS) | S10, plan v1 (CTO locked picks 1-8 as recommended) | Commit 49835ec. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (205 passed, 0 failed, 0 skipped; xcresult totalTestCount 205). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`); v4 migration proven by tests (fresh + v3->v4). Full 5-minute live wait not performed; no row faked. Native capture only (Mach host stats, URL volume values, NSWorkspace+proc_pid_rusage); no shell-out; no window titles/command lines/file contents/network/telemetry. S9 gate unchanged (no entitlement claim; level B). |
+No card.
 
 ## Done
 
@@ -63,3 +61,4 @@ No card.
 | S8 | Git read: commits, plus files touched with change counts, no diff text | Commit ddb0af4 (board proof hash e7f3fb3 did not exist on GitHub; corrected to the S8 work commit, verified on main by CTO, 12 Dec 2026). Plan: `docs/plans/S8-git-read-plan.md`. Code+tests: StoreSchema v3 git metadata/FTS (no diff cols), `GitRepoDetector` bounded walk-up, `GitLogReader` arg-array git metadata commands only (`rev-parse`, `log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat`; no `-p/--patch/-U/--cc/show`), timeout/output cap, parse numstat counts/binary/rename; `GitStore` idempotent upsert/replace + FTS keyword search (no embeddings); `GitScanCoordinator`/`GitScanQueue` policy-gated scan (allowed roots+1 child level, event-driven), cooldown/head-hash dedupe, `.git`/store-internal ignored; `IndexingEventSink` notifies git queue for non-noise records only; chat merges git evidence, prompt/validator accept `[cite: commit <hash> | <date>]`; git citation chip opens repo folder in Finder (plain missing-folder notice). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. |
 | S9 | Step up to level C: Endpoint Security system extension, writing app name in records (core build) | Commit bd4dcdb (board proof hash 5a39a8b did not exist on GitHub; corrected to the S9 work commit, verified on main by CTO, 12 Dec 2026). Build BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build`). Tests TEST SUCCEEDED (167 passed, 0 failed, 0 skipped). Smoke: Debug app launched and quit cleanly (AppleScript quit, `QUIT_CONFIRMED`). Real C code: pure ES mapper + handler (policy->noise->record, dedup 1s/path+kind+appName, close-modified-false dropped, app name display>executable>nil, metadata-only, no file text read), watch-level state (C only when extension installed+user approved+FDA+ES client started no error; else B; no fake approval), XPC handoff shape (`com.keeper.endpoint-security.xpc`, payload/protocol), panel Level row + status line + C-not-active app-name limit + never-claims-full-sight. No v4 migration; app_name NULL rows remain valid. B fallback still only active runtime source. Extension Xcode target not added (needs Apple-approved entitlement/profile/signing values); placeholder shell at `app/KeeperEndpointSecurity/main.swift` not wired. External gate still standing: Apple entitlement request by Abhinav, then signing/profiles, notarization, System Settings approval. No Apple approval claimed. |
 | S10 | Polish: all designed states, final owl face art + small/slow motion with Reduce Motion, dark mode/vibrancy native-only, no state-change sound, empty states with one plain line + one clear action | Commit 3020582 (verified on main by CTO, 12 Dec 2026). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (184 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 184). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Plan: `docs/plans/S10-polish-plan.md`. |
+| S10b | System snapshot (5-minute RAM, CPU, disk free, top apps by RSS) | Commit 49835ec (verified on main by CTO, 12 Dec 2026). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (205 passed, 0 failed, 0 skipped; xcresult totalTestCount 205). Smoke: Debug app launched and quit cleanly via AppleScript (`QUIT_CONFIRMED`); v4 migration proven by tests (fresh + v3->v4). Full 5-minute live wait not performed; no row faked. Native capture only (Mach host stats, URL volume values, NSWorkspace+proc_pid_rusage); no shell-out; no window titles/command lines/file contents/network/telemetry. S9 gate unchanged (no entitlement claim; level B). |
