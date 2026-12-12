@@ -4,9 +4,9 @@
 
 | Line | Value |
 |---|---|
-| Current step | S10 polish Done (commit 3020582, verified by CTO 12 Dec 2026). S10b system snapshot is Next. |
-| Next step | Plan S10b System snapshot (5-minute RAM, CPU, disk free and top apps, per plan v1), then build it. External S9 gate remains Abhinav's decision. |
-| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S10b planning. |
+| Current step | S10b system snapshot plan (manager + engineer review passes recorded). Plan only; no app code in this step. |
+| Next step | CTO reviews `docs/plans/S10b-system-snapshot-plan.md`, locks open picks, then build S10b. |
+| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S10b planning/build. |
 | Last proof | S10 (commit 3020582, verified on main by CTO 12 Dec 2026; build+tests as reported): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (184 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 184). Smoke: Debug app launched (process confirmed) and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real signals wired: first run, permission/no-grant paused, indexing work-in-progress, answering, no-result, error/unavailable. One KeeperFaceState resolver (paused/no-grant > answering/indexing > error > no-result/idle). Final owl rest/working assets in catalog; small/slow motion only while indexing/answering; Reduce Motion uses still working form (never animates). Native vibrancy/material + semantic colors; no hard-coded hex colors in app Swift. No sound APIs in app target (guard test). Empty/error states give one plain line + one clear action. No snapshot code, no S9 entitlement claim, no new watcher/index/chat/Git logic, no Ollama/cloud/telemetry. |
 | Last update | 12 Dec 2026 |
 
@@ -29,9 +29,7 @@ flowchart LR
 
 ## Next
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S10b | System snapshot (5-minute RAM, CPU, disk free and top apps, per plan v1) | S10, plan v1 | None yet |
+No card.
 
 ## Backlog
 
@@ -41,7 +39,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S10b | System snapshot plan (5-minute RAM, CPU, disk free and top apps, per plan v1) | S10, plan v1 | Plan only: `docs/plans/S10b-system-snapshot-plan.md` (manager + engineer review passes recorded); no app code in this step |
 
 ## Review
 
