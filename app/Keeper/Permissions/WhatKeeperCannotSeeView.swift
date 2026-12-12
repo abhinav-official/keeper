@@ -21,6 +21,24 @@ struct WhatKeeperCannotSeeView: View {
                     Text(model.state.statusLine)
                     Text(model.scopeText)
                         .foregroundStyle(.secondary)
+                    Text(model.levelRowText)
+                    Text(model.watchLevelStatusLine)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 4)
+            }
+
+            GroupBox("Limits") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Keeper never claims full sight.")
+                        .font(.body.weight(.medium))
+                    Text(model.appNameLimitText)
+                        .foregroundStyle(.secondary)
+                    Text("Keeper reads file text later, only when needed for an answer. It does not read file text at watch time.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)

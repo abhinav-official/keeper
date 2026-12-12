@@ -13,6 +13,7 @@ final class WhatKeeperCannotSeeViewModel: ObservableObject {
     @Published private(set) var excludedPaths: [String] = []
     @Published private(set) var managedFolders: [ManagedFolderRow] = []
     @Published var newExcludedPath: String = ""
+    @Published private(set) var watchLevelStatus: WatchLevelStatus
 
     let preferences: PermissionPreferences
     private let checker: FullDiskAccessChecking
@@ -22,11 +23,13 @@ final class WhatKeeperCannotSeeViewModel: ObservableObject {
     init(
         preferences: PermissionPreferences,
         checker: FullDiskAccessChecking = FullDiskAccessChecker(),
+        watchLevelStatus: WatchLevelStatus = WatchLevelStatus(),
         onPolicyChanged: @escaping () -> Void = {},
         onRevocationDetected: @escaping () -> Void = {}
     ) {
         self.preferences = preferences
         self.checker = checker
+        self.watchLevelStatus = watchLevelStatus
         self.onPolicyChanged = onPolicyChanged
         self.onRevocationDetected = onRevocationDetected
         self.state = .needsFirstRun
@@ -44,6 +47,22 @@ final class WhatKeeperCannotSeeViewModel: ObservableObject {
         case .pickedFolders:
             return "Scope mode: small scope (only folders you picked)."
         }
+    }
+
+    var levelRowText: String {
+        "Level: \(watchLevelStatus.activeLevel.displayName)"
+    }
+
+    var watchLevelStatusLine: String {
+        watchLevelStatus.statusLine
+    }
+
+    var appNameLimitText: String {
+        watchLevelStatus.appNameLimitRowText
+    }
+
+    func updateWatchLevelStatus(_ status: WatchLevelStatus) {
+        watchLevelStatus = status
     }
 
     func refresh() {

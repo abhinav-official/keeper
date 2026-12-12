@@ -6,6 +6,7 @@ final class StatusItemController {
     private let panelController: PanelController
     private(set) var isPaused: Bool = false
     private(set) var isAnswering: Bool = false
+    private(set) var levelStatusLine: String = "Watch level: Level B (FSEvents). Writing app name is not recorded at level B."
 
     init(panelController: PanelController) {
         self.panelController = panelController
@@ -31,16 +32,23 @@ final class StatusItemController {
         refresh()
     }
 
+    func setLevelStatusLine(_ line: String) {
+        levelStatusLine = line
+        refresh()
+    }
+
     private func refresh() {
         guard let button = statusItem.button else { return }
         applyFace(to: button)
+        let base: String
         if isPaused {
-            button.toolTip = "Keeper (paused)"
+            base = "Keeper (paused)"
         } else if isAnswering {
-            button.toolTip = "Keeper (finding an answer...)"
+            base = "Keeper (finding an answer...)"
         } else {
-            button.toolTip = "Keeper"
+            base = "Keeper"
         }
+        button.toolTip = "\(base)\n\(levelStatusLine)"
     }
 
     private func applyFace(to button: NSStatusBarButton) {

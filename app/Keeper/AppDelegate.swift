@@ -12,6 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let accessChecker = FullDiskAccessChecker()
     private var permissionWindowController: PermissionWindowController?
     private var sightLimitsViewModel: WhatKeeperCannotSeeViewModel?
+    // S9: C is inactive by default. No fake approval/entitlement state.
+    // Active level becomes C only when extension installed+approved+FDA+ES client started with no error.
+    private let watchLevelStatus = WatchLevelStatus()
 
     // S5 index (background, never blocks watcher/UI)
     private var indexQueue: IndexQueue?
@@ -42,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let sightLimitsViewModel = WhatKeeperCannotSeeViewModel(
             preferences: preferences,
             checker: accessChecker,
+            watchLevelStatus: watchLevelStatus,
             onPolicyChanged: { [weak self] in
                 self?.restartWatcherForCurrentPolicy()
             },
@@ -62,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panelController.viewModel.onAnsweringStateChanged = { [weak statusItemController] answering in
             statusItemController?.setAnswering(answering)
         }
+        statusItemController.setLevelStatusLine(watchLevelStatus.statusLine)
         self.panelController = panelController
         self.statusItemController = statusItemController
 

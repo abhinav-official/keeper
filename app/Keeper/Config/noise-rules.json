@@ -38,10 +38,10 @@
       "pattern": "~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/"
     },
     {
-      "id": "git-objects",
-      "name": "Git object store churn",
+      "id": "git-internal",
+      "name": "Git internal churn",
       "matchType": "glob",
-      "pattern": "**/.git/objects/**"
+      "pattern": "**/.git/**"
     },
     {
       "id": "node-modules",
@@ -54,6 +54,12 @@
       "name": "SwiftPM build artifacts",
       "matchType": "glob",
       "pattern": "**/.build/**"
+    },
+    {
+      "id": "keeper-store",
+      "name": "Keeper internal store",
+      "matchType": "pathPrefix",
+      "pattern": "~/Library/Application Support/Keeper/"
     }
   ]
 }

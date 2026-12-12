@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S9 Doing (plan only): level C Endpoint Security system extension, writing app name in records. No app code in this step. |
-| Next step | CTO reviews `docs/plans/S9-level-c-plan.md`. After approval, start S9 build. Do not claim Apple entitlement approval. |
-| Block | None (external gate named in plan: Apple must approve Endpoint Security entitlement; if refused, Keeper stays at level B and states that fact plainly) |
-| Last proof | S8 (commit ddb0af4, corrected from e7f3fb3 which did not exist on GitHub): build BUILD SUCCEEDED. Test TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped). Smoke: Debug app launched and quit cleanly. Git metadata only, no diff text read, stored, indexed or logged; no remote git. |
+| Current step | S9 Review: level C core landed (testable mapper/handler/dedup/mode/panel/XPC shape). C is not active. |
+| Next step | CTO reviews S9 build. After review, Abhinav decides Apple entitlement request. Do not start S10. |
+| Block | External gate (not bypassed): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. |
+| Last proof | S9 (commit 5a39a8b): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (167 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 167). Smoke: Debug app launched (process confirmed) and quit cleanly via AppleScript (`QUIT_CONFIRMED`). Real C code: `ESEvent`/`ESEventMapper` (pure ES->ChangeRecord mapping, close(modified=false) dropped, app display name else executable name else nil, never guess), `EndpointSecurityEventHandler` (gate order WatchPolicy -> NoiseRuleMatcher -> record; dedup 1s per path+kind+appName; metadata-only size stat; no file text read; ignores .git/store internal by noise rules), `EventDeduper`, `WatchLevel`/`EndpointSecurityActivationState` (C active only when extension installed+user approved+FDA granted+ES client started no error; any missing => B; no fake approval state), `EndpointSecurityXPCContract` (XPC service name/payload/protocol shape), panel Level row + B/C status line + C-not-active app-name limit + never-claims-full-sight, noise rule `**/.git/**` + Keeper store path. No v4 migration (schema v3). B fallback remains only active source (FileWatcherService). Extension target NOT added to Xcode project (would require signing/entitlements/profiles we do not have); shell source placeholder added at `app/KeeperEndpointSecurity/main.swift` (not wired). No Apple entitlement approval claimed. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -40,13 +40,13 @@ No card.
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S9 | Step up to level C: Endpoint Security system extension, writing app name in records (plan only in this commit) | D-002 | Plan: `docs/plans/S9-level-c-plan.md` (this commit). Build/tests: none (no app code). |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S9 | Step up to level C: Endpoint Security system extension, writing app name in records (core build) | D-002, D-003, D-008, S9 plan 0422c0f | Commit 5a39a8b. Build BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build`). Tests TEST SUCCEEDED (167 passed, 0 failed, 0 skipped). Smoke: Debug app launched and quit cleanly (AppleScript quit, `QUIT_CONFIRMED`). Real C code: pure ES mapper + handler (policy->noise->record, dedup 1s/path+kind+appName, close-modified-false dropped, app name display>executable>nil, metadata-only, no file text read), watch-level state (C only when extension installed+user approved+FDA+ES client started no error; else B; no fake approval), XPC handoff shape (`com.keeper.endpoint-security.xpc`, payload/protocol), panel Level row + status line + C-not-active app-name limit + never-claims-full-sight. No v4 migration; app_name NULL rows remain valid. B fallback still only active runtime source. Extension Xcode target not added (needs Apple-approved entitlement/profile/signing values); placeholder shell at `app/KeeperEndpointSecurity/main.swift` not wired. External gate still standing: Apple entitlement request by Abhinav, then signing/profiles, notarization, System Settings approval. No Apple approval claimed. |
 
 ## Done
 

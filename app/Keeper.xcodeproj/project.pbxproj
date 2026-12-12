@@ -55,6 +55,12 @@
 		B10000010000000000000009 /* FileMetadataReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000009 /* FileMetadataReader.swift */; };
 		B1000001000000000000000A /* FSEventsStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001000000000000000A /* FSEventsStream.swift */; };
 		B1000001000000000000000B /* FileWatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001000000000000000B /* FileWatcherService.swift */; };
+		E91000010000000000000006 /* EndpointSecurityXPCContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000006 /* EndpointSecurityXPCContract.swift */; };
+		E91000010000000000000005 /* WatchLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000005 /* WatchLevel.swift */; };
+		E91000010000000000000004 /* EndpointSecurityEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000004 /* EndpointSecurityEventHandler.swift */; };
+		E91000010000000000000003 /* EventDeduper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000003 /* EventDeduper.swift */; };
+		E91000010000000000000002 /* ESEventMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000002 /* ESEventMapper.swift */; };
+		E91000010000000000000001 /* ESEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000010000000000000001 /* ESEvent.swift */; };
 		B10000010000000000000011 /* ChangeRecordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000011 /* ChangeRecordTests.swift */; };
 		B10000010000000000000012 /* NoiseRuleMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000012 /* NoiseRuleMatcherTests.swift */; };
 		B10000010000000000000013 /* WatchScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000013 /* WatchScopeTests.swift */; };
@@ -103,6 +109,9 @@
 		C7A42F2CF9516057465166EE /* IndexerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC864C2E297E508CB363941 /* IndexerTests.swift */; };
 		F5F51C3C3100A238F6B365B4 /* IndexQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB843462391F43135A13C1A /* IndexQueueTests.swift */; };
 		A4413524508298158756DD83 /* MiniLMEmbedderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C108B5714C39C9C83FC96144 /* MiniLMEmbedderTests.swift */; };
+		E93000010000000000000003 /* EndpointSecurityStoreAndPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92000010000000000000003 /* EndpointSecurityStoreAndPanelTests.swift */; };
+		E93000010000000000000002 /* WatchLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92000010000000000000002 /* WatchLevelTests.swift */; };
+		E93000010000000000000001 /* EndpointSecurityEventMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92000010000000000000001 /* EndpointSecurityEventMapperTests.swift */; };
 		D99E7D38035B0A32CC9CCD1A /* model_quantized.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 29EEE4DB093AAD5CFEB74174 /* model_quantized.onnx */; };
 		69FED263A41D1D65DE857C01 /* vocab.txt in Resources */ = {isa = PBXBuildFile; fileRef = FBDD716C3DE6768F02E520E0 /* vocab.txt */; };
 		0A710B110936A9071B6268E7 /* config.json in Resources */ = {isa = PBXBuildFile; fileRef = 90B55C9C08F3FC306997D3CD /* config.json */; };
@@ -186,6 +195,12 @@
 		B20000010000000000000009 /* FileMetadataReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileMetadataReader.swift; sourceTree = "<group>"; };
 		B2000001000000000000000A /* FSEventsStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSEventsStream.swift; sourceTree = "<group>"; };
 		B2000001000000000000000B /* FileWatcherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherService.swift; sourceTree = "<group>"; };
+		E90000010000000000000006 /* EndpointSecurityXPCContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointSecurityXPCContract.swift; sourceTree = "<group>"; };
+		E90000010000000000000005 /* WatchLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLevel.swift; sourceTree = "<group>"; };
+		E90000010000000000000004 /* EndpointSecurityEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointSecurityEventHandler.swift; sourceTree = "<group>"; };
+		E90000010000000000000003 /* EventDeduper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDeduper.swift; sourceTree = "<group>"; };
+		E90000010000000000000002 /* ESEventMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ESEventMapper.swift; sourceTree = "<group>"; };
+		E90000010000000000000001 /* ESEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ESEvent.swift; sourceTree = "<group>"; };
 		B20000010000000000000011 /* ChangeRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeRecordTests.swift; sourceTree = "<group>"; };
 		B20000010000000000000012 /* NoiseRuleMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseRuleMatcherTests.swift; sourceTree = "<group>"; };
 		B20000010000000000000013 /* WatchScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScopeTests.swift; sourceTree = "<group>"; };
@@ -236,6 +251,9 @@
 		7BC864C2E297E508CB363941 /* IndexerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexerTests.swift; sourceTree = "<group>"; };
 		5DB843462391F43135A13C1A /* IndexQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexQueueTests.swift; sourceTree = "<group>"; };
 		C108B5714C39C9C83FC96144 /* MiniLMEmbedderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniLMEmbedderTests.swift; sourceTree = "<group>"; };
+		E92000010000000000000003 /* EndpointSecurityStoreAndPanelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointSecurityStoreAndPanelTests.swift; sourceTree = "<group>"; };
+		E92000010000000000000002 /* WatchLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLevelTests.swift; sourceTree = "<group>"; };
+		E92000010000000000000001 /* EndpointSecurityEventMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointSecurityEventMapperTests.swift; sourceTree = "<group>"; };
 		7BD759FB3181B7AA317EA743 /* keeper_sqlite_vec.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = keeper_sqlite_vec.h; sourceTree = "<group>"; };
 		A386ED5B459AA007975BF070 /* sqlite-vec.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "sqlite-vec.h"; sourceTree = "<group>"; };
 		29EEE4DB093AAD5CFEB74174 /* model_quantized.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = model_quantized.onnx; sourceTree = "<group>"; };
@@ -297,6 +315,7 @@
 				A20000010000000000000006 /* ConversationViewModel.swift */,
 				A20000010000000000000007 /* OwlFace.swift */,
 				B60000010000000000000001 /* Watcher */,
+				E90000010000000000000099 /* EndpointSecurity */,
 				C60000010000000000000001 /* Store */,
 				D60000010000000000000001 /* Permissions */,				C60000010000000000000001 /* Store */,
 				B2C043940950FCBDFDB308B3 /* Index */,
@@ -354,6 +373,9 @@
 				7BC864C2E297E508CB363941 /* IndexerTests.swift */,
 				5DB843462391F43135A13C1A /* IndexQueueTests.swift */,
 				C108B5714C39C9C83FC96144 /* MiniLMEmbedderTests.swift */,
+				E92000010000000000000003 /* EndpointSecurityStoreAndPanelTests.swift */,
+				E92000010000000000000002 /* WatchLevelTests.swift */,
+				E92000010000000000000001 /* EndpointSecurityEventMapperTests.swift */,
 			);
 			path = KeeperTests;
 			sourceTree = "<group>";
@@ -383,6 +405,19 @@
 				B2000001000000000000000B /* FileWatcherService.swift */,
 			);
 			path = Watcher;
+			sourceTree = "<group>";
+		};
+		E90000010000000000000099 /* EndpointSecurity */ = {
+			isa = PBXGroup;
+			children = (
+				E90000010000000000000001 /* ESEvent.swift */,
+				E90000010000000000000002 /* ESEventMapper.swift */,
+				E90000010000000000000003 /* EventDeduper.swift */,
+				E90000010000000000000004 /* EndpointSecurityEventHandler.swift */,
+				E90000010000000000000005 /* WatchLevel.swift */,
+				E90000010000000000000006 /* EndpointSecurityXPCContract.swift */,
+			);
+			path = EndpointSecurity;
 			sourceTree = "<group>";
 		};
 		C60000010000000000000001 /* Store */ = {
@@ -651,6 +686,12 @@
 				B10000010000000000000009 /* FileMetadataReader.swift in Sources */,
 				B1000001000000000000000A /* FSEventsStream.swift in Sources */,
 				B1000001000000000000000B /* FileWatcherService.swift in Sources */,
+				E91000010000000000000006 /* EndpointSecurityXPCContract.swift in Sources */,
+				E91000010000000000000005 /* WatchLevel.swift in Sources */,
+				E91000010000000000000004 /* EndpointSecurityEventHandler.swift in Sources */,
+				E91000010000000000000003 /* EventDeduper.swift in Sources */,
+				E91000010000000000000002 /* ESEventMapper.swift in Sources */,
+				E91000010000000000000001 /* ESEvent.swift in Sources */,
 				C10000010000000000000001 /* StorePaths.swift in Sources */,
 				C10000010000000000000002 /* StoreSchema.swift in Sources */,
 				C10000010000000000000003 /* StoreRow.swift in Sources */,
@@ -746,6 +787,9 @@
 				C7A42F2CF9516057465166EE /* IndexerTests.swift in Sources */,
 				F5F51C3C3100A238F6B365B4 /* IndexQueueTests.swift in Sources */,
 				A4413524508298158756DD83 /* MiniLMEmbedderTests.swift in Sources */,
+				E93000010000000000000003 /* EndpointSecurityStoreAndPanelTests.swift in Sources */,
+				E93000010000000000000002 /* WatchLevelTests.swift in Sources */,
+				E93000010000000000000001 /* EndpointSecurityEventMapperTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
