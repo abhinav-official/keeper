@@ -4,9 +4,9 @@
 
 | Line | Value |
 |---|---|
-| Current step | S12 Done (code 92c60c7, test-fix 087e1a6, 216 tests, verified by CTO 12 Dec 2026). S11 manual check by Abhinav is Next. |
-| Next step | S11 manual check by Abhinav, then release. |
-| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
+| Current step | S13 plan written (dock icon + menu bar + transparent floating message surface). Plan only; no app code. |
+| Next step | S13 build from `docs/plans/S13-dock-floating-plan.md`, then S11 manual check by Abhinav, then release. |
+| Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check or S13 plan/build. |
 | Last proof | S12 (code 92c60c7, test-fix 087e1a6): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing` BUILD SUCCEEDED. `xcrun xctest /tmp/opencode/keeper-dd/Build/Products/Debug/Keeper.app/Contents/PlugIns/KeeperTests.xctest` (S5 route; symlinked `Keeper.debug.dylib` into xctest bundle `Contents/Frameworks` for hosted-bundle load) => 216 passed, 0 failed, 0 skipped. Fix: `EndpointSecurityStoreAndPanelTests` updated for current schema v5 (S12 migration). Prior 92c60c7 build/install/smoke proof unchanged (install+codesign valid on disk; AppleScript quit timed out on Debug smoke, /Applications smoke quit clean). Not visually verified on screen; no S9 claim (level B only). |
 | Last update | 12 Dec 2026 |
 
@@ -31,7 +31,7 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S11 | Manual check by Abhinav, then release | S10b, S12, plan v1 | None yet |
+| S11 | Manual check by Abhinav, then release | S10b, S12, S13, plan v1 | None yet |
 
 ## Backlog
 
@@ -39,7 +39,9 @@ No card.
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S13 | Dock icon + menu bar + transparent floating message surface (Siri/Eney form), Settings paint fix/verification, screenshots of every surface | S12, D-012 amended (f0ec662), Abhinav correction 12 Dec 2026 | Plan: `docs/plans/S13-dock-floating-plan.md` |
 
 ## Review
 
