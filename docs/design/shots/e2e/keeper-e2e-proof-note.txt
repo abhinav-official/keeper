@@ -1,0 +1,4 @@
+Keeper E2E proof note
+Date: 2026-12-12
+This file exists to prove the watcher records a file change and the indexer chunks it.
+Unique marker: KEEPER_S15_E2E_MARKER_9126

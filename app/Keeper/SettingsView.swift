@@ -260,26 +260,26 @@ struct SettingsView: View {
                 ))
                 .disabled(!chatSettingsModel.settings.byokDisclosureAcknowledged)
 
-                LabeledContent("Endpoint (https://)") {
-                    TextField("https://api.example.com/v1/chat/completions", text: Binding(
+                LabeledContent("Endpoint") {
+                    TextField("", text: Binding(
                         get: { chatSettingsModel.settings.byokEndpoint },
                         set: { chatSettingsModel.updateEndpoint($0) }
-                    ))
+                    ), prompt: Text("https://api.example.com/v1/chat/completions"))
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 260)
                 }
 
                 LabeledContent("Model") {
-                    TextField("gpt-4o-mini", text: Binding(
+                    TextField("", text: Binding(
                         get: { chatSettingsModel.settings.byokModel },
                         set: { chatSettingsModel.updateModel($0) }
-                    ))
+                    ), prompt: Text("gpt-4o-mini"))
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 220)
                 }
 
                 LabeledContent("API key") {
-                    SecureField("Enter API key", text: $chatSettingsModel.apiKeyDraft)
+                    SecureField("", text: $chatSettingsModel.apiKeyDraft, prompt: Text("Enter API key"))
                         .textFieldStyle(.roundedBorder)
                         .frame(minWidth: 220)
                 }
