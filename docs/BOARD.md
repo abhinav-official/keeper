@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S8 Review: Git read implemented (commit metadata + files touched counts, no diff text), waiting CTO review |
-| Next step | CTO review of S8; if pass, move S8 to Done and pick next card |
+| Current step | S8 Done. S9 is Next (level C: Endpoint Security system extension, writing app name in records) |
+| Next step | S9 gstack plan, then S9 build after plan review. D-002 limit: Apple must approve the Endpoint Security entitlement; if Apple refuses, Keeper stays at B and states that fact plainly |
 | Block | None |
-| Last proof | S8 (commit e7f3fb3): `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. Proof by tests/code: StoreSchema v3 git tables+FTS (no diff columns), GitRepoDetector bounded walk-up (.git dir/file), GitLogReader arg-array `git log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat` (no -p/--patch/-U/--cc/show), timeout/output cap, parse numstat counts/binary/rename, no-diff metadata only; GitStore idempotent replace+FTS search; GitScanCoordinator policy-gated (picked/paused/excluded/store-internal/.git internal ignored), bounded root scan (roots + 1 child level) + event-driven detection; IndexingEventSink notifies GitScanQueue (noise/.git not enqueued); HybridChunkRetriever merges file+git FTS hits with policy filter; prompt/context/validator support `[cite: commit <hash> | <date>]` (hash+date validated) while file citations unchanged; git citation chip shows short hash+date, opens repo folder in Finder, missing folder plain notice. No diff text read/stored/indexed/logged; no remote git. |
+| Last proof | S8 (commit ddb0af4, corrected from e7f3fb3 which did not exist on GitHub): build BUILD SUCCEEDED. Test TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped). Smoke: Debug app launched and quit cleanly. Git metadata only, no diff text read, stored, indexed or logged; no remote git. |
 | Last update | 12 Dec 2026 |
 
 ## Rules
@@ -29,13 +29,14 @@ flowchart LR
 
 ## Next
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S9 | Step up to level C: Endpoint Security system extension, writing app name in records | D-002 | None yet |
 
 ## Backlog
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S9 | Step up to level C: Endpoint Security system extension, writing app name in records | D-002 | None yet |
 | S10 | Polish: all designed states, sound, motion, dark mode, reduce motion | D-009, plan v1 | None yet |
 | S11 | Manual check by Abhinav, then release | Plan v1 | None yet |
 
@@ -45,9 +46,7 @@ No card.
 
 ## Review
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S8 | Git read: commits, plus files touched with change counts, no diff text | D-007 | Commit e7f3fb3. Plan: `docs/plans/S8-git-read-plan.md`. Code+tests: StoreSchema v3 git metadata/FTS (no diff cols), `GitRepoDetector` bounded walk-up, `GitLogReader` arg-array git metadata commands only (`rev-parse`, `log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat`; no `-p/--patch/-U/--cc/show`), timeout/output cap, parse numstat counts/binary/rename; `GitStore` idempotent upsert/replace + FTS keyword search (no embeddings); `GitScanCoordinator`/`GitScanQueue` policy-gated scan (allowed roots+1 child level, event-driven), cooldown/head-hash dedupe, `.git`/store-internal ignored; `IndexingEventSink` notifies git queue for non-noise records only; chat merges git evidence, prompt/validator accept `[cite: commit <hash> | <date>]`; git citation chip opens repo folder in Finder (plain missing-folder notice). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. |
+No card.
 
 ## Done
 
@@ -62,3 +61,4 @@ No card.
 | S5 | Index: MiniLM in app, sqlite-vec, FTS5 hybrid, chunks on change | Commit 916de78 (verified on main by CTO, 10 Dec 2026); Plan: `docs/plans/S5-index-plan.md`. Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: full suite 76 tests, 0 failures, 0 skipped (`xcrun xctest` on built KeeperTests.xctest; `xcodebuild test` runner hung before connecting on this Mac, env issue). Real MiniLM smoke (vendored ONNX Runtime 1.20.1 macOS arm64, pinned, in-process, no model server, no network at run time): dim=384 similar(cat/kitten)=0.388340 different(cat/quantum)=1.055770 different(kitten/quantum)=1.025010 (similar nearer=true). Missing-model-file path fails explicitly with `EmbeddingProviderError.modelUnavailable`. sqlite-vec 0.1.6 vendored C remains the index store; MiniLM assets bundled (model_quantized.onnx + vocab/tokenizer files). |
 | S6 | Chat: Foundation Models default, answers from chunks only, file and date cited, no record no answer | Commit d4de7f1 (verified on main by CTO, 10 Dec 2026); Plan: `docs/plans/S6-chat-plan.md`. Build BUILD SUCCEEDED. Tests 105 passed, 0 failed, 0 skipped. Smoke: Debug app launched/quit cleanly. FM available=true on this Mac; no fake model answer. FM-unavailable path proven by tests. BYOK optional/off default, Keychain key, plain disclosure, HTTPS-only; no Ollama. |
 | S7 | Chat panel: floating, resizable, citation chips open the file | Commit 76e07e5 (verified on main by CTO, 12 Dec 2026); Plan: `docs/plans/S7-panel-plan.md`. Manager+engineer review passes run against plan (scope, state ownership, in-flight close, citation safety, BYOK seam, no-guess failures). Code: `ConversationViewModel` state machine wired to `ChatService` (ChatAnswering seam), conversation UI states idle/asking/answered/no-record/error, citation chips (file name + date, tooltip path) open file via WorkspaceCitationOpener (missing-file plain notice), Escape/click-away close keeps in-flight answer (view-model-owned task), panel resizable/size persisted (S1 behavior kept), StatusItemController answering-state hook, BYOK settings sheet with disclosure-first flow + non-secret ChatSettingsStore + Keychain key store (BYOK off by default). Build: `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. Tests: `xcodebuild ... test` TEST SUCCEEDED (131 tests passed, 0 failed, 0 skipped; xcresult 131 Passed). Smoke: Debug app launched and quit cleanly (no regression). No history sidebar, no Ollama, no new answer logic, no S8/S9/telemetry. |
+| S8 | Git read: commits, plus files touched with change counts, no diff text | Commit ddb0af4 (board proof hash e7f3fb3 did not exist on GitHub; corrected to the S8 work commit, verified on main by CTO, 12 Dec 2026). Plan: `docs/plans/S8-git-read-plan.md`. Code+tests: StoreSchema v3 git metadata/FTS (no diff cols), `GitRepoDetector` bounded walk-up, `GitLogReader` arg-array git metadata commands only (`rev-parse`, `log --max-count=200 --date=iso-strict --pretty=format:%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%s --numstat`; no `-p/--patch/-U/--cc/show`), timeout/output cap, parse numstat counts/binary/rename; `GitStore` idempotent upsert/replace + FTS keyword search (no embeddings); `GitScanCoordinator`/`GitScanQueue` policy-gated scan (allowed roots+1 child level, event-driven), cooldown/head-hash dedupe, `.git`/store-internal ignored; `IndexingEventSink` notifies git queue for non-noise records only; chat merges git evidence, prompt/validator accept `[cite: commit <hash> | <date>]`; git citation chip opens repo folder in Finder (plain missing-folder notice). `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `xcodebuild ... test` TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped; xcresult totalTestCount 147). Smoke: Debug app launched and quit cleanly. |
