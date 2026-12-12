@@ -4,9 +4,9 @@
 
 | Line | Value |
 |---|---|
-| Current step | S8 Done. S9 is Next (level C: Endpoint Security system extension, writing app name in records) |
-| Next step | S9 gstack plan, then S9 build after plan review. D-002 limit: Apple must approve the Endpoint Security entitlement; if Apple refuses, Keeper stays at B and states that fact plainly |
-| Block | None |
+| Current step | S9 Doing (plan only): level C Endpoint Security system extension, writing app name in records. No app code in this step. |
+| Next step | CTO reviews `docs/plans/S9-level-c-plan.md`. After approval, start S9 build. Do not claim Apple entitlement approval. |
+| Block | None (external gate named in plan: Apple must approve Endpoint Security entitlement; if refused, Keeper stays at level B and states that fact plainly) |
 | Last proof | S8 (commit ddb0af4, corrected from e7f3fb3 which did not exist on GitHub): build BUILD SUCCEEDED. Test TEST SUCCEEDED (147 tests passed, 0 failed, 0 skipped). Smoke: Debug app launched and quit cleanly. Git metadata only, no diff text read, stored, indexed or logged; no remote git. |
 | Last update | 12 Dec 2026 |
 
@@ -29,9 +29,7 @@ flowchart LR
 
 ## Next
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S9 | Step up to level C: Endpoint Security system extension, writing app name in records | D-002 | None yet |
+No card.
 
 ## Backlog
 
@@ -42,7 +40,9 @@ flowchart LR
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S9 | Step up to level C: Endpoint Security system extension, writing app name in records (plan only in this commit) | D-002 | Plan: `docs/plans/S9-level-c-plan.md` (this commit). Build/tests: none (no app code). |
 
 ## Review
 
