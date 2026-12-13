@@ -111,7 +111,9 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
             if validation.normalizedAnswer == NoRecordAnswer.text {
                 return .failure(.noRecord)
             }
-            return .success(ChatAnswer(text: validation.normalizedAnswer, citations: validation.citations, route: provider.route))
+            let display = validation.displayText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !display.isEmpty else { return .failure(.invalidCitations) }
+            return .success(ChatAnswer(text: display, citations: validation.citations, route: provider.route))
         } else {
             // Invalid/uncited answer => safe failure (no guess).
             return .failure(validation.failure ?? .invalidCitations)

@@ -70,6 +70,7 @@ protocol ConversationPersisting: AnyObject {
     func fetchConversationMessages(conversationID: String, limit: Int) throws -> [ConversationMessageRecord]
     func appendConversationMessages(conversationID: String, title: String, createdAt: Date, messages: [ConversationMessageRecord]) throws
     func deleteConversation(conversationID: String) throws
+    func deleteConversationMessage(messageID: String) throws
 }
 
 extension SQLiteStore: ConversationPersisting {}
@@ -174,10 +175,17 @@ final class ConversationViewModel: ObservableObject {
         activeConversationTitle = summary.title
         activeConversationCreatedAt = summary.createdAt
         messages = records.map { record in
-            ConversationMessage(
+            let displayText: String
+            if record.role == .keeper && record.kind == .normal {
+                let cleaned = AnswerCitationValidator.cleanedDisplayText(from: record.text)
+                displayText = cleaned.isEmpty ? record.text : cleaned
+            } else {
+                displayText = record.text
+            }
+            return ConversationMessage(
                 id: UUID(uuidString: record.id) ?? UUID(),
                 role: record.role,
-                text: record.text,
+                text: displayText,
                 citations: record.citations.map { $0.toCitation() },
                 kind: record.kind
             )
@@ -296,8 +304,30 @@ final class ConversationViewModel: ObservableObject {
 
     func retryLastQuestion() {
         guard !isAnswering, let lastQuestion else { return }
-        draft = lastQuestion
-        submitDraft()
+        // S16: retry re-runs the same turn in place (no new user message, no duplicate card).
+        if let last = messages.last, last.role == .keeper, last.kind == .failure {
+            messages.removeLast()
+            if let store = conversationStore {
+                try? store.deleteConversationMessage(messageID: last.id.uuidString)
+            }
+            // Keep nextMessageSeq monotonic; do not reuse deleted seq.
+        }
+        lastKeeperMessageKind = nil
+        lastFailure = nil
+        inlineNotice = nil
+        isAnswering = true
+        onAnsweringStateChanged?(true)
+        onStateChanged?()
+
+        let service = chatServiceProvider()
+        let question = lastQuestion
+        activeTask = Task { [weak self] in
+            let result = await service.answer(question: question)
+            await MainActor.run {
+                guard let self else { return }
+                self.handle(result: result)
+            }
+        }
     }
 
     func requestFocusQuestion() {

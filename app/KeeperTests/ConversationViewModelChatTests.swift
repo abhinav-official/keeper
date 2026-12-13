@@ -157,6 +157,36 @@ final class ConversationViewModelChatTests: XCTestCase {
         XCTAssertEqual(model.messages.last?.citations.count, 1)
     }
 
+    func testRetryReRunsInPlaceWithoutAppendingNewMessages() async {
+        let service = SequencedChatAnswering(results: [
+            .failure(.invalidCitations),
+            .success(ChatAnswer(text: "Fixed answer.", citations: [Citation(path: "/tmp/a.md", eventDate: nil, eventDateText: "2026-12-10 10:00", chunkIndex: 0, snippet: "a")], route: .foundationModels))
+        ])
+        let model = ConversationViewModel(chatService: service)
+
+        model.draft = "What changed?"
+        model.submitDraft()
+        await waitUntilNotAnswering(model)
+
+        XCTAssertEqual(model.messages.count, 2)
+        XCTAssertEqual(model.messages[0].role, .user)
+        XCTAssertEqual(model.messages[1].kind, .failure)
+        XCTAssertEqual(model.actionForLastResult(), .tryAgain)
+
+        model.retryLastQuestion()
+        await waitUntilNotAnswering(model)
+
+        // S16: same turn rerun in place — no duplicate user question, no extra card.
+        XCTAssertEqual(model.messages.count, 2)
+        XCTAssertEqual(model.messages[0].role, .user)
+        XCTAssertEqual(model.messages[0].text, "What changed?")
+        XCTAssertEqual(model.messages[1].role, .keeper)
+        XCTAssertEqual(model.messages[1].kind, .normal)
+        XCTAssertEqual(model.messages[1].text, "Fixed answer.")
+        XCTAssertEqual(service.callCount, 2)
+        XCTAssertEqual(service.questions, ["What changed?", "What changed?"])
+    }
+
     private func waitUntilNotAnswering(_ model: ConversationViewModel, timeout: TimeInterval = 2.0) async {
         let deadline = Date().addingTimeInterval(timeout)
         while model.isAnswering && Date() < deadline {
@@ -221,5 +251,24 @@ private final class BlockingChatAnswering: ChatAnswering, @unchecked Sendable {
             pendingResult = result
             lock.unlock()
         }
+    }
+}
+
+private final class SequencedChatAnswering: ChatAnswering, @unchecked Sendable {
+    private let lock = NSLock()
+    private var results: [Result<ChatAnswer, ChatFailure>]
+    private(set) var questions: [String] = []
+    var callCount: Int { questions.count }
+
+    init(results: [Result<ChatAnswer, ChatFailure>]) {
+        self.results = results
+    }
+
+    func answer(question: String) async -> Result<ChatAnswer, ChatFailure> {
+        lock.lock()
+        questions.append(question)
+        let result = results.isEmpty ? .failure(.providerFailed("no stub")) : results.removeFirst()
+        lock.unlock()
+        return result
     }
 }

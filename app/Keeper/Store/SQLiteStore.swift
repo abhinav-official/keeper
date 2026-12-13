@@ -548,6 +548,28 @@ final class SQLiteStore: @unchecked Sendable {
         }
     }
 
+    func deleteConversationMessage(messageID: String) throws {
+        try sync {
+            try requireOpen()
+            try execute(sql: "BEGIN IMMEDIATE TRANSACTION;")
+            do {
+                let cStmt = try prepare(sql: "DELETE FROM conversation_citations WHERE message_id = ?;")
+                defer { sqlite3_finalize(cStmt) }
+                bindText(cStmt, 1, messageID)
+                guard sqlite3_step(cStmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+
+                let mStmt = try prepare(sql: "DELETE FROM conversation_messages WHERE id = ?;")
+                defer { sqlite3_finalize(mStmt) }
+                bindText(mStmt, 1, messageID)
+                guard sqlite3_step(mStmt) == SQLITE_DONE else { throw SQLiteStoreError.stepFailed(errorMessage()) }
+                try execute(sql: "COMMIT TRANSACTION;")
+            } catch {
+                _ = try? execute(sql: "ROLLBACK TRANSACTION;")
+                throw error
+            }
+        }
+    }
+
     private func fetchCitationRecords(messageID: String) throws -> [CitationRecord] {
         let sql = """
         SELECT id, message_id, kind, path, display_title, event_date_text, snippet, source_ref, ordinal

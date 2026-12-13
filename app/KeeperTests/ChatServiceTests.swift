@@ -46,14 +46,40 @@ final class ChatServiceTests: XCTestCase {
         XCTAssertEqual(provider.generateCallCount, 1)
     }
 
-    func testUncitedAnswerIsRejectedAsSafeFailure() async {
-        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "changed alpha", eventTime: nil, score: 1, source: "fts")]
+    func testUncitedSingleChunkAnswerInfersCitation() async {
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "changed alpha", eventTime: Date(timeIntervalSince1970: 1_700_000_000), score: 1, source: "fts")]
         let provider = FakeAnswerProvider(route: .foundationModels, answer: "You changed alpha.")
         let retriever = FakeRetriever(result: .success(chunks))
         let service = makeService(retriever: retriever, fm: provider)
 
         let result = await service.answer(question: "What changed?")
-        XCTAssertEqual(result, .failure(.invalidCitations))
+        switch result {
+        case .success(let answer):
+            XCTAssertEqual(answer.text, "You changed alpha.")
+            XCTAssertEqual(answer.citations.count, 1)
+            XCTAssertEqual(answer.citations.first?.path, "/tmp/a.md")
+        case .failure(let err):
+            XCTFail("unexpected failure: \(err)")
+        }
+    }
+
+    func testUncitedMultiChunkAnswerFallsBackToTopCitation() async {
+        let chunks = [
+            RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "alpha", eventTime: Date(timeIntervalSince1970: 1_700_000_000), score: 1, source: "fts"),
+            RetrievedChunk(path: "/tmp/b.md", chunkIndex: 0, text: "beta", eventTime: Date(timeIntervalSince1970: 1_700_000_100), score: 0.9, source: "fts")
+        ]
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "Something changed.")
+        let retriever = FakeRetriever(result: .success(chunks))
+        let service = makeService(retriever: retriever, fm: provider)
+
+        let result = await service.answer(question: "What changed?")
+        switch result {
+        case .success(let answer):
+            XCTAssertEqual(answer.text, "Something changed.")
+            XCTAssertEqual(answer.citations.first?.path, "/tmp/a.md")
+        case .failure(let err):
+            XCTFail("unexpected failure: \(err)")
+        }
     }
 
     func testFoundationModelsUnavailableReturnsPlainFailure() async {

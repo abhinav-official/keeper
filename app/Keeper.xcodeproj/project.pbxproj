@@ -12,6 +12,7 @@
 		5661BFBB40D94DCAAF7B2FBA /* FoundationModelsAnswerProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */; };
 		AAA017AC6B9A4440B0827E99 /* HybridChunkRetrieverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */; };
 		2F34C420270C456791856553 /* AnswerCitationValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */; };
+		C3D4E5F60123456789ABCDEF /* S16AnswerQualityEvalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60123456789ABCD /* S16AnswerQualityEvalTests.swift */; };
 		0C610BEE18274E1DAB56246A /* PromptBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */; };
 		B9884A3D4080414B85683021 /* AnswerContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */; };
 		63F24710F69448EFAD06C5C8 /* NoRecordAnswerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */; };
@@ -162,6 +163,7 @@
 		3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsAnswerProviderTests.swift; sourceTree = "<group>"; };
 		0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridChunkRetrieverTests.swift; sourceTree = "<group>"; };
 		FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerCitationValidatorTests.swift; sourceTree = "<group>"; };
+		B2C3D4E5F60123456789ABCD /* S16AnswerQualityEvalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S16AnswerQualityEvalTests.swift; sourceTree = "<group>"; };
 		35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptBuilderTests.swift; sourceTree = "<group>"; };
 		CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerContextBuilderTests.swift; sourceTree = "<group>"; };
 		97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoRecordAnswerTests.swift; sourceTree = "<group>"; };
@@ -391,6 +393,7 @@
 				3E156FB14F814B12AB098129 /* FoundationModelsAnswerProviderTests.swift */,
 				0935B4287D5D47C4AEC65744 /* HybridChunkRetrieverTests.swift */,
 				FDAB9A7E997047C185264B54 /* AnswerCitationValidatorTests.swift */,
+				B2C3D4E5F60123456789ABCD /* S16AnswerQualityEvalTests.swift */,
 				35C291D781664AE2A7029BD3 /* PromptBuilderTests.swift */,
 				CF6CCB769DE0423A9EA40519 /* AnswerContextBuilderTests.swift */,
 				97343E651A3B4053A34216F0 /* NoRecordAnswerTests.swift */,
@@ -821,6 +824,7 @@
 				5661BFBB40D94DCAAF7B2FBA /* FoundationModelsAnswerProviderTests.swift in Sources */,
 				AAA017AC6B9A4440B0827E99 /* HybridChunkRetrieverTests.swift in Sources */,
 				2F34C420270C456791856553 /* AnswerCitationValidatorTests.swift in Sources */,
+				C3D4E5F60123456789ABCDEF /* S16AnswerQualityEvalTests.swift in Sources */,
 				0C610BEE18274E1DAB56246A /* PromptBuilderTests.swift in Sources */,
 				B9884A3D4080414B85683021 /* AnswerContextBuilderTests.swift in Sources */,
 				63F24710F69448EFAD06C5C8 /* NoRecordAnswerTests.swift in Sources */,
