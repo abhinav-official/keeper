@@ -4,11 +4,11 @@
 
 | Line | Value |
 |---|---|
-| Current step | S15 done (verified by CTO, 12 Dec 2026). S11 manual check by Abhinav is Next. |
-| Next step | S11 manual check by Abhinav (S10b + S12 + S13 + S14 + S15 real-surface check), then release. |
+| Current step | S16 answer quality in Doing (plan locked by Abhinav, 13 Dec 2026: docs/plans/S16-S19-beta-plan.md). |
+| Next step | S17 window model, S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
 | Last proof | S15: Debug build-for-testing BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing`). Full suite (S5 route, `Keeper.debug.dylib` symlinked into xctest bundle `Contents/Frameworks`) => 222 passed, 0 failed, 0 unexpected (3.608s, includes S5_REAL_MODEL_SMOKE). Release installed to `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign `--verify --deep --strict --verbose=2` valid on disk/satisfies Designated Requirement; one Keeper.app process only. Real-app proof: /Applications/Keeper.app launched (regular activation), full window opened then closed while process stayed alive (Dock/menu bar standing). Full path: file change `docs/design/shots/e2e/keeper-e2e-proof-note.txt` recorded in watcher DB (`events` row, created 2026-12-12 21:43:33, app_name NULL) and indexed (`indexed_files` status=indexed, chunk_count=1). State screenshots in `docs/design/shots/e2e/` (idle/asking-loading/answered-with-citations/no-record/model-unavailable/error/paused/paused-no-fda/paused-no-folders/indexing/first-run-permission-ask + real-app floating/full-window/settings panes). Settings fix: BYOK Answering fields use LabeledContent label + prompt (no duplicate standing hint label). No S9 claim; level B. |
-| Last update | 12 Dec 2026 |
+| Last update | 13 Dec 2026 |
 
 ## Rules
 
@@ -35,11 +35,17 @@ flowchart LR
 
 ## Backlog
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | S16-S19 plan, D-012 | None yet |
+| S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | None yet |
+| S19 | Beta launch: GitHub release and Product Hunt draft | S16-S19 plan | None yet |
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S16 | Answer quality: eval harness, RAG fix by score, retry in place, readable answers | S16-S19 plan, D-005, D-006 | None yet |
 
 ## Review
 
