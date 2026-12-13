@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S16 answer quality in Review (live-evidence fixes). Next after review: S17 window model. |
-| Next step | S17 window model, S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
+| Current step | S17 window model in Doing (gstack plan first). S16 answer quality Done. |
+| Next step | S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
-| Last proof | S16 answer quality (no hash in board): 32-question plain-English eval (greeting/day-summary/file/change/git/no-record) before/after in `docs/plans/s16-eval.md` => retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly tone 10/32->32/32, gist quality 13/32->32/32. Fixes: intent routing (greeting warm reply, day-summary gist from events+git+snapshots), no-record text never carries citation chips, raw cite markers stripped, friendly failure copy, retry reruns in place (kept), stopword/stem FTS fix for natural-language git/file questions. Full suite green (S5 xcrun route, dd2): 229 passed, 0 failed. Release installed to `/Applications/Keeper.app` (codesign valid), one app only. Screenshot: `docs/design/shots/s16/keeper-running.png`. No S9 claim; level B. |
+| Last proof | S16 answer quality, commit f5ced44 (verified on main by CTO, 13 Dec 2026; eval and screenshot exist on GitHub): 32-question plain-English eval (greeting/day-summary/file/change/git/no-record) before/after in `docs/plans/s16-eval.md` => retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly tone 10/32->32/32, gist quality 13/32->32/32. Fixes: intent routing (greeting warm reply, day-summary gist from events+git+snapshots), no-record text never carries citation chips, raw cite markers stripped, friendly failure copy, retry reruns in place (kept), stopword/stem FTS fix for natural-language git/file questions. Full suite green (S5 xcrun route, dd2): 229 passed, 0 failed. Release installed to `/Applications/Keeper.app` (codesign valid), one app only. Screenshot: `docs/design/shots/s16/keeper-running.png`. No S9 claim; level B. |
 | Last update | 13 Dec 2026 |
 
 ## Rules
@@ -37,19 +37,18 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | S16-S19 plan, D-012 | None yet |
 | S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | None yet |
 | S19 | Beta launch: GitHub release and Product Hunt draft | S16-S19 plan | None yet |
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | S16-S19 plan, D-012 | None yet |
 
 ## Review
 
-| Card | Step | Proof |
-|---|---|---|
-| S16 | Answer quality: eval harness (32 plain-English golden questions), intent routing, gist-first answers, no marker leak/chips on no-record, retry in place, RAG stopword/stem fix | Eval before/after `docs/plans/s16-eval.md` (retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly 10/32->32/32, gist 13/32->32/32). Full suite 229 passed, 0 failed (S5 xcrun route, dd2). Release installed `/Applications/Keeper.app`, codesign valid, one app only. Screenshot `docs/design/shots/s16/keeper-running.png`. No hash in board. No S9 claim; level B. |
+No card.
 
 ## Done
 
@@ -73,3 +72,4 @@ No card.
 | S14 | Settings rebuilt as macOS System Settings form (sidebar + native grouped form), no top tab bar | Commit cabfb19 (verified on main by CTO, 12 Dec 2026; plan and screenshot exist on GitHub). Rests on S13, D-012, Abhinav correction 12 Dec 2026. Plan: `docs/plans/S14-settings-sidebar-plan.md`. `xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build` BUILD SUCCEEDED. `build-for-testing` TEST BUILD SUCCEEDED. Tests (S5 xcrun xctest route, `Keeper.debug.dylib` symlinked into xctest bundle `Contents/Frameworks`): `xcrun xctest /tmp/opencode/keeper-dd/Build/Products/Debug/Keeper.app/Contents/PlugIns/KeeperTests.xctest` => 222 passed, 0 failed, 0 skipped (3.939s, includes S5_REAL_MODEL_SMOKE). Release installed to `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), `codesign --verify --deep --strict --verbose=2` valid on disk/satisfies Designated Requirement; build copy deleted; one app standing (`/Applications/Keeper.app` only). Screenshot (real capture): `docs/design/shots/s14-settings-sidebar.png`. No S9 claim; level B. |
 | S15 | End-to-end test of every Keeper state against /Applications/Keeper.app and the test suite; screenshot every state; report state table | Commit c032e42 (verified on main by CTO, 12 Dec 2026; plan and e2e screenshots exist on GitHub). Plan: `docs/plans/S15-e2e-plan.md`. Debug build-for-testing BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing`). Full suite (S5 route, dylib symlinked into xctest bundle `Contents/Frameworks`) => 222 passed, 0 failed, 0 unexpected (3.608s, includes S5_REAL_MODEL_SMOKE). Release installed to `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign `--verify --deep --strict --verbose=2` valid on disk/satisfies Designated Requirement; one Keeper.app process only. Real app: launched regular activation, floating panel opened, full window opened then closed while process stayed alive (Dock/menu bar standing). Full path: `docs/design/shots/e2e/keeper-e2e-proof-note.txt` change recorded in watcher DB (`events` created 2026-12-12 21:43:33) and indexed (`indexed_files` status=indexed, chunk_count=1). State screenshots in `docs/design/shots/e2e/` (idle empty, asking/loading, answered+citations, no-record, model unavailable, error, paused, paused-no-FDA, paused-no-picked-folders, indexing, first-run permission ask; real-app floating/full-window/settings panes). Settings fix: Answering BYOK fields use LabeledContent label + prompt (no duplicate standing hint label). S9 gate unchanged; level B only.  |
 
+| S16 | Answer quality: eval harness (32 plain-English golden questions), intent routing, gist-first answers, no marker leak/chips on no-record, retry in place, RAG stopword/stem fix | Commit f5ced44 (verified on main by CTO, 13 Dec 2026; eval `docs/plans/s16-eval.md` and screenshot `docs/design/shots/s16/keeper-running.png` exist on GitHub). Eval before/after: retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly 10/32->32/32, gist 13/32->32/32. Full suite 229 passed, 0 failed (S5 xcrun route, dd2). Release installed `/Applications/Keeper.app`, codesign valid, one app only. No S9 claim; level B. |
