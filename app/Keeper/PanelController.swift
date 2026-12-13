@@ -17,12 +17,23 @@ final class KeeperPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
+/// Hosts the floating SwiftUI surface while owning every click in the panel frame.
+/// Transparent borderless panels can otherwise let clicks fall through clear pixels.
+final class HitOwningHostingView<Content: View>: NSHostingView<Content> {
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard bounds.contains(point) else { return nil }
+        return super.hitTest(point) ?? self
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
     static let frameDefaultsKey = "keeper.floating.frame"
     static let legacyFrameDefaultsKey = "keeper.panel.frame"
-    static let defaultSize = NSSize(width: 400, height: 520)
-    static let minimumSize = NSSize(width: 340, height: 360)
+    static let defaultSize = NSSize(width: 460, height: 520)
+    static let minimumSize = NSSize(width: 400, height: 360)
 
     let panel: KeeperPanel
     private let defaults: UserDefaults
@@ -71,8 +82,10 @@ final class PanelController: NSObject, NSWindowDelegate {
                 NotificationCenter.default.post(name: .keeperOpenSettingsRequested, object: nil)
             }
         )
-        let hostingView = NSHostingView(rootView: rootView)
+        let hostingView = HitOwningHostingView(rootView: rootView)
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
+        hostingView.wantsLayer = true
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
         panel.contentView = hostingView
 
         self.panel = panel

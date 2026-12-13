@@ -40,15 +40,31 @@ struct ConversationView: View {
     private var floatingBody: some View {
         VStack(spacing: 10) {
             floatingTopControls
-            floatingMessageArea
-            floatingInputPill
-            floatingStatusHint
+            HStack(alignment: .bottom, spacing: 10) {
+                owlCharacter
+                VStack(spacing: 10) {
+                    floatingMessageArea
+                    floatingInputPill
+                    floatingStatusHint
+                }
+            }
         }
         .padding(.horizontal, 14)
         .padding(.top, 10)
         .padding(.bottom, 12)
-        .frame(minWidth: 340, minHeight: 360)
+        .frame(minWidth: 400, minHeight: 360)
         .background(Color.clear)
+    }
+
+    private var owlCharacter: some View {
+        Image("OwlFace")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 52, height: 52)
+            .accessibilityHidden(true)
+            .shadow(color: Color.black.opacity(0.10), radius: 4, x: 0, y: 2)
+            .padding(.bottom, 8)
     }
 
     private var floatingTopControls: some View {

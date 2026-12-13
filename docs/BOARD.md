@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S17 window model in Doing (gstack plan first). S16 answer quality Done. |
+| Current step | S17 window model in Review. S16 answer quality Done (f5ced44). Next after review: S18 theme and polish. |
 | Next step | S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
-| Last proof | S16 answer quality, commit f5ced44 (verified on main by CTO, 13 Dec 2026; eval and screenshot exist on GitHub): 32-question plain-English eval (greeting/day-summary/file/change/git/no-record) before/after in `docs/plans/s16-eval.md` => retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly tone 10/32->32/32, gist quality 13/32->32/32. Fixes: intent routing (greeting warm reply, day-summary gist from events+git+snapshots), no-record text never carries citation chips, raw cite markers stripped, friendly failure copy, retry reruns in place (kept), stopword/stem FTS fix for natural-language git/file questions. Full suite green (S5 xcrun route, dd2): 229 passed, 0 failed. Release installed to `/Applications/Keeper.app` (codesign valid), one app only. Screenshot: `docs/design/shots/s16/keeper-running.png`. No S9 claim; level B. |
+| Last proof | S17 window model (this commit): plan `docs/plans/S17-window-model-plan.md` (manager+engineer review passes recorded). Full/mini switch both ways with shared `ConversationViewModel` state kept (expand mini->full, Show mini full->mini). Mini transparent but owns clicks (`HitOwningHostingView` fallback hit-test; no tap-through). Owl character beside floating messages (Eney form, `OwlFace` asset). Dock icon + menu bar owl both stand (regular activation policy + status item unchanged). Native components only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, /tmp/opencode/keeper-dd, `Keeper.debug.dylib` symlinked into xctest bundle `Contents/Frameworks`) => 235 passed, 0 failed (0 unexpected), 3.850s. Release installed to `/Applications/Keeper.app` via `scripts/install-to-applications.sh`; `codesign --verify --deep --strict --verbose=2` => valid on disk/satisfies Designated Requirement; one app only (`/Applications/Keeper.app`). Real screenshots: `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png`. |
 | Last update | 13 Dec 2026 |
 
 ## Rules
@@ -42,13 +42,13 @@ flowchart LR
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | S16-S19 plan, D-012 | None yet |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Proof |
+|---|---|---|
+| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | Plan `docs/plans/S17-window-model-plan.md` (manager+engineer review passes). Full/mini switch both ways, shared `ConversationViewModel` state kept. Mini transparent but owns clicks (`HitOwningHostingView`). Owl beside floating messages (Eney form). Dock + menu bar both stand. Native only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2, dylib symlinked) 235 passed, 0 failed (0 unexpected), 3.850s. Release installed `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign valid on disk/satisfies Designated Requirement, one app only. Real screenshots `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png`. |
 
 ## Done
 

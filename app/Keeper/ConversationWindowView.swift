@@ -3,6 +3,7 @@ import SwiftUI
 struct ConversationWindowView: View {
     @ObservedObject var model: ConversationViewModel
     var onOpenSettings: (() -> Void)? = nil
+    var onShowMini: (() -> Void)? = nil
 
     var body: some View {
         NavigationSplitView {
@@ -12,6 +13,16 @@ struct ConversationWindowView: View {
             ConversationView(model: model, mode: .full, onOpenSettings: onOpenSettings)
                 .toolbar {
                     ToolbarItemGroup(placement: .primaryAction) {
+                        if let onShowMini {
+                            Button {
+                                onShowMini()
+                            } label: {
+                                Label("Show mini", systemImage: "arrow.down.right.and.arrow.up.left")
+                            }
+                            .help("Show mini window")
+                            .accessibilityLabel("Show mini window")
+                        }
+
                         Button {
                             model.createNewConversation()
                         } label: {

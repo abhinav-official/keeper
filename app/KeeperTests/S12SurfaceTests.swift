@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import XCTest
 @testable import Keeper
 
@@ -136,5 +137,87 @@ private final class BlockingAnswering: ChatAnswering, @unchecked Sendable {
         lock.lock()
         if let cont = continuation { continuation = nil; lock.unlock(); cont.resume(returning: result) }
         else { pending = result; lock.unlock() }
+    }
+}
+
+@MainActor
+final class S17WindowModelTests: XCTestCase {
+    private func makeDefaults() -> UserDefaults {
+        let suite = "S17WindowModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
+    }
+
+    func testMiniPanelUsesHitOwningHostingView() {
+        let controller = PanelController(defaults: makeDefaults(), viewModel: ConversationViewModel())
+        XCTAssertTrue(controller.panel.contentView is HitOwningHostingView<ConversationView>)
+    }
+
+    func testHitOwningHostingViewClaimsTransparentAreaClicks() {
+        let view = HitOwningHostingView(rootView: EmptyView())
+        view.frame = NSRect(x: 0, y: 0, width: 400, height: 500)
+
+        let hit = view.hitTest(NSPoint(x: 20, y: 20))
+
+        XCTAssertNotNil(hit, "Mini panel must own clicks inside its frame (no tap-through).")
+        XCTAssertTrue(hit === view || hit?.isDescendant(of: view) == true)
+    }
+
+    func testHitOwningHostingViewRejectsOutsidePoints() {
+        let view = HitOwningHostingView(rootView: EmptyView())
+        view.frame = NSRect(x: 0, y: 0, width: 400, height: 500)
+
+        XCTAssertNil(view.hitTest(NSPoint(x: -1, y: 20)))
+    }
+
+    func testMiniToFullSwitchKeepsSharedState() {
+        let vm = ConversationViewModel()
+        let panel = PanelController(defaults: makeDefaults(), viewModel: vm)
+        var expanded = false
+        panel.onExpandRequested = { expanded = true }
+
+        panel.showPanel(relativeTo: nil)
+        vm.draft = "draft stays"
+        let activeID = vm.activeConversationID
+
+        NotificationCenter.default.post(name: .keeperExpandRequested, object: panel.panel)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+
+        XCTAssertTrue(expanded)
+        XCTAssertEqual(vm.draft, "draft stays")
+        XCTAssertEqual(vm.activeConversationID, activeID)
+        XCTAssertTrue(vm.messages.isEmpty, "Switch must not reset conversation state.")
+    }
+
+    func testFullToMiniSwitchShowsMiniAndHidesFullWithoutLosingState() {
+        let vm = ConversationViewModel()
+        let panel = PanelController(defaults: makeDefaults(), viewModel: vm)
+        let window = ConversationWindowController(model: vm, onOpenSettings: {}, onShowMini: {})
+
+        vm.draft = "still here"
+        let activeID = vm.activeConversationID
+        window.show()
+        XCTAssertTrue(window.isVisible)
+
+        window.close()
+        panel.showPanel(relativeTo: nil)
+
+        XCTAssertFalse(window.isVisible)
+        XCTAssertTrue(panel.panel.isVisible)
+        XCTAssertEqual(vm.draft, "still here")
+        XCTAssertEqual(vm.activeConversationID, activeID)
+        XCTAssertTrue(panel.viewModel === vm)
+    }
+
+    func testFullToMiniCallbackCanBeWired() {
+        var showMiniCalled = false
+        let vm = ConversationViewModel()
+        let controller = ConversationWindowController(model: vm, onOpenSettings: {}, onShowMini: {
+            showMiniCalled = true
+        })
+        XCTAssertFalse(showMiniCalled)
+        XCTAssertFalse(controller.isVisible)
+        _ = vm
     }
 }

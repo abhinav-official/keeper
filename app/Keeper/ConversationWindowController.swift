@@ -6,9 +6,9 @@ final class ConversationWindowController: NSObject {
     private let window: NSWindow
     private let model: ConversationViewModel
 
-    init(model: ConversationViewModel, onOpenSettings: @escaping () -> Void) {
+    init(model: ConversationViewModel, onOpenSettings: @escaping () -> Void, onShowMini: (() -> Void)? = nil) {
         self.model = model
-        let root = ConversationWindowView(model: model, onOpenSettings: onOpenSettings)
+        let root = ConversationWindowView(model: model, onOpenSettings: onOpenSettings, onShowMini: onShowMini)
         let hosting = NSHostingView(rootView: root)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 980, height: 680),

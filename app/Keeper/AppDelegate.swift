@@ -85,9 +85,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.showSettingsWindow()
         }
 
-        let conversationWindowController = ConversationWindowController(model: panelController.viewModel) { [weak self] in
-            self?.showSettingsWindow()
-        }
+        let conversationWindowController = ConversationWindowController(
+            model: panelController.viewModel,
+            onOpenSettings: { [weak self] in
+                self?.showSettingsWindow()
+            },
+            onShowMini: { [weak self] in
+                guard let self else { return }
+                self.conversationWindowController?.close()
+                self.panelController?.showPanel(relativeTo: nil)
+            }
+        )
         let settingsWindowController = SettingsWindowController(
             sightLimitsModel: sightLimitsViewModel,
             chatSettingsStore: chatSettingsStore,
