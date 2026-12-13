@@ -125,7 +125,7 @@ final class ChatServiceTests: XCTestCase {
             byokProvider: FakeAnswerProvider(route: .byok, answer: "")
         )
 
-        _ = await service.answer(question: "hello")
+        _ = await service.answer(question: "what was in my budget?")
         XCTAssertEqual(retriever.lastPolicy, policy)
     }
 

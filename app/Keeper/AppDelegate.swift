@@ -498,12 +498,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let keyStore = byokKeyStore
         let settingsStore = chatSettingsStore
         let byok = BYOKAnswerProvider(keyStore: keyStore, settingsProvider: { settingsStore.load() })
+        let dayProvider: (any DaySummaryProviding)?
+        if let sqlite = storeSink?.underlyingStore {
+            dayProvider = StoreDaySummaryProvider(store: sqlite, gitStore: gitStore, snapshotStore: snapshotStore)
+        } else {
+            dayProvider = nil
+        }
         let service = ChatService(
             settingsProvider: { settingsStore.load() },
             policyProvider: policyProvider,
             retriever: retriever,
             fmProvider: FoundationModelsAnswerProvider(),
-            byokProvider: byok
+            byokProvider: byok,
+            daySummaryProvider: dayProvider
         )
         self.chatService = service
         if let panelController {

@@ -101,7 +101,7 @@ final class BYOKAnswerProviderTests: XCTestCase {
             _ = try await provider.generate(system: "s", user: "u")
             XCTFail("expected error")
         } catch let e as ChatFailure {
-            XCTAssertEqual(e.plainMessage, "Keeper couldn't get an answer from the BYOK provider.")
+            XCTAssertEqual(e.plainMessage, "I couldn't get an answer from your BYOK provider just now. Try again.")
             // Must not leak the key.
             XCTAssertFalse(e.plainMessage.contains("super-secret-key"))
         } catch {

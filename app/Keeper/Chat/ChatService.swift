@@ -4,6 +4,235 @@ protocol ChatAnswering: Sendable {
     func answer(question: String) async -> Result<ChatAnswer, ChatFailure>
 }
 
+struct DaySummaryEvidence: Equatable, Sendable {
+    let fileChanges: [DayFileChange]
+    let commits: [GitCommitEvidence]
+    let snapshots: [SystemSnapshotRecord]
+
+    var isEmpty: Bool { fileChanges.isEmpty && commits.isEmpty && snapshots.isEmpty }
+}
+
+struct DayFileChange: Equatable, Sendable {
+    let path: String
+    let eventTime: Date?
+    let summary: String
+}
+
+protocol DaySummaryProviding: Sendable {
+    func daySummaryEvidence(for day: Date, policy: WatchPolicy) throws -> DaySummaryEvidence
+}
+
+enum ChatIntent: Equatable, Sendable {
+    case greeting
+    case daySummary(Date)
+    case fileOrGeneral
+}
+
+struct ChatIntentRouter: Sendable {
+    static func detect(_ question: String, now: Date = Date(), calendar: Calendar = .current) -> ChatIntent {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = trimmed.lowercased()
+        let compact = lower.replacingOccurrences(of: "[^a-z0-9\\s]", with: "", options: .regularExpression)
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        if compact.isEmpty { return .fileOrGeneral }
+
+        let greetings: Set<String> = [
+            "hi", "hello", "hey", "yo", "hiya", "howdy",
+            "good morning", "good afternoon", "good evening",
+            "thanks", "thank you", "ok", "okay", "cool", "great"
+        ]
+        if greetings.contains(compact) {
+            return .greeting
+        }
+        // Short greeting-like messages ("hi keeper", "hello there")
+        let greetingPrefixes = ["hi ", "hello ", "hey ", "yo ", "good morning", "good afternoon", "good evening"]
+        if compact.count <= 24 && greetingPrefixes.contains(where: { compact.hasPrefix($0) }) {
+            return .greeting
+        }
+
+        let dayKeywords = ["day", "today", "yesterday", "this morning", "tonight", "full day", "my day"]
+        let asksAboutDay = dayKeywords.contains(where: { lower.contains($0) }) &&
+            ["how", "what", "summary", "summarize", "went", "did i do", "happened", "recap", "gist", "tell me"].contains(where: { lower.contains($0) })
+        if asksAboutDay {
+            let target = Self.targetDay(from: lower, now: now, calendar: calendar)
+            return .daySummary(target)
+        }
+
+        return .fileOrGeneral
+    }
+
+    static func targetDay(from lower: String, now: Date, calendar: Calendar) -> Date {
+        if lower.contains("yesterday") {
+            return calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? calendar.startOfDay(for: now)
+        }
+        return calendar.startOfDay(for: now)
+    }
+
+    static func greetingAnswer() -> ChatAnswer {
+        ChatAnswer(text: "Hi. Ask me about a file, a change, or how your day went, and I’ll answer from what Keeper knows on this Mac.", citations: [], route: .foundationModels)
+    }
+}
+
+struct DaySummaryBuilder: Sendable {
+    static func build(question: String, day: Date, evidence: DaySummaryEvidence, calendar: Calendar = .current) -> ChatAnswer {
+        let dayLabel = Self.dayLabel(for: day, calendar: calendar)
+        if evidence.isEmpty {
+            let text = "I couldn't find a record for \(dayLabel) on this Mac. If you want, ask about a file name or a specific change and I’ll look for it."
+            return ChatAnswer(text: text, citations: [], route: .foundationModels)
+        }
+
+        var paragraphs: [String] = []
+        var citations: [Citation] = []
+
+        // Gist first.
+        var gistParts: [String] = []
+        if !evidence.fileChanges.isEmpty {
+            let count = evidence.fileChanges.count
+            gistParts.append(count == 1 ? "1 file changed" : "\(count) files changed")
+        }
+        if !evidence.commits.isEmpty {
+            let count = evidence.commits.count
+            gistParts.append(count == 1 ? "1 commit was made" : "\(count) commits were made")
+        }
+        if !evidence.snapshots.isEmpty {
+            gistParts.append("system snapshots were recorded")
+        }
+        let gist = "Here’s the gist for \(dayLabel): " + gistParts.joined(separator: ", ") + "."
+        paragraphs.append(gist)
+
+        // File changes.
+        if !evidence.fileChanges.isEmpty {
+            var lines: [String] = ["What changed:"]
+            for change in evidence.fileChanges.prefix(6) {
+                let when = change.eventTime.map { AnswerContextBuilder.formatDate($0) } ?? "time unknown"
+                let name = URL(fileURLWithPath: change.path).lastPathComponent
+                lines.append("- \(name) was updated at \(when).")
+                let citation = Citation(kind: .file, path: change.path, eventDate: change.eventTime, eventDateText: when, chunkIndex: 0, snippet: change.summary)
+                if !citations.contains(citation) { citations.append(citation) }
+            }
+            paragraphs.append(lines.joined(separator: "\n"))
+        }
+
+        // Commits.
+        if !evidence.commits.isEmpty {
+            var lines: [String] = ["Commits:"]
+            for commit in evidence.commits.prefix(5) {
+                let when = AnswerContextBuilder.formatDate(commit.authorDate)
+                let files = commit.filesSummary.isEmpty ? "" : " Files: \(Self.shortFiles(commit.filesSummary))."
+                lines.append("- \(commit.shortHash) \(commit.messageSubject) (\(when)).\(files)")
+                let citation = Citation(kind: .gitCommit, path: commit.repoPath, eventDate: commit.authorDate, eventDateText: when, chunkIndex: 0, snippet: commit.messageSubject, commitHash: commit.commitHash, shortHash: commit.shortHash, repoPath: commit.repoPath, messageSubject: commit.messageSubject)
+                if !citations.contains(citation) { citations.append(citation) }
+            }
+            paragraphs.append(lines.joined(separator: "\n"))
+        }
+
+        // Snapshots.
+        if !evidence.snapshots.isEmpty {
+            let latest = evidence.snapshots[0]
+            let when = AnswerContextBuilder.formatDate(latest.capturedDate)
+            let snapText = HybridChunkRetriever.snapshotSummaryText(latest)
+            paragraphs.append("System snapshot at \(when): \(snapText)")
+            let citation = Citation(kind: .systemSnapshot, path: "System snapshot", eventDate: latest.capturedDate, eventDateText: when, chunkIndex: 0, snippet: snapText)
+            if !citations.contains(citation) { citations.append(citation) }
+        }
+
+        // Keep answer readable/bounded.
+        let text = paragraphs.joined(separator: "\n\n")
+        return ChatAnswer(text: String(text.prefix(1800)), citations: citations, route: .foundationModels)
+    }
+
+    static func dayLabel(for day: Date, calendar: Calendar) -> String {
+        let start = calendar.startOfDay(for: day)
+        let today = calendar.startOfDay(for: Date())
+        if start == today { return "today" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), start == yesterday { return "yesterday" }
+        let f = DateFormatter()
+        f.calendar = calendar
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone.current
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: start)
+    }
+
+    private static func shortFiles(_ summary: String) -> String {
+        let parts = summary.split(separator: ";").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let shown = parts.prefix(3)
+        let joined = shown.joined(separator: ", ")
+        if parts.count > shown.count { return joined + ", and more" }
+        return joined
+    }
+}
+
+final class StoreDaySummaryProvider: @unchecked Sendable, DaySummaryProviding {
+    private let store: SQLiteStore
+    private let gitStore: GitStore?
+    private let snapshotStore: (any SystemSnapshotStoring)?
+    private let calendar: Calendar
+
+    init(store: SQLiteStore, gitStore: GitStore?, snapshotStore: (any SystemSnapshotStoring)?, calendar: Calendar = .current) {
+        self.store = store
+        self.gitStore = gitStore
+        self.snapshotStore = snapshotStore
+        self.calendar = calendar
+    }
+
+    func daySummaryEvidence(for day: Date, policy: WatchPolicy) throws -> DaySummaryEvidence {
+        let start = calendar.startOfDay(for: day)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86400)
+
+        var fileChanges: [DayFileChange] = []
+        let events = (try? store.fetchEvents(limit: 1000)) ?? []
+        for row in events {
+            let when = Date(timeIntervalSince1970: row.eventTime)
+            guard when >= start && when < end else { continue }
+            guard policy.allows(path: row.path) else { continue }
+            let name = URL(fileURLWithPath: row.path).lastPathComponent
+            let summary = "\(name) \(row.eventKind)"
+            // Deduplicate by path, keep latest
+            if let idx = fileChanges.firstIndex(where: { $0.path == row.path }) {
+                if (fileChanges[idx].eventTime ?? .distantPast) < when {
+                    fileChanges[idx] = DayFileChange(path: row.path, eventTime: when, summary: summary)
+                }
+            } else {
+                fileChanges.append(DayFileChange(path: row.path, eventTime: when, summary: summary))
+            }
+        }
+        fileChanges.sort { ($0.eventTime ?? .distantPast) > ($1.eventTime ?? .distantPast) }
+
+        var commits: [GitCommitEvidence] = []
+        if let gitStore {
+            let recent = (try? gitStore.fetchRecentCommits(limit: 200)) ?? []
+            for commit in recent {
+                guard commit.authorDate >= start && commit.authorDate < end else { continue }
+                guard policy.allows(path: commit.repoPath) else { continue }
+                let files = (try? gitStore.fetchCommitFiles(repoPath: commit.repoPath, commitHash: commit.commitHash, limit: 8)) ?? []
+                let summary = files.prefix(5).map { f in
+                    let a = f.additions.map(String.init) ?? "-"
+                    let d = f.deletions.map(String.init) ?? "-"
+                    return "\(f.filePath) (+\(a) -\(d))"
+                }.joined(separator: "; ")
+                commits.append(GitCommitEvidence(repoPath: commit.repoPath, commitHash: commit.commitHash, shortHash: commit.shortHash, authorName: commit.authorName, authorDate: commit.authorDate, messageSubject: commit.messageSubject, headBranch: commit.headBranch, filesChanged: commit.filesChanged, additions: commit.additions, deletions: commit.deletions, filesSummary: summary, score: 1.0, source: "day"))
+            }
+            commits.sort { $0.authorDate > $1.authorDate }
+        }
+
+        var snapshots: [SystemSnapshotRecord] = []
+        if let snapshotStore {
+            snapshots = (try? snapshotStore.fetchSystemSnapshots(from: start.timeIntervalSince1970, to: end.timeIntervalSince1970, limit: 5)) ?? []
+            // Keep newest first (fetchSystemSnapshots already does, but be safe)
+            snapshots.sort { $0.capturedAt > $1.capturedAt }
+        }
+
+        // If no file change events but we have indexed files with event times in range, include them.
+        // (Lightweight fallback: helps "how was my day" when events table is sparse but index has records.)
+        if fileChanges.isEmpty {
+            // No extra query available; keep empty.
+        }
+
+        return DaySummaryEvidence(fileChanges: Array(fileChanges.prefix(10)), commits: Array(commits.prefix(10)), snapshots: Array(snapshots.prefix(3)))
+    }
+}
+
 final class ChatService: @unchecked Sendable, ChatAnswering {
     private let settingsProvider: () -> ChatSettings
     private let policyProvider: () -> WatchPolicy
@@ -13,6 +242,9 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
     private let contextBuilder: AnswerContextBuilder
     private let promptBuilder: PromptBuilder
     private let validator: AnswerCitationValidator
+    private let daySummaryProvider: (any DaySummaryProviding)?
+    private let nowProvider: () -> Date
+    private let calendar: Calendar
 
     init(settingsProvider: @escaping () -> ChatSettings,
          policyProvider: @escaping () -> WatchPolicy,
@@ -21,7 +253,10 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
          byokProvider: any AnswerProvider,
          contextBuilder: AnswerContextBuilder = AnswerContextBuilder(),
          promptBuilder: PromptBuilder = PromptBuilder(),
-         validator: AnswerCitationValidator = AnswerCitationValidator()) {
+         validator: AnswerCitationValidator = AnswerCitationValidator(),
+         daySummaryProvider: (any DaySummaryProviding)? = nil,
+         nowProvider: @escaping () -> Date = Date.init,
+         calendar: Calendar = .current) {
         self.settingsProvider = settingsProvider
         self.policyProvider = policyProvider
         self.retriever = retriever
@@ -30,6 +265,9 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
         self.contextBuilder = contextBuilder
         self.promptBuilder = promptBuilder
         self.validator = validator
+        self.daySummaryProvider = daySummaryProvider
+        self.nowProvider = nowProvider
+        self.calendar = calendar
     }
 
     private static func withTimeout<T: Sendable>(seconds: TimeInterval, operation: @escaping @Sendable () async throws -> T) async throws -> T {
@@ -51,6 +289,29 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
             return .failure(.emptyQuestion)
         }
         let boundedQuestion = String(question.prefix(ChatLimits.maxQuestionChars))
+
+        let intent = ChatIntentRouter.detect(boundedQuestion, now: nowProvider(), calendar: calendar)
+        switch intent {
+        case .greeting:
+            return .success(ChatIntentRouter.greetingAnswer())
+        case .daySummary(let day):
+            let policy = policyProvider()
+            if let provider = daySummaryProvider {
+                do {
+                    let evidence = try provider.daySummaryEvidence(for: day, policy: policy)
+                    if !evidence.isEmpty {
+                        return .success(DaySummaryBuilder.build(question: boundedQuestion, day: day, evidence: evidence, calendar: calendar))
+                    }
+                    // No day evidence found: return friendly no-record without noisy retrieval failure.
+                    return .success(DaySummaryBuilder.build(question: boundedQuestion, day: day, evidence: evidence, calendar: calendar))
+                } catch {
+                    // Fall through to retrieval-based answer as a best-effort backup.
+                }
+            }
+            // No day-summary provider wired (older wiring/tests): fall back to normal retrieval.
+        case .fileOrGeneral:
+            break
+        }
 
         let policy = policyProvider()
         let chunks: [RetrievedChunk]

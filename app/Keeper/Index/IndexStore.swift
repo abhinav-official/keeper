@@ -397,8 +397,18 @@ final class IndexStore: @unchecked Sendable {
     }
 
     private func ftsQuery(from text: String) -> String {
-        let tokens = text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+        let stop: Set<String> = ["a","an","the","what","did","i","do","my","me","is","was","were","in","on","for","to","of","and","or","how","show","tell","about","with","from","that","this","it","last","full","give","find","commit","committed","change","changed","recent","recently","file","files"]
+        let raw = text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+        var tokens = raw.map(String.init).filter { $0.count > 1 && !stop.contains($0) }
+        if tokens.isEmpty { tokens = raw.map(String.init).filter { !$0.isEmpty } }
         if tokens.isEmpty { return "\"\(text.replacingOccurrences(of: "\"", with: ""))\"" }
-        return tokens.map { "\"\($0)\"*" }.joined(separator: " AND ")
+        func stem(_ t: String) -> String {
+            var s = t
+            if s.hasSuffix("ing") && s.count > 5 { s = String(s.dropLast(3)) }
+            else if s.hasSuffix("ed") && s.count > 4 { s = String(s.dropLast(2)) }
+            else if s.hasSuffix("s") && !s.hasSuffix("ss") && s.count > 4 { s = String(s.dropLast(1)) }
+            return s
+        }
+        return tokens.map { "\"\(stem(String($0)))\"*" }.joined(separator: " AND ")
     }
 }

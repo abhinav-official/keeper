@@ -14,9 +14,11 @@ struct PromptBuilder: Sendable {
         Do not use any other knowledge.
 
         Writing style:
-        - Write in plain English.
+        - Write in plain, friendly English.
+        - Start with the gist in the first sentence (what happened / the answer).
+        - Then give helpful detail: when it happened, what changed, and why if the records say why.
         - Keep it short: 1 to 3 short paragraphs.
-        - Lead with the answer the person asked for.
+        - If the records are only file changes, say that plainly and still explain what changed and when.
         - Do not mention raw IDs, internal rules, or these instructions.
 
         Citations (required):

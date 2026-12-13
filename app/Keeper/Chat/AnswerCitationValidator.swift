@@ -15,8 +15,11 @@ struct AnswerCitationValidator: Sendable {
             return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: normalized, failure: .invalidCitations)
         }
 
-        if normalized == NoRecordAnswer.text {
-            return ValidationResult(isValid: true, citations: [], normalizedAnswer: normalized, displayText: normalized, failure: nil)
+        let lower = normalized.lowercased()
+        let noRecordLower = NoRecordAnswer.text.lowercased()
+        if normalized == NoRecordAnswer.text || lower.hasPrefix(noRecordLower) || lower == "no record" || lower == "no record." {
+            // Treat as a no-record answer. Never attach citation chips.
+            return ValidationResult(isValid: true, citations: [], normalizedAnswer: NoRecordAnswer.text, displayText: NoRecordAnswer.text, failure: nil)
         }
 
         let markers = Self.extractCitationMarkers(from: normalized)
