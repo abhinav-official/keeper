@@ -13,13 +13,7 @@ struct ConversationView: View {
     var onOpenSettings: (() -> Void)? = nil
     @FocusState private var questionFocused: Bool
 
-    private var keeperBlueGradient: LinearGradient {
-        LinearGradient(
-            colors: [Color(red: 0.231, green: 0.353, blue: 0.600), Color(red: 0.294, green: 0.431, blue: 0.698)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
+    private var keeperBlueGradient: LinearGradient { KeeperTheme.gradient }
 
     var body: some View {
         Group {
@@ -54,6 +48,7 @@ struct ConversationView: View {
         .padding(.bottom, 12)
         .frame(minWidth: 400, minHeight: 360)
         .background(Color.clear)
+        .tint(KeeperTheme.accent)
     }
 
     private var owlCharacter: some View {
@@ -252,6 +247,7 @@ struct ConversationView: View {
                 .ignoresSafeArea()
         }
         .background(Color(nsColor: .windowBackgroundColor).opacity(0.92))
+        .tint(KeeperTheme.accent)
     }
 
     @ViewBuilder

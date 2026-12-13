@@ -40,6 +40,7 @@ struct ConversationWindowView: View {
                 }
                 .navigationTitle(model.activeConversationTitle.isEmpty ? "Keeper" : model.activeConversationTitle)
         }
+        .tint(KeeperTheme.accent)
         .frame(minWidth: 760, minHeight: 520)
     }
 
@@ -83,15 +84,5 @@ struct ConversationWindowView: View {
             }
         }
         .listStyle(.sidebar)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.createNewConversation()
-                } label: {
-                    Label("New conversation", systemImage: "square.and.pencil")
-                }
-                .help("New conversation")
-            }
-        }
     }
 }

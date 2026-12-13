@@ -17,6 +17,8 @@ final class ConversationWindowController: NSObject {
             defer: false
         )
         window.title = "Keeper"
+        window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .automatic
         window.contentView = hosting
         window.isReleasedWhenClosed = false
         window.center()

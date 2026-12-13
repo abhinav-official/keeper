@@ -133,6 +133,7 @@ struct ChatSettingsView: View {
                     .font(.headline)
                 Spacer()
                 Button("Done") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
             }
 
             VStack(alignment: .leading, spacing: 8) {

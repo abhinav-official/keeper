@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S18 theme and polish in Doing (gstack plan first). S17 window model Done (fb7876f). |
-| Next step | S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
+| Current step | S18 theme and polish in Review. S17 window model Done (fb7876f). |
+| Next step | S11 manual check by Abhinav on the themed build, then S19 beta launch (GitHub and Product Hunt). |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
-| Last proof | S17 window model, commit fb7876f (verified on main by CTO, 13 Dec 2026; plan `docs/plans/S17-window-model-plan.md` and screenshots `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png` exist on GitHub). Full/mini switch both ways, shared `ConversationViewModel` state kept. Mini transparent but owns clicks (`HitOwningHostingView`, no tap-through). Owl beside floating messages (Eney form). Dock icon + menu bar owl both stand. Native only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2) 235 passed, 0 failed (0 unexpected), 3.850s. Release installed `/Applications/Keeper.app`, codesign valid on disk/satisfies Designated Requirement, one app only. |
+| Last proof | S18 theme and polish. Plan `docs/plans/S18-theme-polish-plan.md` (manager+engineer review passes recorded). Theme tokens from classic Facebook blue gradient (`KeeperTheme`), tint carried through surfaces. Settings: fixed glass sidebar, no collapse button, no top bar (native full-size titlebar/sidebar). Full window header clip fixed (unified toolbar, duplicate sidebar toolbar removed). Native components only. Dark mode and Reduce Motion unchanged. No chat/watcher/index/window-model behaviour change. Build-for-testing BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd2 CODE_SIGNING_ALLOWED=NO build-for-testing`). Full suite (S5 xcrun route, `Keeper.debug.dylib` symlinked into xctest bundle `Contents/Frameworks`) 235 passed, 0 failed (0 unexpected), 3.628s. Release installed `/Applications/Keeper.app` via `scripts/install-to-applications.sh`; `codesign --verify --deep --strict --verbose=2` valid on disk/satisfies Designated Requirement; one app only (`/Applications/Keeper.app`). Screenshots `docs/design/shots/s18/s18-settings-light.png`, `docs/design/shots/s18/s18-settings-dark.png`, `docs/design/shots/s18/s18-full-window-light.png`, `docs/design/shots/s18/s18-full-window-dark.png`, `docs/design/shots/s18/s18-mini-light.png`, `docs/design/shots/s18/s18-mini-dark.png`. No S9 claim; level B plain. |
 | Last update | 13 Dec 2026 |
 
 ## Rules
@@ -41,13 +41,13 @@ flowchart LR
 
 ## Doing
 
-| Card | Step | Rests on | Proof |
-|---|---|---|---|
-| S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | None yet |
+No card.
 
 ## Review
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | Plan `docs/plans/S18-theme-polish-plan.md` (manager+engineer review passes). Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2) 235 passed, 0 failed (0 unexpected), 3.628s. Release installed `/Applications/Keeper.app` (install-to-applications.sh), codesign valid on disk/satisfies Designated Requirement, one app only. Screenshots: `docs/design/shots/s18/s18-settings-light.png`, `docs/design/shots/s18/s18-settings-dark.png`, `docs/design/shots/s18/s18-full-window-light.png`, `docs/design/shots/s18/s18-full-window-dark.png`, `docs/design/shots/s18/s18-mini-light.png`, `docs/design/shots/s18/s18-mini-dark.png`. No S9 claim; level B plain. |
 
 ## Done
 

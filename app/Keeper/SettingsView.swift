@@ -8,8 +8,6 @@ struct SettingsView: View {
 
     @State private var selectedTab: SettingsTab = .permission
 
-    private let keeperBlue = Color(red: 0.231, green: 0.353, blue: 0.600)
-
     enum SettingsTab: String, CaseIterable, Identifiable {
         case permission = "Permission"
         case folders = "Folders"
@@ -37,11 +35,13 @@ struct SettingsView: View {
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
             .listStyle(.sidebar)
+            .toolbar(removing: .sidebarToggle)
         } detail: {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .tint(keeperBlue)
+        .navigationSplitViewStyle(.prominentDetail)
+        .tint(KeeperTheme.accent)
         .frame(minWidth: 720, minHeight: 520)
         .onAppear { sightLimitsModel.refresh() }
     }

@@ -20,6 +20,8 @@
 		F1A100000000000000000001 /* ChatSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000002 /* ChatSettingsStore.swift */; };
 		F1A100000000000000000003 /* CitationOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000004 /* CitationOpener.swift */; };
 		F1A100000000000000000005 /* ChatSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A100000000000000000006 /* ChatSettingsView.swift */; };
+		B18A00000000000000000001 /* KeeperTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18A00000000000000000002 /* KeeperTheme.swift */; };
+
 		8FB13A58BC9C4E6B924E3E1C /* BYOKAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */; };
 		A7083463346C40919DF2EDBF /* BYOKKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */; };
 		DC33751A6EDB49D1B745A2B6 /* FoundationModelsAnswerProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */; };
@@ -171,6 +173,8 @@
 		F1A100000000000000000002 /* ChatSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsStore.swift; sourceTree = "<group>"; };
 		F1A100000000000000000004 /* CitationOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationOpener.swift; sourceTree = "<group>"; };
 		F1A100000000000000000006 /* ChatSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSettingsView.swift; sourceTree = "<group>"; };
+		B18A00000000000000000002 /* KeeperTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeperTheme.swift; sourceTree = "<group>"; };
+
 		BC372C945DB5412BB8576380 /* BYOKAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKAnswerProvider.swift; sourceTree = "<group>"; };
 		355C833665514EBA8C6CDFF5 /* BYOKKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BYOKKeyStore.swift; sourceTree = "<group>"; };
 		66AC6303E5F844E9A6F9A84C /* FoundationModelsAnswerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsAnswerProvider.swift; sourceTree = "<group>"; };
@@ -343,6 +347,7 @@
 				A20000010000000000000004 /* PanelController.swift */,
 				A20000010000000000000005 /* ConversationView.swift */,
 				886F133DC14941919086DB20 /* SettingsView.swift */,
+				B18A00000000000000000002 /* KeeperTheme.swift */,
 				2B3F4317BE40418691EB7DBF /* SettingsWindowController.swift */,
 				81262233DEA54EC3AAE7DF8A /* ConversationWindowController.swift */,
 				58D38AD5F17746EFB527DE1C /* ConversationWindowView.swift */,
@@ -719,6 +724,7 @@
 				A10000010000000000000004 /* PanelController.swift in Sources */,
 				A10000010000000000000005 /* ConversationView.swift in Sources */,
 				708B1B81F256401FADFD1A34 /* SettingsView.swift in Sources */,
+				B18A00000000000000000001 /* KeeperTheme.swift in Sources */,
 				87565F92125D4D3C9B0B5F00 /* SettingsWindowController.swift in Sources */,
 				04198B9F8B6D4CE08A03FEEA /* ConversationWindowController.swift in Sources */,
 				0476E124F26A46EA8385D480 /* ConversationWindowView.swift in Sources */,
