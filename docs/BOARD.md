@@ -4,10 +4,10 @@
 
 | Line | Value |
 |---|---|
-| Current step | S17 window model in Review. S16 answer quality Done (f5ced44). Next after review: S18 theme and polish. |
+| Current step | S18 theme and polish in Doing (gstack plan first). S17 window model Done (fb7876f). |
 | Next step | S18 theme and polish, S11 manual check by Abhinav on the themed build, S19 beta launch (GitHub and Product Hunt). |
 | Block | External gate (not bypassed, S9): Apple must approve Endpoint Security entitlement for Keeper. After approval: signing+profiles, notarization, and System Settings extension approval by Abhinav on a test Mac. If refused, Keeper stays at level B and states that fact plainly. No block on S11 manual check. |
-| Last proof | S17 window model (this commit): plan `docs/plans/S17-window-model-plan.md` (manager+engineer review passes recorded). Full/mini switch both ways with shared `ConversationViewModel` state kept (expand mini->full, Show mini full->mini). Mini transparent but owns clicks (`HitOwningHostingView` fallback hit-test; no tap-through). Owl character beside floating messages (Eney form, `OwlFace` asset). Dock icon + menu bar owl both stand (regular activation policy + status item unchanged). Native components only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, /tmp/opencode/keeper-dd, `Keeper.debug.dylib` symlinked into xctest bundle `Contents/Frameworks`) => 235 passed, 0 failed (0 unexpected), 3.850s. Release installed to `/Applications/Keeper.app` via `scripts/install-to-applications.sh`; `codesign --verify --deep --strict --verbose=2` => valid on disk/satisfies Designated Requirement; one app only (`/Applications/Keeper.app`). Real screenshots: `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png`. |
+| Last proof | S17 window model, commit fb7876f (verified on main by CTO, 13 Dec 2026; plan `docs/plans/S17-window-model-plan.md` and screenshots `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png` exist on GitHub). Full/mini switch both ways, shared `ConversationViewModel` state kept. Mini transparent but owns clicks (`HitOwningHostingView`, no tap-through). Owl beside floating messages (Eney form). Dock icon + menu bar owl both stand. Native only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2) 235 passed, 0 failed (0 unexpected), 3.850s. Release installed `/Applications/Keeper.app`, codesign valid on disk/satisfies Designated Requirement, one app only. |
 | Last update | 13 Dec 2026 |
 
 ## Rules
@@ -37,18 +37,17 @@ flowchart LR
 
 | Card | Step | Rests on | Proof |
 |---|---|---|---|
-| S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | None yet |
 | S19 | Beta launch: GitHub release and Product Hunt draft | S16-S19 plan | None yet |
 
 ## Doing
 
-No card.
+| Card | Step | Rests on | Proof |
+|---|---|---|---|
+| S18 | Theme and polish: gradient tokens, fixed glass sidebar, native buttons and menus | S16-S19 plan, D-012, D-013 | None yet |
 
 ## Review
 
-| Card | Step | Proof |
-|---|---|---|
-| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | Plan `docs/plans/S17-window-model-plan.md` (manager+engineer review passes). Full/mini switch both ways, shared `ConversationViewModel` state kept. Mini transparent but owns clicks (`HitOwningHostingView`). Owl beside floating messages (Eney form). Dock + menu bar both stand. Native only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2, dylib symlinked) 235 passed, 0 failed (0 unexpected), 3.850s. Release installed `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign valid on disk/satisfies Designated Requirement, one app only. Real screenshots `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png`. |
+No card.
 
 ## Done
 
@@ -73,3 +72,4 @@ No card.
 | S15 | End-to-end test of every Keeper state against /Applications/Keeper.app and the test suite; screenshot every state; report state table | Commit c032e42 (verified on main by CTO, 12 Dec 2026; plan and e2e screenshots exist on GitHub). Plan: `docs/plans/S15-e2e-plan.md`. Debug build-for-testing BUILD SUCCEEDED (`xcodebuild -project app/Keeper.xcodeproj -scheme Keeper -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/opencode/keeper-dd CODE_SIGNING_ALLOWED=NO build-for-testing`). Full suite (S5 route, dylib symlinked into xctest bundle `Contents/Frameworks`) => 222 passed, 0 failed, 0 unexpected (3.608s, includes S5_REAL_MODEL_SMOKE). Release installed to `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign `--verify --deep --strict --verbose=2` valid on disk/satisfies Designated Requirement; one Keeper.app process only. Real app: launched regular activation, floating panel opened, full window opened then closed while process stayed alive (Dock/menu bar standing). Full path: `docs/design/shots/e2e/keeper-e2e-proof-note.txt` change recorded in watcher DB (`events` created 2026-12-12 21:43:33) and indexed (`indexed_files` status=indexed, chunk_count=1). State screenshots in `docs/design/shots/e2e/` (idle empty, asking/loading, answered+citations, no-record, model unavailable, error, paused, paused-no-FDA, paused-no-picked-folders, indexing, first-run permission ask; real-app floating/full-window/settings panes). Settings fix: Answering BYOK fields use LabeledContent label + prompt (no duplicate standing hint label). S9 gate unchanged; level B only.  |
 
 | S16 | Answer quality: eval harness (32 plain-English golden questions), intent routing, gist-first answers, no marker leak/chips on no-record, retry in place, RAG stopword/stem fix | Commit f5ced44 (verified on main by CTO, 13 Dec 2026; eval `docs/plans/s16-eval.md` and screenshot `docs/design/shots/s16/keeper-running.png` exist on GitHub). Eval before/after: retrieval 22/32->32/32, citation truth 14/32->32/32, no retry/error 13/32->32/32, friendly 10/32->32/32, gist 13/32->32/32. Full suite 229 passed, 0 failed (S5 xcrun route, dd2). Release installed `/Applications/Keeper.app`, codesign valid, one app only. No S9 claim; level B. |
+| S17 | Window model: full and mini switch, mini owns clicks, owl beside floating messages | Commit fb7876f (verified on main by CTO, 13 Dec 2026; plan and three screenshots exist on GitHub). Plan `docs/plans/S17-window-model-plan.md` (manager+engineer review passes). Full/mini switch both ways, shared `ConversationViewModel` state kept. Mini transparent but owns clicks (`HitOwningHostingView`). Owl beside floating messages (Eney form). Dock + menu bar both stand. Native only; no S9 claim; level B plain. Build-for-testing BUILD SUCCEEDED. Full suite (S5 xcrun route, dd2) 235 passed, 0 failed (0 unexpected), 3.850s. Release installed `/Applications/Keeper.app` (`scripts/install-to-applications.sh`), codesign valid on disk/satisfies Designated Requirement, one app only. Real screenshots `docs/design/shots/s17/s17-mini.png`, `docs/design/shots/s17/s17-full.png`, `docs/design/shots/s17/s17-switch.png`. |
