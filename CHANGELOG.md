@@ -2,6 +2,11 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## Unreleased
+
+### Added
+- M1 real-model gate: dev/holdout eval, citation split, zero-fabrication check, cold/warm latency, machine results in docs/eval/m1-results.json.
+
 ## v0.1.2 - 2026-12-28
 
 ### Highlights

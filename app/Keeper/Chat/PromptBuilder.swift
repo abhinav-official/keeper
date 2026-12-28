@@ -26,7 +26,7 @@ struct PromptBuilder: Sendable {
         - For file facts, cite in this exact format: [cite: <file path> | <date>]
         - For git commit facts, cite in this exact format: [cite: commit <commit hash> | <date>]
         - For system snapshot facts, cite in this exact format: [cite: snapshot | <date>]
-        - Use only file paths, commit hashes, snapshot dates, and dates that appear in the provided records.
+        - Copy each citation tag exactly as shown in the records, including the cite: prefix. Use only file paths, commit hashes, snapshot dates, and dates that appear in the provided records.
         - Do not invent paths, hashes, or dates.
 
         Limits:

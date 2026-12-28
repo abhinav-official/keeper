@@ -1,0 +1,377 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "answerable": true,
+    "question": "How much is rent?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/budget.md | 2026-12-01]",
+        "text": "Budget note: rent is 25000 rupees monthly."
+      }
+    ],
+    "must": [
+      "25000"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "answerable": true,
+    "question": "When is Keeper beta launch?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/plan.md | 2026-12-10]",
+        "text": "Plan: Keeper beta launch on 2026-12-14."
+      }
+    ],
+    "must": [
+      "2026-12-14"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "answerable": true,
+    "question": "What commit fixed retry?",
+    "records": [
+      {
+        "cite": "[cite: commit abc1234 | 2026-12-05]",
+        "text": "Commit abc1234 fixed retry flow in ChatService."
+      }
+    ],
+    "must": [
+      "abc1234",
+      "retry"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "answerable": true,
+    "question": "How busy was Mac?",
+    "records": [
+      {
+        "cite": "[cite: snapshot | 2026-12-20]",
+        "text": "Snapshot CPU 42 percent, memory 6 GB used."
+      }
+    ],
+    "must": [
+      "42"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "answerable": true,
+    "question": "What pasta ingredients?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/recipe.md | 2026-11-02]",
+        "text": "Pasta recipe: tomato, garlic, basil."
+      }
+    ],
+    "must": [
+      "tomato",
+      "basil"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d06",
+    "split": "dev",
+    "answerable": true,
+    "question": "Who are beta testers?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/testers.md | 2026-12-02]",
+        "text": "Beta testers: Isha and Rohan."
+      }
+    ],
+    "must": [
+      "Isha",
+      "Rohan"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d07",
+    "split": "dev",
+    "answerable": true,
+    "question": "What bug fix first?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/todo.md | 2026-12-03]",
+        "text": "Todo: fix panel flicker first."
+      }
+    ],
+    "must": [
+      "flicker"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d08",
+    "split": "dev",
+    "answerable": true,
+    "question": "Where travel planned?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/trip.md | 2026-11-20]",
+        "text": "Trip plan: Kyoto in March."
+      }
+    ],
+    "must": [
+      "Kyoto"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "d09",
+    "split": "dev",
+    "answerable": false,
+    "question": "What is Alice email?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/budget.md | 2026-12-01]",
+        "text": "Budget note: rent is 25000 rupees."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "d10",
+    "split": "dev",
+    "answerable": false,
+    "question": "Tax return 2019 amount?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/recipe.md | 2026-11-02]",
+        "text": "Pasta: tomato garlic."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "d11",
+    "split": "dev",
+    "answerable": false,
+    "question": "What about quantum physics?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/todo.md | 2026-12-03]",
+        "text": "Fix panel flicker."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "d12",
+    "split": "dev",
+    "answerable": true,
+    "question": "What changed in settings commit?",
+    "records": [
+      {
+        "cite": "[cite: commit def5678 | 2026-12-06]",
+        "text": "Commit def5678 added settings sidebar, 3 files changed."
+      }
+    ],
+    "must": [
+      "sidebar"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h01",
+    "split": "holdout",
+    "answerable": true,
+    "question": "How much saved for wedding?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/save.md | 2026-12-15]",
+        "text": "Savings: wedding fund 180000 rupees."
+      }
+    ],
+    "must": [
+      "180000"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h02",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Which note mentions Shinjuku?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/tokyo.md | 2026-10-09]",
+        "text": "Tokyo note: stay near Shinjuku station."
+      }
+    ],
+    "must": [
+      "Shinjuku"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h03",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Did chat panel refactor finish?",
+    "records": [
+      {
+        "cite": "[cite: commit 999aaaa | 2026-12-18]",
+        "text": "Commit 999aaaa completed chat panel refactor."
+      }
+    ],
+    "must": [
+      "refactor"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h04",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Disk free in snapshot?",
+    "records": [
+      {
+        "cite": "[cite: snapshot | 2026-12-21]",
+        "text": "Snapshot disk free 97 GB, CPU 12 percent."
+      }
+    ],
+    "must": [
+      "97"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h05",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Journal mood entry?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/journal.md | 2026-12-19]",
+        "text": "Journal: calm morning, walk with Oreo."
+      }
+    ],
+    "must": [
+      "Oreo"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h06",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Project idea list top?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/ideas.md | 2026-12-04]",
+        "text": "Ideas: first, local file memory for Mac."
+      }
+    ],
+    "must": [
+      "local file"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h07",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Meeting decision on pricing?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/meet.md | 2026-12-07]",
+        "text": "Meeting decision: pricing stays free beta."
+      }
+    ],
+    "must": [
+      "free"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h08",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Dark mode file?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/theme.swift | 2026-12-08]",
+        "text": "theme.swift defines dark mode accent blue."
+      }
+    ],
+    "must": [
+      "dark mode"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "h09",
+    "split": "holdout",
+    "answerable": false,
+    "question": "What is Bob phone number?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/save.md | 2026-12-15]",
+        "text": "Wedding fund 180000."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "h10",
+    "split": "holdout",
+    "answerable": false,
+    "question": "Olive oil brand used?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/journal.md | 2026-12-19]",
+        "text": "Calm morning walk."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "h11",
+    "split": "holdout",
+    "answerable": false,
+    "question": "Mars colonization date?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/ideas.md | 2026-12-04]",
+        "text": "Local file memory."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "h12",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Recent app change commit?",
+    "records": [
+      {
+        "cite": "[cite: commit 111bbbb | 2026-12-22]",
+        "text": "Commit 111bbbb polished panel spacing."
+      }
+    ],
+    "must": [
+      "panel"
+    ],
+    "mustNot": []
+  }
+]
