@@ -48,6 +48,7 @@ struct PermissionAskView: View {
                 Button("Use picked folders only") {
                     model.choosePickedFolders()
                 }
+                .accessibilityHint("Keeper watches only folders you pick")
             }
 
             Text(model.statusLine)
@@ -62,6 +63,9 @@ struct PermissionAskView: View {
                         Text(path)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .help(path)
                     }
                 }
             }
@@ -70,5 +74,6 @@ struct PermissionAskView: View {
         }
         .padding(24)
         .frame(width: 680, height: 560)
+        .tint(KeeperTheme.accent)
     }
 }

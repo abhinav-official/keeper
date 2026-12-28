@@ -4,6 +4,7 @@ struct ConversationWindowView: View {
     @ObservedObject var model: ConversationViewModel
     var onOpenSettings: (() -> Void)? = nil
     var onShowMini: (() -> Void)? = nil
+    @State private var pendingDeleteID: String? = nil
 
     var body: some View {
         NavigationSplitView {
@@ -28,7 +29,8 @@ struct ConversationWindowView: View {
                         } label: {
                             Label("New conversation", systemImage: "square.and.pencil")
                         }
-                        .help("New conversation")
+                        .help("New conversation (Command N)")
+                        .keyboardShortcut("n", modifiers: .command)
 
                         Button {
                             onOpenSettings?()
@@ -42,6 +44,18 @@ struct ConversationWindowView: View {
         }
         .tint(KeeperTheme.accent)
         .frame(minWidth: 760, minHeight: 520)
+        .confirmationDialog("Delete this conversation?", isPresented: Binding(
+            get: { pendingDeleteID != nil },
+            set: { if !$0 { pendingDeleteID = nil } }
+        ), titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                if let pendingDeleteID { model.deleteConversation(id: pendingDeleteID) }
+                pendingDeleteID = nil
+            }
+            Button("Cancel", role: .cancel) { pendingDeleteID = nil }
+        } message: {
+            Text("The conversation is removed from Keeper. Your files stay.")
+        }
     }
 
     private var sidebar: some View {
@@ -76,7 +90,7 @@ struct ConversationWindowView: View {
                         .tag(summary.id)
                         .contextMenu {
                             Button("Delete Conversation", role: .destructive) {
-                                model.deleteConversation(id: summary.id)
+                                pendingDeleteID = summary.id
                             }
                         }
                     }

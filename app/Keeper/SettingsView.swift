@@ -7,6 +7,34 @@ struct SettingsView: View {
     let preferences: PermissionPreferences
 
     @State private var selectedTab: SettingsTab = .permission
+    @State private var pendingRemoval: PendingRemoval? = nil
+
+    enum PendingRemoval: Identifiable {
+        case folder(String)
+        case excluded(String)
+        case apiKey
+        var id: String {
+            switch self {
+            case .folder(let p): return "folder-" + p
+            case .excluded(let p): return "excluded-" + p
+            case .apiKey: return "apiKey"
+            }
+        }
+        var title: String {
+            switch self {
+            case .folder: return "Remove this folder?"
+            case .excluded: return "Remove this exclusion?"
+            case .apiKey: return "Remove the saved API key?"
+            }
+        }
+        var message: String {
+            switch self {
+            case .folder(let p): return "Keeper stops watching \(p). Past records stay."
+            case .excluded(let p): return "Keeper may record \(p) again."
+            case .apiKey: return "The key is deleted from Keychain. BYOK turns off."
+            }
+        }
+    }
 
     enum SettingsTab: String, CaseIterable, Identifiable {
         case permission = "Permission"
@@ -44,6 +72,24 @@ struct SettingsView: View {
         .tint(KeeperTheme.accent)
         .frame(minWidth: 720, minHeight: 520)
         .onAppear { sightLimitsModel.refresh() }
+        .confirmationDialog(
+            pendingRemoval?.title ?? "",
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingRemoval
+        ) { removal in
+            Button("Remove", role: .destructive) {
+                switch removal {
+                case .folder(let p): removePickedFolder(p)
+                case .excluded(let p): sightLimitsModel.removeExcludedPath(p)
+                case .apiKey: chatSettingsModel.removeKey()
+                }
+                pendingRemoval = nil
+            }
+            Button("Cancel", role: .cancel) { pendingRemoval = nil }
+        } message: { removal in
+            Text(removal.message)
+        }
     }
 
     @ViewBuilder
@@ -73,7 +119,7 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     } else if preferences.scopeMode == .fullDiskAccess {
                         Text("Not granted")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(KeeperTheme.warning)
                     } else {
                         Text("Not required for picked folders")
                             .foregroundStyle(.secondary)
@@ -118,13 +164,16 @@ struct SettingsView: View {
                                 Text(folder.path)
                                     .font(.system(.callout, design: .monospaced))
                                     .textSelection(.enabled)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .help(folder.path)
                                 Spacer()
                                 Button("Show in Finder") {
                                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
                                 }
                                 .buttonStyle(.link)
                                 if preferences.scopeMode == .pickedFolders {
-                                    Button("Remove") { removePickedFolder(folder.path) }
+                                    Button("Remove", role: .destructive) { pendingRemoval = .folder(folder.path) }
                                         .buttonStyle(.link)
                                 }
                             }
@@ -167,7 +216,7 @@ struct SettingsView: View {
                             Text(path)
                                 .font(.system(.callout, design: .monospaced))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Button("Remove") { sightLimitsModel.removeExcludedPath(path) }
+                            Button("Remove", role: .destructive) { pendingRemoval = .excluded(path) }
                         }
                     }
                 }
@@ -282,11 +331,15 @@ struct SettingsView: View {
                     SecureField("", text: $chatSettingsModel.apiKeyDraft, prompt: Text("Enter API key"))
                         .textFieldStyle(.roundedBorder)
                         .frame(minWidth: 220)
+                        .accessibilityLabel("API key")
+                        .accessibilityHint("Stored in Keychain, never shown again")
                 }
 
                 HStack(spacing: 12) {
                     Button("Save key") { chatSettingsModel.saveKey() }
-                    Button("Remove key") { chatSettingsModel.removeKey() }
+                        .disabled(chatSettingsModel.apiKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button("Remove key", role: .destructive) { pendingRemoval = .apiKey }
+                        .disabled(!chatSettingsModel.keySaved)
                     if chatSettingsModel.keySaved {
                         Text("Key saved in Keychain")
                             .font(.caption)
@@ -301,7 +354,7 @@ struct SettingsView: View {
                 if chatSettingsModel.settings.route == .byok && !chatSettingsModel.canUseBYOKRoute {
                     Text(chatSettingsModel.byokRouteBlockedReason())
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(KeeperTheme.warning)
                 }
 
                 if let status = chatSettingsModel.statusMessage {
