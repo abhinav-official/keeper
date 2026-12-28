@@ -27,9 +27,20 @@ enum KeeperTheme {
     /// through to the app behind (Chrome). 0.15 sits in the owner
     /// range 0.1 to 0.2, light shade in light mode, dark in dark.
     static let panelShadeOpacity: Double = 0.15
+    /// Invisible capture alpha on panel background. Defines window
+    /// shape for scroll/clicks without a visible box.
+    static let panelCaptureAlpha: Double = 0.01
     static var panelShade: Color {
         Color(nsColor: .windowBackgroundColor).opacity(panelShadeOpacity)
     }
+    /// Secondary text on translucent floating cards. System secondary
+    /// (black 0.50 light) is 3.9:1 on the card, under AA 4.5:1.
+    /// Alpha 0.65 measures 6.7:1 light, 7.0:1 dark, worst backdrop.
+    static let secondaryText = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(white: 1, alpha: 0.65)
+            : NSColor(white: 0, alpha: 0.65)
+    })
 
     static let gradient = LinearGradient(
         colors: [accentSolid, accentLift],
@@ -56,6 +67,15 @@ enum KeeperContrast {
             c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
         }
         return 0.2126 * f(rgb.0) + 0.7152 * f(rgb.1) + 0.0722 * f(rgb.2)
+    }
+    /// Alpha composite of fg at alpha over bg, sRGB channels.
+    static func composite(
+        _ fg: (Double, Double, Double), alpha: Double,
+        over bg: (Double, Double, Double)
+    ) -> (Double, Double, Double) {
+        (fg.0 * alpha + bg.0 * (1 - alpha),
+         fg.1 * alpha + bg.1 * (1 - alpha),
+         fg.2 * alpha + bg.2 * (1 - alpha))
     }
     // Measured pairs (sRGB)
     static let accentLight = (0.231, 0.353, 0.600)

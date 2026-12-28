@@ -34,6 +34,49 @@ final class KeeperThemeTests: XCTestCase {
             KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.darkBackground), 4.5)
     }
 
+    func testFloatingCardTextPassesAAWorstBackdrop() {
+        // RA v0.3.2: chat column shade 0.15 over any backdrop, cards
+        // and pills control background 0.94 over the shade. Text
+        // never sits on the shade alone. Worst backdrops: pure
+        // black and pure white, both appearances. System colors
+        // measured on this Mac: window/control bg white light,
+        // 0.118 gray dark; label alpha 0.847; secondary alpha
+        // 0.498 light (3.9:1, fails, replaced by secondaryText
+        // alpha 0.65), 0.549 dark.
+        let cases: [(shade: (Double, Double, Double),
+                     card: (Double, Double, Double),
+                     text: (Double, Double, Double),
+                     primaryAlpha: Double)] = [
+            ((1, 1, 1), (1, 1, 1), (0, 0, 0), 0.847),          // light
+            ((0.118, 0.118, 0.118), (0.118, 0.118, 0.118),
+             (1, 1, 1), 0.847),                                  // dark
+        ]
+        for c in cases {
+            for backdrop in [(0.0, 0.0, 0.0), (1.0, 1.0, 1.0)] {
+                let shade = KeeperContrast.composite(
+                    c.shade, alpha: KeeperTheme.panelShadeOpacity, over: backdrop)
+                let card = KeeperContrast.composite(c.card, alpha: 0.94, over: shade)
+                let primary = KeeperContrast.composite(
+                    c.text, alpha: c.primaryAlpha, over: card)
+                XCTAssertGreaterThanOrEqual(
+                    KeeperContrast.ratio(primary, card), 4.5,
+                    "primary on card, backdrop \(backdrop)")
+                let secondary = KeeperContrast.composite(
+                    c.text, alpha: 0.65, over: card)
+                XCTAssertGreaterThanOrEqual(
+                    KeeperContrast.ratio(secondary, card), 4.5,
+                    "secondaryText on card, backdrop \(backdrop)")
+                // Citation chip: control bg 0.82 over the keeper card.
+                let chip = KeeperContrast.composite(c.card, alpha: 0.82, over: card)
+                let chipText = KeeperContrast.composite(
+                    c.text, alpha: c.primaryAlpha, over: chip)
+                XCTAssertGreaterThanOrEqual(
+                    KeeperContrast.ratio(chipText, chip), 4.5,
+                    "citation text on chip, backdrop \(backdrop)")
+            }
+        }
+    }
+
     func testOldDarkAccentAndLightOrangeFailedAA() {
         // Guards the M2 fix: these were the shipped values.
         XCTAssertLessThan(
@@ -132,6 +175,47 @@ final class KeeperM2SnapshotTests: XCTestCase {
             hosting.cacheDisplay(in: hosting.bounds, to: rep)
             let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
             try png.write(to: dir.appendingPathComponent("v031-mini-\(suffix).png"))
+            window.orderOut(nil)
+            XCTAssertGreaterThan(png.count, 5000)
+        }
+    }
+
+    func testRenderMiniOwlOutsideOverBackdrop() throws {
+        // v0.3.2 proof: owl outside chat window, window invisible,
+        // chat column shade only, over a busy page behind.
+        let vm = ConversationViewModel()
+        for dark in [false, true] {
+            let suffix = dark ? "dark" : "light"
+            let backdrop = ZStack {
+                (dark ? Color.black : Color.white)
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(0..<24, id: \.self) { i in
+                        Text("Chrome page line \(i) the quick brown fox jumps over")
+                            .font(.title3)
+                            .foregroundStyle(dark ? Color.white : Color.black)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(16)
+                ConversationView(model: vm, mode: .floating)
+                    .frame(width: 460, height: 460)
+            }
+            let dir = URL(fileURLWithPath: "/tmp/keeper-v032-shots")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let hosting = NSHostingView(rootView: backdrop.environment(\.colorScheme, dark ? .dark : .light))
+            hosting.frame = NSRect(x: 0, y: 0, width: 580, height: 560)
+            hosting.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            let window = NSWindow(contentRect: hosting.frame, styleMask: [.titled],
+                                  backing: .buffered, defer: false)
+            window.appearance = hosting.appearance
+            window.contentView = hosting
+            window.orderFrontRegardless()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+            hosting.layoutSubtreeIfNeeded()
+            let rep = try XCTUnwrap(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            try png.write(to: dir.appendingPathComponent("v032-mini-\(suffix).png"))
             window.orderOut(nil)
             XCTAssertGreaterThan(png.count, 5000)
         }

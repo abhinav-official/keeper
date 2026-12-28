@@ -35,7 +35,7 @@ final class PanelControllerTests: XCTestCase {
         // One shade only (SwiftUI rounded fill), owner range 0.1 to 0.2.
         // Panel/layer clear so three shades never stack to ~0.39.
         XCTAssertTrue((0.1...0.2).contains(KeeperTheme.panelShadeOpacity))
-        XCTAssertEqual(controller.panel.backgroundColor, .clear)
+        XCTAssertEqual(controller.panel.backgroundColor.alphaComponent, KeeperTheme.panelCaptureAlpha, accuracy: 0.001)
         let layer = controller.panel.contentView?.layer
         XCTAssertEqual(layer?.cornerRadius, 20)
         XCTAssertEqual(layer?.masksToBounds, true)
@@ -88,6 +88,94 @@ final class PanelControllerTests: XCTestCase {
                       NSPoint(x: 458, y: 518)] {
             XCTAssertNotNil(content?.hitTest(point), "gap at \(point) must hit panel")
         }
+    }
+
+    func testBoundaryHitTestEdgesOwlGapAndOutside() {
+        // RA v0.3.2: owl outside window, frame invisible. Every pixel
+        // inside the frame is Keeper's, edges and owl gap included.
+        // One point outside, Keeper owns nothing.
+        let controller = PanelController(defaults: makeDefaults())
+        let content = controller.panel.contentView
+        let w = PanelController.defaultSize.width
+        let h = PanelController.defaultSize.height
+        let inside = [
+            NSPoint(x: 0.5, y: 0.5),                 // bottom-left corner
+            NSPoint(x: w - 0.5, y: 0.5),             // bottom-right
+            NSPoint(x: 0.5, y: h - 0.5),             // top-left
+            NSPoint(x: w - 0.5, y: h - 0.5),         // top-right
+            NSPoint(x: 30, y: 30),                   // owl column
+            NSPoint(x: 62, y: 200),                  // gap owl to chat
+            NSPoint(x: w / 2, y: h - 2),             // top edge strip
+            NSPoint(x: 2, y: h / 2),                 // left edge strip
+        ]
+        for point in inside {
+            XCTAssertNotNil(content?.hitTest(point),
+                            "inside point \(point) must hit Keeper")
+        }
+        let outside = [
+            NSPoint(x: -0.5, y: h / 2),
+            NSPoint(x: w + 0.5, y: h / 2),
+            NSPoint(x: w / 2, y: -0.5),
+            NSPoint(x: w / 2, y: h + 0.5),
+        ]
+        for point in outside {
+            XCTAssertNil(content?.hitTest(point),
+                         "outside point \(point) must pass through")
+        }
+        XCTAssertTrue(content?.acceptsFirstMouse(for: nil) ?? false)
+    }
+
+    func testGapClicksSwallowedNotForwarded() throws {
+        // Click counterpart of the scroll spy: gap mouse events stop
+        // at hosting view and panel, never chain to a next responder.
+        let controller = PanelController(defaults: makeDefaults())
+        let content = try XCTUnwrap(controller.panel.contentView)
+        let spy = ClickSpyView()
+        content.nextResponder = spy
+        controller.panel.nextResponder = spy
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp, .rightMouseDown] {
+            let event = try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: 62, y: 200),
+                modifierFlags: [], timestamp: 0,
+                windowNumber: controller.panel.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            content.mouseDown(with: event)
+            content.mouseUp(with: event)
+            content.rightMouseDown(with: event)
+            controller.panel.mouseDown(with: event)
+            controller.panel.mouseUp(with: event)
+            controller.panel.rightMouseDown(with: event)
+        }
+        XCTAssertEqual(spy.clickCount, 0,
+                       "gap clicks must stop in Keeper, never chain behind")
+    }
+
+    func testVoiceOverTreeHasControlsNoOwl() throws {
+        // Owl is decoration outside the window: hidden from VoiceOver.
+        // Real controls keep labels. Tree read from the live panel.
+        let controller = PanelController(defaults: makeDefaults())
+        controller.showPanel(relativeTo: nil)
+        defer { controller.hidePanel() }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        controller.panel.contentView?.layoutSubtreeIfNeeded()
+        var labels: [String] = []
+        func walk(_ element: Any, depth: Int) {
+            guard depth < 14 else { return }
+            if let obj = element as? NSObject {
+                if let label = obj.value(forKey: "accessibilityLabel") as? String,
+                   !label.isEmpty {
+                    labels.append(label)
+                }
+                if let children = obj.value(forKey: "accessibilityChildren") as? [Any] {
+                    for child in children { walk(child, depth: depth + 1) }
+                }
+            }
+        }
+        if let content = controller.panel.contentView { walk(content, depth: 0) }
+        XCTAssertTrue(labels.contains("Settings"), "labels: \(labels)")
+        XCTAssertTrue(labels.contains("Open full window"), "labels: \(labels)")
+        XCTAssertFalse(labels.contains { $0.lowercased().contains("owl") },
+                       "owl must stay hidden, labels: \(labels)")
     }
 
     func testSavesAndRestoresPanelSize() {
@@ -170,6 +258,13 @@ final class PanelControllerTests: XCTestCase {
 private final class ScrollSpyView: NSView {
     var scrollCount = 0
     override func scrollWheel(with event: NSEvent) { scrollCount += 1 }
+}
+
+private final class ClickSpyView: NSView {
+    var clickCount = 0
+    override func mouseDown(with event: NSEvent) { clickCount += 1 }
+    override func mouseUp(with event: NSEvent) { clickCount += 1 }
+    override func rightMouseDown(with event: NSEvent) { clickCount += 1 }
 }
 
 private final class BlockingPanelChatAnswering: ChatAnswering, @unchecked Sendable {

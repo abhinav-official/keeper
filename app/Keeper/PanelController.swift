@@ -16,6 +16,9 @@ final class KeeperPanel: NSPanel {
     /// Scroll that reaches the panel (gap between cards, edge of the
     /// message list) stops here. It must never chain to the app behind.
     override func scrollWheel(with event: NSEvent) {}
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {}
+    override func rightMouseDown(with event: NSEvent) {}
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -34,6 +37,12 @@ final class HitOwningHostingView<Content: View>: NSHostingView<Content> {
     /// Swallow scroll in gaps the SwiftUI ScrollView does not own.
     /// The ScrollView itself still gets scroll first when cursor is on it.
     override func scrollWheel(with event: NSEvent) {}
+
+    /// Gap clicks stop here too. Controls SwiftUI hit-tests first
+    /// still receive their clicks; only unowned pixels reach this.
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {}
+    override func rightMouseDown(with event: NSEvent) {}
 }
 
 @MainActor
@@ -70,11 +79,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.isOpaque = false
-        // Single shade only: the SwiftUI rounded fill (0.15). Panel and
-        // layer stay clear so shades do not stack past the owner range.
-        // Inside the rounded shape alpha is 0.15, so events land here;
-        // clear corners sit outside the visible panel and pass through.
-        panel.backgroundColor = .clear
+        // Invisible integrated window: background alpha 0.01, no
+        // visible box. A clear background makes window server treat
+        // gap pixels as outside, scroll falls to Chrome behind.
+        // Capture alpha defines shape, scroll stays in Keeper.
+        panel.backgroundColor = NSColor.black.withAlphaComponent(KeeperTheme.panelCaptureAlpha)
         panel.hasShadow = false
         panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false

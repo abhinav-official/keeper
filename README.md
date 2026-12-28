@@ -15,7 +15,7 @@ Keeper sits on your Mac, watches file changes, and answers from your own Mac. Ea
 
 </p>
 
-> **Beta (v0.3.1).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
+> **Beta (v0.3.2).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
 
 ## Highlights
 
