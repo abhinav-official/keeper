@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
+
+## v0.1.1 - 2026-12-28
+
+### Highlights
+
+- README in Immich style: highlights, badges, changelog and release links
+- First proper changelog
+
+### Documentation
+
+- docs: Immich-style README header, highlights, install link
+- docs: add CHANGELOG.md
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.1.0-beta...v0.1.1
+
+## v0.1.0 - 2026-12-14
+
+### Highlights
+
+- First public beta
+- Native macOS menu bar app with full and mini windows
+- Answers cite file and date, 235 tests
+
+### Features
+
+- feat: FSEvents file watching with local SQLite index
+- feat: Apple Intelligence answers, BYOK optional
+- feat: theme, polish, screenshots
+
+Note: tagged v0.1.0-beta at launch. From v0.1.1, release titles use vX.Y.Z only.
