@@ -1,8 +1,29 @@
+<p align="center">
+
 # 🦉 Keeper
+
+**Your Mac remembers. Keeper answers, with citations.**
 
 Keeper sits on your Mac, watches file changes, and answers from your own Mac. Each answer cites the file and the date.
 
-> **Beta (v0.1.0-beta).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
+[![Release](https://img.shields.io/github/v/release/abhinav-official/keeper?include_prereleases)](https://github.com/abhinav-official/keeper/releases)
+[![Platform](https://img.shields.io/badge/platform-macOS-black)](#install-beta)
+
+[Releases](https://github.com/abhinav-official/keeper/releases) ·
+[Changelog](CHANGELOG.md) ·
+[Docs](docs/plan-v1.md)
+
+</p>
+
+> **Beta (v0.1.1).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
+
+## Highlights
+
+- Native macOS menu bar app, Swift, SwiftUI, AppKit
+- Watches file changes, keeps one local SQLite record
+- Answers cite the file and the date, or say no record
+- Apple Intelligence on device by default, BYOK optional
+- No data leaves your Mac by default
 
 ## Screenshots
 
@@ -35,7 +56,7 @@ More shots: [mini dark](docs/design/shots/s18/s18-mini-dark.png), [settings dark
 
 ## Install (beta)
 
-1. Download `Keeper-0.1.0-beta.zip` from the [latest GitHub release](https://github.com/abhinav-official/keeper/releases/tag/v0.1.0-beta).
+1. Download the latest build from [GitHub Releases](https://github.com/abhinav-official/keeper/releases).
 2. Unzip it.
 3. Move `Keeper.app` to `Applications`.
 4. First time: right-click `Keeper.app` and choose **Open** (the app is ad-hoc signed, not notarized).
@@ -51,3 +72,11 @@ More shots: [mini dark](docs/design/shots/s18/s18-mini-dark.png), [settings dark
 ## Repo order
 
 The root holds three files only: README.md, heart.lock and .gitignore. Each other file lives in a named folder, by kind: docs, and later code folders as the build grows.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). Release notes follow the same format: highlights first, grouped changes after.
+
+## License
+
+Beta builds are ad-hoc signed, not notarized.
