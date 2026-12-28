@@ -13,6 +13,7 @@ All notable changes to Keeper. Format: highlights first, grouped changes after, 
 
 - Clear panel background let window server pass gap scroll to Chrome behind. Capture alpha 0.01 on panel background defines shape, no visible box.
 - Installed app reported version 0.1.0 while release was v0.3.1.
+- RA fix-first gaps closed: boundary click, worst-backdrop contrast, and VoiceOver tree proofs. Floating secondary text now passes AA. Evidence in docs/design/V032-EVIDENCE.md.
 
 **Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.3.1...v0.3.2
 

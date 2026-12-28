@@ -175,7 +175,7 @@ struct ConversationView: View {
             ProgressView().controlSize(.small)
             Text("Indexing recent changes...")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(KeeperTheme.secondaryText)
             Spacer()
         }
         .padding(10)
@@ -187,7 +187,7 @@ struct ConversationView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Ask about a file, a change, or a day.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(KeeperTheme.secondaryText)
             Button("Ask a question") { questionFocused = true }
                 .buttonStyle(.link)
                 .font(.subheadline)
@@ -202,7 +202,7 @@ struct ConversationView: View {
             ProgressView().controlSize(.small)
             Text("Finding an answer...")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(KeeperTheme.secondaryText)
             Spacer()
         }
         .padding(12)
@@ -381,7 +381,9 @@ struct ConversationView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(message.text)
                 .font(.body)
-                .foregroundStyle(message.kind == .normal ? .primary : .secondary)
+                .foregroundStyle(message.kind == .normal || floating
+                    ? AnyShapeStyle(Color.primary)
+                    : AnyShapeStyle(Color.secondary))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
 

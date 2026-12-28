@@ -16,6 +16,9 @@ final class KeeperPanel: NSPanel {
     /// Scroll that reaches the panel (gap between cards, edge of the
     /// message list) stops here. It must never chain to the app behind.
     override func scrollWheel(with event: NSEvent) {}
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {}
+    override func rightMouseDown(with event: NSEvent) {}
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -34,6 +37,12 @@ final class HitOwningHostingView<Content: View>: NSHostingView<Content> {
     /// Swallow scroll in gaps the SwiftUI ScrollView does not own.
     /// The ScrollView itself still gets scroll first when cursor is on it.
     override func scrollWheel(with event: NSEvent) {}
+
+    /// Gap clicks stop here too. Controls SwiftUI hit-tests first
+    /// still receive their clicks; only unowned pixels reach this.
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {}
+    override func rightMouseDown(with event: NSEvent) {}
 }
 
 @MainActor
