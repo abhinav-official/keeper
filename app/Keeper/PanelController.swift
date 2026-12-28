@@ -13,6 +13,10 @@ final class KeeperPanel: NSPanel {
         onEscape?()
     }
 
+    /// Scroll that reaches the panel (gap between cards, edge of the
+    /// message list) stops here. It must never chain to the app behind.
+    override func scrollWheel(with event: NSEvent) {}
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }
@@ -26,6 +30,10 @@ final class HitOwningHostingView<Content: View>: NSHostingView<Content> {
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    /// Swallow scroll in gaps the SwiftUI ScrollView does not own.
+    /// The ScrollView itself still gets scroll first when cursor is on it.
+    override func scrollWheel(with event: NSEvent) {}
 }
 
 @MainActor
@@ -62,7 +70,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.isOpaque = false
-        panel.backgroundColor = .clear
+        // Translucent shade over the whole frame, corners included.
+        // Alpha 0 pixels pass scroll/clicks to the window behind.
+        panel.backgroundColor = KeeperTheme.panelShadeNSColor
         panel.hasShadow = false
         panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false
@@ -85,7 +95,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let hostingView = HitOwningHostingView(rootView: rootView)
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
         hostingView.wantsLayer = true
-        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
+        hostingView.layer?.backgroundColor = KeeperTheme.panelShadeNSColor.cgColor
         panel.contentView = hostingView
 
         self.panel = panel

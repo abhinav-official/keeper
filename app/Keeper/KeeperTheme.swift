@@ -22,6 +22,18 @@ enum KeeperTheme {
             : NSColor(red: 0.706, green: 0.325, blue: 0.035, alpha: 1)
     })
 
+    /// Mini panel shade. Whole panel frame carries this alpha, so no
+    /// pixel is fully clear: clear pixels let scroll and clicks fall
+    /// through to the app behind (Chrome). 0.15 sits in the owner
+    /// range 0.1 to 0.2, light shade in light mode, dark in dark.
+    static let panelShadeOpacity: Double = 0.15
+    static var panelShade: Color {
+        Color(nsColor: .windowBackgroundColor).opacity(panelShadeOpacity)
+    }
+    static var panelShadeNSColor: NSColor {
+        NSColor.windowBackgroundColor.withAlphaComponent(CGFloat(panelShadeOpacity))
+    }
+
     static let gradient = LinearGradient(
         colors: [accentSolid, accentLift],
         startPoint: .topLeading,

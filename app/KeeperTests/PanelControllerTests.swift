@@ -28,13 +28,29 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertFalse(controller.panel.isReleasedWhenClosed)
     }
 
-    func testPanelIsTransparentFloatingSurface() {
+    func testPanelIsTranslucentFloatingSurface() {
         let controller = PanelController(defaults: makeDefaults())
 
         XCTAssertFalse(controller.panel.isOpaque)
-        XCTAssertEqual(controller.panel.backgroundColor, .clear)
+        // Shade, not clear: alpha 0 pixels pass scroll to the app behind.
+        XCTAssertNotEqual(controller.panel.backgroundColor, .clear)
+        XCTAssertEqual(controller.panel.backgroundColor.alphaComponent,
+                       CGFloat(KeeperTheme.panelShadeOpacity), accuracy: 0.01)
+        XCTAssertTrue((0.1...0.2).contains(KeeperTheme.panelShadeOpacity))
         XCTAssertFalse(controller.panel.hasShadow)
         XCTAssertEqual(controller.panel.level, .floating)
+    }
+
+    func testPanelOwnsHitTestInGaps() {
+        let controller = PanelController(defaults: makeDefaults())
+        let content = controller.panel.contentView
+        XCTAssertNotNil(content)
+        // Corners and gaps between cards still hit Keeper, not behind.
+        for point in [NSPoint(x: 2, y: 2),
+                      NSPoint(x: 230, y: 260),
+                      NSPoint(x: 458, y: 518)] {
+            XCTAssertNotNil(content?.hitTest(point), "gap at \(point) must hit panel")
+        }
     }
 
     func testSavesAndRestoresPanelSize() {

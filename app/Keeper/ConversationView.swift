@@ -47,7 +47,19 @@ struct ConversationView: View {
         .padding(.top, 10)
         .padding(.bottom, 12)
         .frame(minWidth: 400, minHeight: 360)
-        .background(Color.clear)
+        .background {
+            // Translucent panel: 0.15 shade over the whole frame.
+            // No clear gaps, so scroll between cards stays in Keeper
+            // and never reaches Chrome behind.
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(KeeperTheme.panelShade)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                }
+                .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 4)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .tint(KeeperTheme.accent)
     }
 
