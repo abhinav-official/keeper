@@ -33,7 +33,7 @@ struct AnswerContextBuilder: Sendable {
                 let message = chunk.messageSubject ?? "(no subject)"
                 let files = Self.truncate(chunk.filesSummary ?? "", maxChars: maxChunkChars)
                 let branch = Self.branchFromChunkText(chunk.text)
-                line = "Commit: \(short) (\(hash))\nRepo: \(repo)\nBranch: \(branch)\nDate: \(dateText)\nMessage: \(message)\nFiles touched: \(files.isEmpty ? "(none listed)" : files)"
+                line = "Commit hash: \(short) (\(hash))\nRepo: \(repo)\nBranch: \(branch)\nDate: \(dateText)\nChange: \(message)\nFiles touched: \(files.isEmpty ? "(none listed)" : files)"
                 citation = Citation(
                     kind: .gitCommit,
                     path: repo,
@@ -68,8 +68,10 @@ struct AnswerContextBuilder: Sendable {
                 )
             }
             if total + line.count > maxTotalChars, !out.isEmpty { break }
-            out.append(GroundedChunk(citation: citation, contextText: line))
-            total += line.count
+            // First chunk alone can overflow (huge commit message): cap it too.
+            let capped = line.count > maxTotalChars ? String(line.prefix(maxTotalChars)) : line
+            out.append(GroundedChunk(citation: citation, contextText: capped))
+            total += capped.count
             if total >= maxTotalChars { break }
         }
         return out

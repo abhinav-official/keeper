@@ -245,6 +245,7 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
     private let daySummaryProvider: (any DaySummaryProviding)?
     private let nowProvider: () -> Date
     private let calendar: Calendar
+    private let generationTimeoutSeconds: TimeInterval
 
     init(settingsProvider: @escaping () -> ChatSettings,
          policyProvider: @escaping () -> WatchPolicy,
@@ -256,7 +257,8 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
          validator: AnswerCitationValidator = AnswerCitationValidator(),
          daySummaryProvider: (any DaySummaryProviding)? = nil,
          nowProvider: @escaping () -> Date = Date.init,
-         calendar: Calendar = .current) {
+         calendar: Calendar = .current,
+         generationTimeoutSeconds: TimeInterval = ChatLimits.generationTimeoutSeconds) {
         self.settingsProvider = settingsProvider
         self.policyProvider = policyProvider
         self.retriever = retriever
@@ -268,13 +270,14 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
         self.daySummaryProvider = daySummaryProvider
         self.nowProvider = nowProvider
         self.calendar = calendar
+        self.generationTimeoutSeconds = generationTimeoutSeconds
     }
 
     private static func withTimeout<T: Sendable>(seconds: TimeInterval, operation: @escaping @Sendable () async throws -> T) async throws -> T {
         try await withThrowingTaskGroup(of: T.self) { group in
             group.addTask { try await operation() }
             group.addTask {
-                try await Task.sleep(nanoseconds: UInt64(max(1, seconds) * 1_000_000_000))
+                try await Task.sleep(nanoseconds: UInt64(max(0.001, seconds) * 1_000_000_000))
                 throw ChatFailure.providerFailed("timeout")
             }
             let result = try await group.next()!
@@ -351,7 +354,7 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
             if !settings.byokDisclosureAcknowledged { return .failure(.byokDisclosureRequired) }
         }
 
-        let timeout: TimeInterval = (settings.route == .byok) ? ChatLimits.byokTimeoutSeconds : ChatLimits.generationTimeoutSeconds
+        let timeout: TimeInterval = (settings.route == .byok) ? ChatLimits.byokTimeoutSeconds : generationTimeoutSeconds
         let rawAnswer: String
         do {
             rawAnswer = try await Self.withTimeout(seconds: timeout) {

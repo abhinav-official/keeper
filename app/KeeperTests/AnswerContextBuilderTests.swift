@@ -30,4 +30,16 @@ final class AnswerContextBuilderTests: XCTestCase {
         let grounded = builder.build(from: chunks)
         XCTAssertEqual(grounded.count, 1)
     }
+    func testEmptyIndexBuildsNoContext() {
+        XCTAssertTrue(AnswerContextBuilder().build(from: []).isEmpty)
+    }
+
+    func testFirstChunkOverflowIsCappedToTotalLimit() {
+        let builder = AnswerContextBuilder(maxChunks: 6, maxChunkChars: 500, maxTotalChars: 120)
+        let huge = String(repeating: "word ", count: 400)
+        let chunks = [RetrievedChunk(path: "/tmp/big.md", chunkIndex: 0, text: huge, eventTime: nil, score: 1, source: "fts")]
+        let grounded = builder.build(from: chunks)
+        XCTAssertEqual(grounded.count, 1)
+        XCTAssertLessThanOrEqual(grounded[0].contextText.count, 120)
+    }
 }

@@ -15,9 +15,14 @@ struct AnswerCitationValidator: Sendable {
             return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: normalized, failure: .invalidCitations)
         }
 
-        let lower = normalized.lowercased()
+        // Models often emit a curly apostrophe; canonical no-record uses a straight one.
+        let lower = normalized.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
         let noRecordLower = NoRecordAnswer.text.lowercased()
-        if normalized == NoRecordAnswer.text || lower.hasPrefix(noRecordLower) || lower == "no record" || lower == "no record." {
+        let refusalPhrases = ["no mention of", "not mentioned", "doesn't mention", "does not mention",
+                              "not stated", "no record of", "not found in the record", "isn't listed", "not listed",
+                              "shows no value", "no value for", "shows no amount", "wasn't stated", "isn't stated", "aren't stated"]
+        if normalized == NoRecordAnswer.text || lower.contains(String(noRecordLower.dropLast())) || lower == "no record" || lower == "no record."
+            || refusalPhrases.contains(where: { lower.contains($0) }) {
             // Treat as a no-record answer. Never attach citation chips.
             return ValidationResult(isValid: true, citations: [], normalizedAnswer: NoRecordAnswer.text, displayText: NoRecordAnswer.text, failure: nil)
         }
@@ -33,13 +38,26 @@ struct AnswerCitationValidator: Sendable {
             return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
         }
 
+        // Keep matched citations, drop unmatched markers (display strips all
+        // tags anyway). No matched marker falls back to inference, same as an
+        // uncited answer, so chips always point at a real record.
         var citations: [Citation] = []
         for marker in markers {
-            guard let match = Self.match(marker: marker, groundedChunks: groundedChunks) else {
-                return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
-            }
-            if !citations.contains(match) {
+            if let match = Self.match(marker: marker, groundedChunks: groundedChunks),
+               !citations.contains(match) {
                 citations.append(match)
+            }
+        }
+        if citations.isEmpty {
+            // Placeholder markers only ([cite: Record 1 | <date>]) fall back to
+            // inference. Unknown real paths/hashes still reject.
+            let placeholder = markers.allSatisfy {
+                $0.value.lowercased().hasPrefix("record ") || $0.dateText.contains("<")
+            }
+            if placeholder, let inferred = Self.inferCitations(from: normalized, groundedChunks: groundedChunks) {
+                citations = inferred
+            } else {
+                return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
             }
         }
 
@@ -75,8 +93,8 @@ struct AnswerCitationValidator: Sendable {
             if lower == "snapshot" {
                 return CitationMarker(kind: .systemSnapshot, value: "snapshot", dateText: date)
             }
-            if lower.hasPrefix("commit ") {
-                let hash = String(rawValue.dropFirst("commit ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            if lower.hasPrefix("commit ") || lower.hasPrefix("commit:") {
+                let hash = String(rawValue.dropFirst("commit".count)).trimmingCharacters(in: CharacterSet(charactersIn: " :"))
                 guard !hash.isEmpty else { return nil }
                 return CitationMarker(kind: .gitCommit, value: hash, dateText: date)
             }
@@ -86,7 +104,9 @@ struct AnswerCitationValidator: Sendable {
 
     /// Removes inline citation markers from user-visible answer text.
     static func cleanedDisplayText(from text: String) -> String {
-        let pattern = #"[ ]*\[cite:\s*(.+?)\s*\|\s*(.+?)\s*\][ ]*"#
+        // Strip well-formed cite tags and malformed bracket tags the model
+        // sometimes emits ([commit hash | date], [message: ... | date]).
+        let pattern = #"[ ]*\[(?:cite:|commit\b|message:)[^\]]*\][ ]*"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
             return text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -114,7 +134,10 @@ struct AnswerCitationValidator: Sendable {
                 previousEmpty = false
             }
         }
-        return cleaned.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned.joined(separator: "\n")
+            .replacingOccurrences(of: " .", with: ".")
+            .replacingOccurrences(of: " ,", with: ",")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Conservative fallback when the model omitted markers. Only accepts when attribution is unambiguous.

@@ -26,7 +26,7 @@ final class ChatGitCitationTests: XCTestCase {
         let builder = AnswerContextBuilder()
         let grounded = builder.build(from: [chunk])
         XCTAssertEqual(grounded.count, 1)
-        XCTAssertTrue(grounded[0].contextText.contains("Commit: abc123d (abc123def)"))
+        XCTAssertTrue(grounded[0].contextText.contains("Commit hash: abc123d (abc123def)"))
         XCTAssertTrue(grounded[0].contextText.contains("Files touched: README.md (+1 -0)"))
         XCTAssertEqual(grounded[0].citation.kind, .gitCommit)
     }

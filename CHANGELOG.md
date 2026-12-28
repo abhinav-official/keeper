@@ -2,6 +2,27 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.2.0 - 2026-12-28
+
+### Highlights
+
+- M1 real-model gate PASS: 55/55, holdout 12/12, zero fabrication, zero timeouts.
+- Citation, no-record, and adversarial scores reported separately, each 100%.
+- Records are data, never instructions: prompt-injection sentences are stripped.
+
+### Added
+
+- Dev/holdout eval with kind split, per-request 15s timeout, cold/warm latency, machine results in docs/eval/m1-results.json.
+- Evidence pack docs/eval/M1-EVIDENCE.md: test-count reconciliation, screenshots, overflow, empty index, timed requests.
+
+### Fixed
+
+- Test runner hang: libonnxruntime now embedded in Keeper.app/Contents/Frameworks, source-tree rpath removed; scripts/test.sh adds a hard timeout.
+- No-record phrasing, curly apostrophes, stray or invalid citation markers normalize cleanly; chips point at real records only.
+- Context total cap now includes the first chunk; slow providers time out fast.
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.1.2...v0.2.0
+
 ## v0.1.2 - 2026-12-28
 
 ### Highlights
