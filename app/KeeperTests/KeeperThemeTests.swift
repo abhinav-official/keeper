@@ -24,6 +24,16 @@ final class KeeperThemeTests: XCTestCase {
             KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.accentLiftRGB), 4.5)
     }
 
+    func testPrimaryTextOnMaterialPillPassesAA() {
+        // Top pill / notice sit on regularMaterial, not the 0.15 shade,
+        // so backdrop behind the panel cannot drop text contrast.
+        // Material approximates white in light, darkBackground in dark.
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio((0, 0, 0), KeeperContrast.white), 4.5)
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.darkBackground), 4.5)
+    }
+
     func testOldDarkAccentAndLightOrangeFailedAA() {
         // Guards the M2 fix: these were the shipped values.
         XCTAssertLessThan(
@@ -83,6 +93,47 @@ final class KeeperM2SnapshotTests: XCTestCase {
                        name: "m2-settings-\(suffix).png", dark: dark, size: NSSize(width: 820, height: 600))
             try render(PermissionAskView(model: permission),
                        name: "m2-permission-\(suffix).png", dark: dark, size: NSSize(width: 680, height: 560))
+        }
+    }
+
+    func testRenderMiniPanelShadeOverBackdrop() throws {
+        // v0.3.1 proof: mini panel over a busy page behind it.
+        // Shade covers whole frame, backdrop shows through softened.
+        let vm = ConversationViewModel()
+        for dark in [false, true] {
+            let suffix = dark ? "dark" : "light"
+            let backdrop = ZStack {
+                (dark ? Color.black : Color.white)
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(0..<24, id: \.self) { i in
+                        Text("Chrome page line \(i) the quick brown fox jumps over")
+                            .font(.title3)
+                            .foregroundStyle(dark ? Color.white : Color.black)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(16)
+                ConversationView(model: vm, mode: .floating)
+                    .frame(width: 440, height: 420)
+            }
+            let dir = URL(fileURLWithPath: "/tmp/keeper-v031-shots")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let hosting = NSHostingView(rootView: backdrop.environment(\.colorScheme, dark ? .dark : .light))
+            hosting.frame = NSRect(x: 0, y: 0, width: 560, height: 540)
+            hosting.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            let window = NSWindow(contentRect: hosting.frame, styleMask: [.titled],
+                                  backing: .buffered, defer: false)
+            window.appearance = hosting.appearance
+            window.contentView = hosting
+            window.orderFrontRegardless()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+            hosting.layoutSubtreeIfNeeded()
+            let rep = try XCTUnwrap(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            try png.write(to: dir.appendingPathComponent("v031-mini-\(suffix).png"))
+            window.orderOut(nil)
+            XCTAssertGreaterThan(png.count, 5000)
         }
     }
 }

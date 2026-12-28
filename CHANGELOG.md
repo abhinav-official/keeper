@@ -2,6 +2,19 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.3.1 - 2026-12-28
+
+### Highlights
+
+- Mini panel is translucent with a 0.15 shade over the whole frame.
+- Scroll between chats stays in Keeper. It no longer scrolls Chrome behind.
+
+### Fixed
+
+- Clear gaps in the mini panel passed scroll and clicks through to the app behind. Every panel pixel now carries shade, and scroll in gaps stops at the panel.
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.3.0...v0.3.1
+
 ## v0.3.0 - 2026-12-28
 
 ### Highlights

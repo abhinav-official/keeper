@@ -47,7 +47,18 @@ struct ConversationView: View {
         .padding(.top, 10)
         .padding(.bottom, 12)
         .frame(minWidth: 400, minHeight: 360)
-        .background(Color.clear)
+        .background {
+            // Translucent panel: 0.15 shade over the whole frame.
+            // No clear gaps, so scroll between cards stays in Keeper
+            // and never reaches Chrome behind.
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(KeeperTheme.panelShade)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .tint(KeeperTheme.accent)
     }
 
@@ -66,7 +77,7 @@ struct ConversationView: View {
         HStack(spacing: 8) {
             Text("Keeper")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
             Spacer()
             Button { onOpenSettings?() } label: {
                 Image(systemName: "gearshape")
@@ -75,9 +86,10 @@ struct ConversationView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
             .help("Settings")
             .accessibilityLabel("Settings")
+            .accessibilityHint("Opens Keeper settings")
 
             Button { onExpand?() } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
@@ -86,11 +98,22 @@ struct ConversationView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
             .help("Open full window")
             .accessibilityLabel("Open full window")
+            .accessibilityHint("Expands the mini panel to the full window")
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background {
+            // Material pill: top label/icons keep AA contrast over any
+            // backdrop showing through the 0.15 panel shade.
+            Capsule(style: .continuous).fill(Color(nsColor: .controlBackgroundColor).opacity(0.94))
+        }
+        .overlay {
+            Capsule(style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+        }
     }
 
     private var floatingMessageArea: some View {
@@ -117,9 +140,10 @@ struct ConversationView: View {
                 if let notice = model.inlineNotice {
                     Text(notice)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 4)
+                        .foregroundStyle(.primary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule(style: .continuous).fill(Color(nsColor: .controlBackgroundColor).opacity(0.94)))
                 }
             }
             .padding(.vertical, 4)
@@ -211,7 +235,7 @@ struct ConversationView: View {
         .padding(.vertical, 10)
         .background {
             Capsule(style: .continuous)
-                .fill(.regularMaterial)
+                .fill(Color(nsColor: .controlBackgroundColor).opacity(0.94))
                 .shadow(color: Color.black.opacity(0.10), radius: 10, x: 0, y: 4)
         }
         .overlay {
@@ -230,8 +254,10 @@ struct ConversationView: View {
         if model.isIndexing && model.isAnswering {
             Text("Indexing recent changes")
                 .font(.caption2)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 6)
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule(style: .continuous).fill(Color(nsColor: .controlBackgroundColor).opacity(0.94)))
         } else if let notice = model.inlineNotice {
             // notice shown in message area; avoid duplicate
             EmptyView()
@@ -370,7 +396,7 @@ struct ConversationView: View {
         .background {
             if floating {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial)
+                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.94))
                     .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
             } else {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -633,7 +659,7 @@ private extension View {
         self
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial)
+                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.94))
                     .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
             }
             .overlay {
