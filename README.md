@@ -6,8 +6,8 @@
 
 Keeper sits on your Mac, watches file changes, and answers from your own Mac. Each answer cites the file and the date.
 
-[![Release](https://img.shields.io/github/v/release/abhinav-official/keeper?include_prereleases)](https://github.com/abhinav-official/keeper/releases)
-[![Platform](https://img.shields.io/badge/platform-macOS-black)](#install-beta)
+[![Release](https://img.shields.io/github/v/release/abhinav-official/keeper?include_prereleases&color=3B5A99)](https://github.com/abhinav-official/keeper/releases)
+[![Platform](https://img.shields.io/badge/platform-macOS-3B5A99)](#install-beta)
 
 [Releases](https://github.com/abhinav-official/keeper/releases) ·
 [Changelog](CHANGELOG.md) ·
@@ -15,7 +15,7 @@ Keeper sits on your Mac, watches file changes, and answers from your own Mac. Ea
 
 </p>
 
-> **Beta (v0.1.1).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
+> **Beta (v0.1.2).** Keeper works, but it is still in beta. Read the limits below before you trust it with important work.
 
 ## Highlights
 

@@ -2,6 +2,19 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.1.2 - 2026-12-28
+
+### Highlights
+
+- README badges in Keeper accent #3B5A99, from KeeperTheme.swift.
+- App marketing version now matches the release version.
+
+### Documentation
+
+- docs: product colour badges
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.1.1...v0.1.2
+
 ## v0.1.1 - 2026-12-28
 
 ### Highlights
