@@ -32,13 +32,50 @@ final class PanelControllerTests: XCTestCase {
         let controller = PanelController(defaults: makeDefaults())
 
         XCTAssertFalse(controller.panel.isOpaque)
-        // Shade, not clear: alpha 0 pixels pass scroll to the app behind.
-        XCTAssertNotEqual(controller.panel.backgroundColor, .clear)
-        XCTAssertEqual(controller.panel.backgroundColor.alphaComponent,
-                       CGFloat(KeeperTheme.panelShadeOpacity), accuracy: 0.01)
+        // One shade only (SwiftUI rounded fill), owner range 0.1 to 0.2.
+        // Panel/layer clear so three shades never stack to ~0.39.
         XCTAssertTrue((0.1...0.2).contains(KeeperTheme.panelShadeOpacity))
+        XCTAssertEqual(controller.panel.backgroundColor, .clear)
+        let layer = controller.panel.contentView?.layer
+        XCTAssertEqual(layer?.cornerRadius, 20)
+        XCTAssertEqual(layer?.masksToBounds, true)
         XCTAssertFalse(controller.panel.hasShadow)
         XCTAssertEqual(controller.panel.level, .floating)
+    }
+
+    func testScrollInPanelGapsSwallowedNotForwarded() throws {
+        // Regression: scroll between cards scrolled Chrome behind.
+        // A spy next responder catches any forwarded scrollWheel.
+        let controller = PanelController(defaults: makeDefaults())
+        let content = try XCTUnwrap(controller.panel.contentView)
+        let spy = ScrollSpyView()
+        content.nextResponder = spy
+        controller.panel.nextResponder = spy
+        let cg = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .line,
+            wheelCount: 1, wheel1: -3, wheel2: 0, wheel3: 0))
+        let event = try XCTUnwrap(NSEvent(cgEvent: cg))
+        content.scrollWheel(with: event)
+        controller.panel.scrollWheel(with: event)
+        XCTAssertEqual(spy.scrollCount, 0,
+                       "gap scroll must stop in Keeper, never chain behind")
+    }
+
+    func testOutsidePanelNotCaptured() {
+        // Outside the panel Keeper owns nothing: Chrome scrolls normally.
+        let controller = PanelController(defaults: makeDefaults())
+        let content = controller.panel.contentView
+        XCTAssertNil(content?.hitTest(NSPoint(x: -10, y: -10)))
+        XCTAssertNil(content?.hitTest(NSPoint(x: 10_000, y: 10_000)))
+    }
+
+    func testPanelKeyboardEscapeAndKey() {
+        let controller = PanelController(defaults: makeDefaults())
+        XCTAssertTrue(controller.panel.canBecomeKey)
+        controller.showPanel(relativeTo: nil)
+        XCTAssertTrue(controller.panel.isVisible)
+        controller.panel.cancelOperation(nil)  // Escape key path
+        XCTAssertFalse(controller.panel.isVisible)
     }
 
     func testPanelOwnsHitTestInGaps() {
@@ -128,6 +165,11 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertTrue(controller.panel.isVisible)
         XCTAssertEqual(viewModel.messages.count, 2)
     }
+}
+
+private final class ScrollSpyView: NSView {
+    var scrollCount = 0
+    override func scrollWheel(with event: NSEvent) { scrollCount += 1 }
 }
 
 private final class BlockingPanelChatAnswering: ChatAnswering, @unchecked Sendable {

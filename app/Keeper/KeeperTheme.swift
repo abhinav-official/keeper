@@ -30,9 +30,6 @@ enum KeeperTheme {
     static var panelShade: Color {
         Color(nsColor: .windowBackgroundColor).opacity(panelShadeOpacity)
     }
-    static var panelShadeNSColor: NSColor {
-        NSColor.windowBackgroundColor.withAlphaComponent(CGFloat(panelShadeOpacity))
-    }
 
     static let gradient = LinearGradient(
         colors: [accentSolid, accentLift],

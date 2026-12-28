@@ -70,9 +70,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.isOpaque = false
-        // Translucent shade over the whole frame, corners included.
-        // Alpha 0 pixels pass scroll/clicks to the window behind.
-        panel.backgroundColor = KeeperTheme.panelShadeNSColor
+        // Single shade only: the SwiftUI rounded fill (0.15). Panel and
+        // layer stay clear so shades do not stack past the owner range.
+        // Inside the rounded shape alpha is 0.15, so events land here;
+        // clear corners sit outside the visible panel and pass through.
+        panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false
@@ -95,7 +97,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         let hostingView = HitOwningHostingView(rootView: rootView)
         hostingView.frame = NSRect(origin: .zero, size: Self.defaultSize)
         hostingView.wantsLayer = true
-        hostingView.layer?.backgroundColor = KeeperTheme.panelShadeNSColor.cgColor
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
+        hostingView.layer?.cornerRadius = 20
+        hostingView.layer?.masksToBounds = true
         panel.contentView = hostingView
 
         self.panel = panel

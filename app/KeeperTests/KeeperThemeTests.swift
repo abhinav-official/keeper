@@ -24,6 +24,16 @@ final class KeeperThemeTests: XCTestCase {
             KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.accentLiftRGB), 4.5)
     }
 
+    func testPrimaryTextOnMaterialPillPassesAA() {
+        // Top pill / notice sit on regularMaterial, not the 0.15 shade,
+        // so backdrop behind the panel cannot drop text contrast.
+        // Material approximates white in light, darkBackground in dark.
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio((0, 0, 0), KeeperContrast.white), 4.5)
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.darkBackground), 4.5)
+    }
+
     func testOldDarkAccentAndLightOrangeFailedAA() {
         // Guards the M2 fix: these were the shipped values.
         XCTAssertLessThan(
