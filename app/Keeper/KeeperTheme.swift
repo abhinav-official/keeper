@@ -27,6 +27,9 @@ enum KeeperTheme {
     /// through to the app behind (Chrome). 0.15 sits in the owner
     /// range 0.1 to 0.2, light shade in light mode, dark in dark.
     static let panelShadeOpacity: Double = 0.15
+    /// Invisible capture alpha on panel background. Defines window
+    /// shape for scroll/clicks without a visible box.
+    static let panelCaptureAlpha: Double = 0.01
     static var panelShade: Color {
         Color(nsColor: .windowBackgroundColor).opacity(panelShadeOpacity)
     }

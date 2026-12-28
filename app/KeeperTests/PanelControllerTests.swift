@@ -35,7 +35,7 @@ final class PanelControllerTests: XCTestCase {
         // One shade only (SwiftUI rounded fill), owner range 0.1 to 0.2.
         // Panel/layer clear so three shades never stack to ~0.39.
         XCTAssertTrue((0.1...0.2).contains(KeeperTheme.panelShadeOpacity))
-        XCTAssertEqual(controller.panel.backgroundColor, .clear)
+        XCTAssertEqual(controller.panel.backgroundColor.alphaComponent, KeeperTheme.panelCaptureAlpha, accuracy: 0.001)
         let layer = controller.panel.contentView?.layer
         XCTAssertEqual(layer?.cornerRadius, 20)
         XCTAssertEqual(layer?.masksToBounds, true)

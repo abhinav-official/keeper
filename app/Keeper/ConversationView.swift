@@ -32,33 +32,35 @@ struct ConversationView: View {
     // MARK: - Floating (Siri/Eney) surface
 
     private var floatingBody: some View {
-        VStack(spacing: 10) {
-            floatingTopControls
-            HStack(alignment: .bottom, spacing: 10) {
-                owlCharacter
-                VStack(spacing: 10) {
-                    floatingMessageArea
-                    floatingInputPill
-                    floatingStatusHint
-                }
+        // Owl sits outside the chat window. Window itself is invisible
+        // and integrated: only chat column carries 0.15 shade, owl
+        // area is transparent. Panel background alpha 0.01 keeps
+        // whole frame capturing scroll, gaps included.
+        HStack(alignment: .bottom, spacing: 8) {
+            owlCharacter
+            VStack(spacing: 10) {
+                floatingTopControls
+                floatingMessageArea
+                floatingInputPill
+                floatingStatusHint
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(KeeperTheme.panelShade)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                    }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 12)
+        .padding(.leading, 4)
+        .padding(.trailing, 10)
+        .padding(.vertical, 10)
         .frame(minWidth: 400, minHeight: 360)
-        .background {
-            // Translucent panel: 0.15 shade over the whole frame.
-            // No clear gaps, so scroll between cards stays in Keeper
-            // and never reaches Chrome behind.
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(KeeperTheme.panelShade)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
-                }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(Rectangle())
         .tint(KeeperTheme.accent)
     }
 

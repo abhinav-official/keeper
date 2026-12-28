@@ -70,11 +70,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.isOpaque = false
-        // Single shade only: the SwiftUI rounded fill (0.15). Panel and
-        // layer stay clear so shades do not stack past the owner range.
-        // Inside the rounded shape alpha is 0.15, so events land here;
-        // clear corners sit outside the visible panel and pass through.
-        panel.backgroundColor = .clear
+        // Invisible integrated window: background alpha 0.01, no
+        // visible box. A clear background makes window server treat
+        // gap pixels as outside, scroll falls to Chrome behind.
+        // Capture alpha defines shape, scroll stays in Keeper.
+        panel.backgroundColor = NSColor.black.withAlphaComponent(KeeperTheme.panelCaptureAlpha)
         panel.hasShadow = false
         panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false
