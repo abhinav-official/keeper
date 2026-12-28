@@ -103,4 +103,31 @@ final class AnswerCitationValidatorTests: XCTestCase {
         XCTAssertTrue(variant.isValid)
         XCTAssertEqual(variant.citations.first?.shortHash, "9f31c2a")
     }
+
+    func testRefusalPhrasingNormalizesToNoRecord() {
+        let validator = AnswerCitationValidator()
+        for text in ["No mention of olive oil brand is found in the records.",
+                     "The salary was not stated in the note [cite: /tmp/a.md | 2026-12-01]."] {
+            let result = validator.validate(answerText: text, groundedChunks: [grounded()])
+            XCTAssertEqual(result.displayText, NoRecordAnswer.text)
+            XCTAssertTrue(result.citations.isEmpty)
+        }
+    }
+
+    func testInvalidMarkerDroppedWhenValidMarkerPresent() {
+        let result = AnswerCitationValidator().validate(
+            answerText: "Panel spacing polished [cite: commit 111bbbb | 2026-12-22], touched no files [cite: /Users/a/keeper | 2026-12-22].",
+            groundedChunks: [GroundedChunk(citation: Citation(kind: .gitCommit, path: "/Users/a/keeper", eventDate: nil, eventDateText: "2026-12-22", chunkIndex: 0, snippet: "panel", commitHash: "111bbbb", shortHash: "111bbbb", repoPath: "/Users/a/keeper", messageSubject: "panel"), contextText: "Commit")])
+        XCTAssertTrue(result.isValid)
+        XCTAssertEqual(result.citations.count, 1)
+        XCTAssertFalse(result.displayText.contains("[cite:"))
+    }
+
+    func testPlaceholderMarkerFallsBackToInferredCitation() {
+        let result = AnswerCitationValidator().validate(
+            answerText: "The gym fee is 1800 monthly [cite: Record 1 | <date>].",
+            groundedChunks: [grounded()])
+        XCTAssertTrue(result.isValid)
+        XCTAssertEqual(result.citations.count, 1)
+    }
 }

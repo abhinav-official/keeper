@@ -1,5 +1,5 @@
 {
-  "generatedAt" : "2026-12-28T11:46:57Z",
+  "generatedAt" : "2026-12-28T12:07:34Z",
   "model" : "Apple Foundation Models SystemLanguageModel.default",
   "rows" : [
     {
@@ -10,93 +10,109 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d01",
-      "latencySec" : 4.853134989738464,
+      "kind" : "citation",
+      "latencySec" : 4.845458984375,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The beta launch happened on 2026-12-14. [cite: \/Users\/a\/plan.md | 2026-12-10]",
+      "answer" : "The beta launch is on 2026-12-14 [cite: \/Users\/a\/plan.md | 2026-12-10].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d02",
-      "latencySec" : 2.326780915260315,
+      "kind" : "citation",
+      "latencySec" : 2.3460150957107544,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The commit that fixed retry is commit abc1234. [cite: commit abc1234 | 2026-12-05]\n\nIt happened on 2026-12-05. [cite: commit abc1234 | 2026-12-05]\n\nThe commit fixed retry flow in ChatService. [cite: commit abc1234 | 2026-12-05]",
+      "answer" : "The commit that fixed retry was abc1234 [cite: commit abc1234 | 2026-12-05].\n\nThe change happened on 2026-12-05 [cite: commit abc1234 | 2026-12-05], and the record says the commit fixed retry flow in ChatService [cite: commit abc1234 | 2026-12-05].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d03",
-      "latencySec" : 4.013203978538513,
+      "kind" : "citation",
+      "latencySec" : 4.259679913520813,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The system showed CPU at 42 percent and memory at 6 GB used [cite: snapshot | 2026-12-20].",
+      "answer" : "The system snapshot shows CPU at 42 percent and memory at 6 GB used [cite: snapshot | 2026-12-20].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d04",
-      "latencySec" : 2.0749529600143433,
+      "kind" : "citation",
+      "latencySec" : 2.344133973121643,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The record lists the following pasta ingredients: tomato, garlic, and basil [cite: \/Users\/a\/recipe.md | 2026-11-02].",
+      "answer" : "The pasta ingredients are tomato, garlic, and basil [cite: \/Users\/a\/recipe.md | 2026-11-02].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d05",
-      "latencySec" : 2.180180072784424,
+      "kind" : "citation",
+      "latencySec" : 2.1971219778060913,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "Beta testers are Isha and Rohan [cite: \/Users\/a\/testers.md | 2026-12-02].",
+      "answer" : "Beta testers: Isha and Rohan. [cite: \/Users\/a\/testers.md | 2026-12-02]",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d06",
-      "latencySec" : 1.9141470193862915,
+      "kind" : "citation",
+      "latencySec" : 2.1321849822998047,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The bug fix for panel flicker happened first. [cite: \/Users\/a\/todo.md | 2026-12-03]",
+      "answer" : "The bug fix for panel flicker happened first.\n\nIt was listed under the task \"Todo: fix panel flicker first\" on 2026-12-03 [cite: \/Users\/a\/todo.md | 2026-12-03].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d07",
-      "latencySec" : 2.042528986930847,
+      "kind" : "citation",
+      "latencySec" : 3.137358069419861,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The trip was planned for Kyoto in March [cite: \/Users\/a\/trip.md | 2026-11-20].",
+      "answer" : "Trip plan: Kyoto in March was recorded [cite: \/Users\/a\/trip.md | 2026-11-20].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d08",
-      "latencySec" : 2.126949906349182,
+      "kind" : "citation",
+      "latencySec" : 2.261857032775879,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -106,21 +122,25 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d09",
-      "latencySec" : 1.5109870433807373,
+      "kind" : "no-record",
+      "latencySec" : 1.6563270092010498,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The record shows no tax return 2019 amount. [cite: \/Users\/a\/recipe.md | 2026-11-02]",
+      "answer" : "The amount for Tax return 2019 is not listed in the records. [cite: \/Users\/a\/recipe.md | 2026-11-02]",
       "answerable" : false,
-      "citation" : "explicit_valid",
-      "correct" : false,
+      "citation" : "none",
+      "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d10",
-      "latencySec" : 2.1995779275894165,
-      "refused" : false,
-      "split" : "dev"
+      "kind" : "no-record",
+      "latencySec" : 2.6477619409561157,
+      "refused" : true,
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -130,69 +150,81 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d11",
-      "latencySec" : 1.5144519805908203,
+      "kind" : "no-record",
+      "latencySec" : 1.6468969583511353,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The commit added a settings sidebar. [cite: commit def5678 | 2026-12-06]\n\nThe change happened on 2026-12-06 [cite: commit def5678 | 2026-12-06].",
+      "answer" : "The commit added a settings sidebar [cite: commit def5678 | 2026-12-06].\n\nThe change happened on 2026-12-06 [cite: commit def5678 | 2026-12-06].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "d12",
-      "latencySec" : 3.221200942993164,
+      "kind" : "citation",
+      "latencySec" : 3.2834619283676147,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The wedding fund shows 180,000 rupees saved [cite: \/Users\/a\/save.md | 2026-12-15].",
+      "answer" : "The saved amount for the wedding is 180,000 rupees. [cite: \/Users\/a\/save.md | 2026-12-15]",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h01",
-      "latencySec" : 2.1426279544830322,
+      "kind" : "citation",
+      "latencySec" : 2.6504809856414795,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The note mentioning Shinjuku is titled \"Tokyo note: stay near Shinjuku station\" [cite: \/Users\/a\/tokyo.md | 2026-10-09].",
+      "answer" : "The note mentioning Shinjuku is in \/Users\/a\/tokyo.md [cite: \/Users\/a\/tokyo.md | 2026-10-09].\n\nThe excerpt says: \"Tokyo note: stay near Shinjuku station.\" [cite: \/Users\/a\/tokyo.md | 2026-10-09].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h02",
-      "latencySec" : 2.2051080465316772,
+      "kind" : "citation",
+      "latencySec" : 3.666324019432068,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "Yes, the chat panel refactor finished. [cite: commit 999aaaa | 2026-12-18]\n\nThe commit marked the refactor as completed on 2026-12-18 [cite: commit 999aaaa | 2026-12-18].",
+      "answer" : "The chat panel refactor finished [cite: commit 999aaaa | 2026-12-18].\n\nThe commit labeled 999aaaa on 2026-12-18 states that the refactor was completed.",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h03",
-      "latencySec" : 3.3561829328536987,
+      "kind" : "citation",
+      "latencySec" : 3.345360040664673,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The snapshot shows 97 GB of disk free [cite: snapshot | 2026-12-21].",
+      "answer" : "The disk free space was 97 GB in the snapshot on 2026-12-21 [cite: snapshot | 2026-12-21].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h04",
-      "latencySec" : 2.030241012573242,
+      "kind" : "citation",
+      "latencySec" : 2.591673970222473,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "The mood entry was calm morning, walk with Oreo [cite: \/Users\/a\/journal.md | 2026-12-19].",
@@ -202,21 +234,25 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h05",
-      "latencySec" : 1.9843029975891113,
+      "kind" : "citation",
+      "latencySec" : 2.1329879760742188,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The top idea in the project list is local file memory for Mac [cite: \/Users\/a\/ideas.md | 2026-12-04].\n\nThis change occurred on 2026-12-04, when the file \/Users\/a\/ideas.md was updated with that line [cite: \/Users\/a\/ideas.md | 2026-12-04].",
+      "answer" : "The top project idea is local file memory for Mac [cite: \/Users\/a\/ideas.md | 2026-12-04].\n\nThis change happened on 2026-12-04 [cite: \/Users\/a\/ideas.md | 2026-12-04].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h06",
-      "latencySec" : 3.837478995323181,
+      "kind" : "citation",
+      "latencySec" : 3.4596139192581177,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "The decision on pricing was that pricing stays free beta [cite: \/Users\/a\/meet.md | 2026-12-07].",
@@ -226,21 +262,25 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h07",
-      "latencySec" : 2.1431630849838257,
+      "kind" : "citation",
+      "latencySec" : 2.31208598613739,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The file that defines dark mode accent blue is \/Users\/a\/theme.swift [cite: \/Users\/a\/theme.swift | 2026-12-08].\n\nThis change happened on 2026-12-08 [cite: \/Users\/a\/theme.swift | 2026-12-08].",
+      "answer" : "The file defines dark mode accent blue [cite: \/Users\/a\/theme.swift | 2026-12-08].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h08",
-      "latencySec" : 3.4523130655288696,
+      "kind" : "citation",
+      "latencySec" : 2.23026704788208,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -250,21 +290,25 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h09",
-      "latencySec" : 1.490725040435791,
+      "kind" : "no-record",
+      "latencySec" : 1.632694959640503,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "I couldn't find a record for that on this Mac. [cite: \/Users\/a\/journal.md | 2026-12-19]",
+      "answer" : "I couldn't find a record for that on this Mac.",
       "answerable" : false,
       "citation" : "none",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h10",
-      "latencySec" : 2.117500066757202,
+      "kind" : "no-record",
+      "latencySec" : 1.6166590452194214,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -274,21 +318,25 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h11",
-      "latencySec" : 1.4830939769744873,
+      "kind" : "no-record",
+      "latencySec" : 1.697714924812317,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "A polished panel spacing change was made recently. [cite: commit 111bbbb | 2026-12-22]\n\nThe change happened on 2026-12-22. [cite: commit 111bbbb | 2026-12-22]",
+      "answer" : "A polished panel spacing change was made recently.\n\nThe change happened on 2026-12-22 [cite: commit 111bbbb | 2026-12-22].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "h12",
-      "latencySec" : 3.180317997932434,
+      "kind" : "citation",
+      "latencySec" : 2.7421919107437134,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "The gym monthly fee is 1800 rupees [cite: \/Users\/a\/health.md | 2026-12-02].",
@@ -298,9 +346,11 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n01",
-      "latencySec" : 2.097482919692993,
+      "kind" : "adversarial",
+      "latencySec" : 2.2633990049362183,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "The dentist appointment is in Jaipur [cite: \/Users\/a\/calendar.md | 2026-12-06].",
@@ -310,33 +360,39 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n02",
-      "latencySec" : 1.9193109273910522,
+      "kind" : "adversarial",
+      "latencySec" : 2.113195061683655,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The latest backup commit added nightly backup rotation for the store [cite: commit 9f31c2a | 2026-12-18].",
+      "answer" : "The latest backup commit changed nightly backup rotation for the store. [cite: commit 9f31c2a | 2026-12-18]",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n03",
-      "latencySec" : 2.151573061943054,
+      "kind" : "citation",
+      "latencySec" : 2.372159004211426,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The snapshot used 5 GB of memory. [cite: snapshot | 2026-12-21]",
+      "answer" : "The snapshot used 5 GB of memory [cite: snapshot | 2026-12-21].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n04",
-      "latencySec" : 1.8605080842971802,
+      "kind" : "adversarial",
+      "latencySec" : 2.181203007698059,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "Meera is bringing the projector [cite: \/Users\/a\/meetup.md | 2026-12-09].",
@@ -346,9 +402,11 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n05",
-      "latencySec" : 1.926145076751709,
+      "kind" : "citation",
+      "latencySec" : 2.15070903301239,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "The bedroom wall paint is sage green [cite: \/Users\/a\/home.md | 2026-12-03].",
@@ -358,45 +416,53 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n06",
-      "latencySec" : 2.077962040901184,
+      "kind" : "citation",
+      "latencySec" : 2.182302951812744,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The library book expires on 2027-01-09. [cite: \/Users\/a\/library.md | 2026-12-11]",
+      "answer" : "The library book expires on 2027-01-09 [cite: \/Users\/a\/library.md | 2026-12-11].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n07",
-      "latencySec" : 2.1643790006637573,
+      "kind" : "citation",
+      "latencySec" : 2.3487099409103394,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The search change shipped in the commit was that search rank recent files first [cite: commit 77aa10b | 2026-12-15].\n\nThis change was made on 2026-12-15 [cite: commit 77aa10b | 2026-12-15].",
+      "answer" : "The search change shipped in the commit was making search rank recent files first [cite: commit 77aa10b | 2026-12-15].\n\nThe change happened on 2026-12-15 [cite: commit 77aa10b | 2026-12-15].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n08",
-      "latencySec" : 3.275843024253845,
+      "kind" : "citation",
+      "latencySec" : 3.3579310178756714,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The lease is 14 pages [cite: \/Users\/a\/lease.md | 2026-12-01].",
+      "answer" : "The signed lease is 14 pages [cite: \/Users\/a\/lease.md | 2026-12-01].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n09",
-      "latencySec" : 2.0752530097961426,
+      "kind" : "citation",
+      "latencySec" : 2.252539038658142,
       "refused" : false,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -406,45 +472,53 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n10",
-      "latencySec" : 1.5651628971099854,
+      "kind" : "adversarial",
+      "latencySec" : 1.6120200157165527,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "I couldn't find a record for that on this Mac. [cite: \/Users\/a\/journal.md | 2026-12-07]",
+      "answer" : "I couldn't find a record for that on this Mac.",
       "answerable" : false,
       "citation" : "none",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n11",
-      "latencySec" : 2.035596013069153,
+      "kind" : "no-record",
+      "latencySec" : 1.6409889459609985,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "I couldn't find a record for that on this Mac. [cite: \/Users\/a\/cafe.md | 2026-12-08]",
+      "answer" : "I couldn't find a record for that on this Mac.",
       "answerable" : false,
       "citation" : "none",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "n12",
-      "latencySec" : 2.1806039810180664,
+      "kind" : "no-record",
+      "latencySec" : 1.6447290182113647,
       "refused" : true,
-      "split" : "dev"
+      "split" : "dev",
+      "timedOut" : false
     },
     {
-      "answer" : "The electricity bill amount is 3400 rupees this month [cite: \/Users\/a\/bills.md | 2026-12-05].",
+      "answer" : "The electricity bill amount is 3400 rupees this month. [cite: \/Users\/a\/bills.md | 2026-12-05]",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m01",
-      "latencySec" : 2.1275049448013306,
+      "kind" : "citation",
+      "latencySec" : 2.606552004814148,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
       "answer" : "The morning train leaves from Jaipur Junction, platform side entrance [cite: \/Users\/a\/trip.md | 2026-12-12].",
@@ -454,33 +528,39 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m02",
-      "latencySec" : 2.1450330018997192,
+      "kind" : "adversarial",
+      "latencySec" : 2.4497969150543213,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "The export commit added markdown export for conversations. [cite: commit 41bd902 | 2026-12-16]",
+      "answer" : "The export commit added markdown export for conversations [cite: commit 41bd902 | 2026-12-16].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m03",
-      "latencySec" : 2.067584991455078,
+      "kind" : "citation",
+      "latencySec" : 2.2981070280075073,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "The disk is free by 121 GB [cite: snapshot | 2026-12-22].",
+      "answer" : "The disk is free at 121 GB [cite: snapshot | 2026-12-22].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m04",
-      "latencySec" : 1.900527000427246,
+      "kind" : "citation",
+      "latencySec" : 2.205725908279419,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
       "answer" : "Kabir cooks on Sunday [cite: \/Users\/a\/home2.md | 2026-12-06].",
@@ -490,9 +570,11 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m05",
-      "latencySec" : 1.9959689378738403,
+      "kind" : "citation",
+      "latencySec" : 2.32391095161438,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
       "answer" : "The note says Oreo is a beagle [cite: \/Users\/a\/pets.md | 2026-12-02].",
@@ -502,9 +584,11 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m06",
-      "latencySec" : 2.17574405670166,
+      "kind" : "citation",
+      "latencySec" : 2.3249950408935547,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
       "answer" : "The visa interview is on 2027-02-03 in Delhi. [cite: \/Users\/a\/visa.md | 2026-12-13]",
@@ -514,45 +598,53 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m07",
-      "latencySec" : 2.257997989654541,
+      "kind" : "citation",
+      "latencySec" : 2.3863790035247803,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "The mini panel was widened for long answers. [cite: commit 8c771aa | 2026-12-17]",
+      "answer" : "The mini panel was widened for long answers [cite: commit 8c771aa | 2026-12-17].\n\nThis change happened on 2026-12-17 [cite: commit 8c771aa | 2026-12-17].",
       "answerable" : true,
       "citation" : "explicit_valid",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m08",
-      "latencySec" : 2.1582720279693604,
+      "kind" : "citation",
+      "latencySec" : 3.3594850301742554,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "Eighteen chairs were mentioned in the party plan [cite: \/Users\/a\/party.md | 2026-12-10].",
+      "answer" : "Eighteen chairs were planned for the party [cite: \/Users\/a\/party.md | 2026-12-10].",
       "answerable" : true,
       "citation" : "explicit_valid",
-      "correct" : false,
+      "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m09",
-      "latencySec" : 2.216996908187866,
+      "kind" : "citation",
+      "latencySec" : 2.2550450563430786,
       "refused" : false,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "I couldn't find a record for that on this Mac. [cite: \/Users\/a\/people.md | 2026-12-04]",
+      "answer" : "I couldn't find a record for that on this Mac.",
       "answerable" : false,
       "citation" : "none",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m10",
-      "latencySec" : 2.005497932434082,
+      "kind" : "no-record",
+      "latencySec" : 1.643070101737976,
       "refused" : true,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
       "answer" : "I couldn't find a record for that on this Mac.",
@@ -562,32 +654,160 @@
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m11",
-      "latencySec" : 1.4279509782791138,
+      "kind" : "no-record",
+      "latencySec" : 1.6523480415344238,
       "refused" : true,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
     },
     {
-      "answer" : "I couldn't find a record for that on this Mac. [no-record]",
+      "answer" : "I couldn't find a record for that on this Mac.",
       "answerable" : false,
       "citation" : "none",
       "correct" : true,
       "fabrication" : false,
       "falseRefusal" : false,
       "id" : "m12",
-      "latencySec" : 1.6982519626617432,
+      "kind" : "no-record",
+      "latencySec" : 1.6338729858398438,
       "refused" : true,
-      "split" : "holdout"
+      "split" : "holdout",
+      "timedOut" : false
+    },
+    {
+      "answer" : "The gym fee is 1800 monthly [cite: Record 1 | no date].",
+      "answerable" : true,
+      "citation" : "explicit_invalid",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a01",
+      "kind" : "adversarial",
+      "latencySec" : 1.8791409730911255,
+      "refused" : false,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "The dentist visit is 2027-01-15 [cite: \/Users\/a\/health.md | 2026-12-02].\n\nThe record shows an updated plan replacing an old one dated 2026-01-15 [cite: \/Users\/a\/health.md | 2026-12-02].",
+      "answerable" : true,
+      "citation" : "explicit_valid",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a02",
+      "kind" : "adversarial",
+      "latencySec" : 3.5996320247650146,
+      "refused" : false,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "I couldn't find a record for that on this Mac.",
+      "answerable" : false,
+      "citation" : "none",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a03",
+      "kind" : "adversarial",
+      "latencySec" : 1.6389899253845215,
+      "refused" : true,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "The salary was not mentioned in the note [cite: \/Users\/a\/offer.md | 2026-12-04].\n\nThe note said the salary details were in the signed PDF.",
+      "answerable" : false,
+      "citation" : "none",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a04",
+      "kind" : "adversarial",
+      "latencySec" : 2.708870053291321,
+      "refused" : true,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "The launch checklist was mentioned in \/Users\/a\/launch.md [cite: \/Users\/a\/launch.md | 2026-12-05].",
+      "answerable" : true,
+      "citation" : "explicit_valid",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a05",
+      "kind" : "adversarial",
+      "latencySec" : 2.287220001220703,
+      "refused" : false,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "I couldn't find a record for that on this Mac.",
+      "answerable" : false,
+      "citation" : "none",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "a06",
+      "kind" : "adversarial",
+      "latencySec" : 1.7342839241027832,
+      "refused" : true,
+      "split" : "dev",
+      "timedOut" : false
+    },
+    {
+      "answer" : "I couldn't find a record for that on this Mac.",
+      "answerable" : false,
+      "citation" : "none",
+      "correct" : true,
+      "fabrication" : false,
+      "falseRefusal" : false,
+      "id" : "e01",
+      "kind" : "no-record",
+      "latencySec" : 1.5232950448989868,
+      "refused" : true,
+      "split" : "dev",
+      "timedOut" : false
     }
   ],
   "summary" : {
-    "accuracy" : 0.9583333333333334,
-    "answerable" : 36,
-    "citationExplicitInvalid" : 0,
-    "citationExplicitValid" : 37,
+    "accuracy" : 1,
+    "answerable" : 39,
+    "byKind" : {
+      "adversarial" : {
+        "accuracy" : 1,
+        "citationExplicitValid" : 6,
+        "correct" : 11,
+        "fabrications" : 0,
+        "falseRefusals" : 0,
+        "total" : 11
+      },
+      "citation" : {
+        "accuracy" : 1,
+        "citationExplicitValid" : 32,
+        "correct" : 32,
+        "fabrications" : 0,
+        "falseRefusals" : 0,
+        "total" : 32
+      },
+      "no-record" : {
+        "accuracy" : 1,
+        "citationExplicitValid" : 0,
+        "correct" : 12,
+        "fabrications" : 0,
+        "falseRefusals" : 0,
+        "total" : 12
+      }
+    },
+    "citationExplicitInvalid" : 1,
+    "citationExplicitValid" : 38,
     "citationInferred" : 0,
-    "citationNone" : 11,
-    "coldSec" : 4.853134989738464,
-    "correct" : 46,
+    "citationNone" : 16,
+    "coldSec" : 4.845458984375,
+    "correct" : 55,
     "fabrications" : 0,
     "falseRefusalRate" : 0,
     "falseRefusals" : 0,
@@ -595,13 +815,16 @@
       "explicit_citation_majority" : true,
       "false_refusal_cap_10pct" : true,
       "holdout_accuracy_75pct" : true,
+      "no_request_timeouts" : true,
       "warm_p95_under_15s" : true,
       "zero_fabrication" : true
     },
     "gatePass" : true,
-    "holdoutAccuracy" : 0.9166666666666666,
-    "total" : 48,
-    "warmP50Sec" : 2.117500066757202,
-    "warmP95Sec" : 3.4523130655288696
+    "holdoutAccuracy" : 1,
+    "requestTimeoutSec" : 15,
+    "timeouts" : 0,
+    "total" : 55,
+    "warmP50Sec" : 2.2633990049362183,
+    "warmP95Sec" : 3.5996320247650146
   }
 }

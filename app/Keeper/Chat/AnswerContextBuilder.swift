@@ -68,8 +68,10 @@ struct AnswerContextBuilder: Sendable {
                 )
             }
             if total + line.count > maxTotalChars, !out.isEmpty { break }
-            out.append(GroundedChunk(citation: citation, contextText: line))
-            total += line.count
+            // First chunk alone can overflow (huge commit message): cap it too.
+            let capped = line.count > maxTotalChars ? String(line.prefix(maxTotalChars)) : line
+            out.append(GroundedChunk(citation: citation, contextText: capped))
+            total += capped.count
             if total >= maxTotalChars { break }
         }
         return out

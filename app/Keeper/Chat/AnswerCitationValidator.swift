@@ -18,7 +18,11 @@ struct AnswerCitationValidator: Sendable {
         // Models often emit a curly apostrophe; canonical no-record uses a straight one.
         let lower = normalized.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
         let noRecordLower = NoRecordAnswer.text.lowercased()
-        if normalized == NoRecordAnswer.text || lower.contains(String(noRecordLower.dropLast())) || lower == "no record" || lower == "no record." {
+        let refusalPhrases = ["no mention of", "not mentioned", "doesn't mention", "does not mention",
+                              "not stated", "no record of", "not found in the record", "isn't listed", "not listed",
+                              "shows no value", "no value for", "shows no amount", "wasn't stated", "isn't stated", "aren't stated"]
+        if normalized == NoRecordAnswer.text || lower.contains(String(noRecordLower.dropLast())) || lower == "no record" || lower == "no record."
+            || refusalPhrases.contains(where: { lower.contains($0) }) {
             // Treat as a no-record answer. Never attach citation chips.
             return ValidationResult(isValid: true, citations: [], normalizedAnswer: NoRecordAnswer.text, displayText: NoRecordAnswer.text, failure: nil)
         }
@@ -34,13 +38,26 @@ struct AnswerCitationValidator: Sendable {
             return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
         }
 
+        // Keep matched citations, drop unmatched markers (display strips all
+        // tags anyway). No matched marker falls back to inference, same as an
+        // uncited answer, so chips always point at a real record.
         var citations: [Citation] = []
         for marker in markers {
-            guard let match = Self.match(marker: marker, groundedChunks: groundedChunks) else {
-                return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
-            }
-            if !citations.contains(match) {
+            if let match = Self.match(marker: marker, groundedChunks: groundedChunks),
+               !citations.contains(match) {
                 citations.append(match)
+            }
+        }
+        if citations.isEmpty {
+            // Placeholder markers only ([cite: Record 1 | <date>]) fall back to
+            // inference. Unknown real paths/hashes still reject.
+            let placeholder = markers.allSatisfy {
+                $0.value.lowercased().hasPrefix("record ") || $0.dateText.contains("<")
+            }
+            if placeholder, let inferred = Self.inferCitations(from: normalized, groundedChunks: groundedChunks) {
+                citations = inferred
+            } else {
+                return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: Self.cleanedDisplayText(from: normalized), failure: .invalidCitations)
             }
         }
 

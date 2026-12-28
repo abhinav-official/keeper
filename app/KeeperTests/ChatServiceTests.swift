@@ -152,6 +152,22 @@ final class ChatServiceTests: XCTestCase {
         XCTAssertEqual(byok.generateCallCount, 1)
     }
 
+    func testSlowProviderTimesOutFast() async {
+        let chunks = [RetrievedChunk(path: "/tmp/a.md", chunkIndex: 0, text: "alpha", eventTime: nil, score: 1, source: "fts")]
+        let service = ChatService(
+            settingsProvider: { ChatSettings.default },
+            policyProvider: { WatchPolicy(scopeMode: .fullDiskAccess, allowedRoots: ["/"], pausedFolderPaths: [], excludedPaths: []) },
+            retriever: FakeRetriever(result: .success(chunks)),
+            fmProvider: SlowAnswerProvider(),
+            byokProvider: FakeAnswerProvider(route: .byok, answer: ""),
+            generationTimeoutSeconds: 0.1
+        )
+        let start = Date()
+        let result = await service.answer(question: "What changed?")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
+        XCTAssertEqual(result, .failure(.providerFailed("timeout")))
+    }
+
     // MARK: - helpers
 
     private func makeService(retriever: FakeRetriever, fm: FakeAnswerProvider, settings: ChatSettings = .default) -> ChatService {
@@ -201,5 +217,14 @@ private final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
         generateCallCount += 1
         if let error { throw error }
         return answer
+    }
+}
+
+private final class SlowAnswerProvider: AnswerProvider, @unchecked Sendable {
+    let route: AnswerRouteKind = .foundationModels
+    func isAvailable() -> Bool { true }
+    func generate(system: String, user: String) async throws -> String {
+        try await Task.sleep(nanoseconds: 5_000_000_000)
+        return "late"
     }
 }
