@@ -1,0 +1,88 @@
+import SwiftUI
+import XCTest
+@testable import Keeper
+
+final class KeeperThemeTests: XCTestCase {
+    func testAccentTextPassesAAInBothAppearances() {
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.accentLight, KeeperContrast.white), 4.5)
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.accentDark, KeeperContrast.darkBackground), 4.5)
+    }
+
+    func testWarningTextPassesAAInBothAppearances() {
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.warningLight, KeeperContrast.white), 4.5)
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.warningDark, KeeperContrast.darkBackground), 4.5)
+    }
+
+    func testWhiteOnUserBubbleGradientPassesAA() {
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.accentLight), 4.5)
+        XCTAssertGreaterThanOrEqual(
+            KeeperContrast.ratio(KeeperContrast.white, KeeperContrast.accentLiftRGB), 4.5)
+    }
+
+    func testOldDarkAccentAndLightOrangeFailedAA() {
+        // Guards the M2 fix: these were the shipped values.
+        XCTAssertLessThan(
+            KeeperContrast.ratio(KeeperContrast.accentLight, KeeperContrast.darkBackground), 4.5)
+        XCTAssertLessThan(
+            KeeperContrast.ratio((1.0, 0.584, 0.0), KeeperContrast.white), 4.5)
+    }
+}
+
+
+@MainActor
+final class KeeperM2SnapshotTests: XCTestCase {
+    private func defaults() -> UserDefaults {
+        let suite = "KeeperM2SnapshotTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        return d
+    }
+
+    private func render<V: View>(_ view: V, name: String, dark: Bool, size: NSSize) throws {
+        let dir = URL(fileURLWithPath: "/tmp/keeper-m2-shots")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let hosting = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
+        hosting.frame = NSRect(origin: .zero, size: size)
+        hosting.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.appearance = hosting.appearance
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        hosting.layoutSubtreeIfNeeded()
+        let rep = try XCTUnwrap(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+        hosting.cacheDisplay(in: hosting.bounds, to: rep)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        try png.write(to: dir.appendingPathComponent(name))
+        window.orderOut(nil)
+        XCTAssertGreaterThan(png.count, 5000)
+    }
+
+    func testRenderM2SurfacesLightAndDark() throws {
+        let vm = ConversationViewModel()
+        let prefs = PermissionPreferences(defaults: defaults())
+        let sight = WhatKeeperCannotSeeViewModel(
+            preferences: prefs, checker: FullDiskAccessChecker(),
+            watchLevelStatus: WatchLevelStatus())
+        let chat = ChatSettingsViewModel(
+            store: ChatSettingsStore(defaults: defaults()), keyStore: InMemoryBYOKKeyStore())
+        let permission = PermissionAskViewModel(preferences: prefs) { _, _ in }
+        for dark in [false, true] {
+            let suffix = dark ? "dark" : "light"
+            try render(ConversationView(model: vm, mode: .floating),
+                       name: "m2-mini-\(suffix).png", dark: dark, size: NSSize(width: 440, height: 420))
+            try render(ConversationView(model: vm, mode: .full),
+                       name: "m2-full-\(suffix).png", dark: dark, size: NSSize(width: 640, height: 560))
+            try render(SettingsView(sightLimitsModel: sight, chatSettingsModel: chat, preferences: prefs),
+                       name: "m2-settings-\(suffix).png", dark: dark, size: NSSize(width: 820, height: 600))
+            try render(PermissionAskView(model: permission),
+                       name: "m2-permission-\(suffix).png", dark: dark, size: NSSize(width: 680, height: 560))
+        }
+    }
+}

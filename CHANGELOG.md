@@ -2,6 +2,23 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.3.0 - 2026-12-28
+
+### Highlights
+
+- M2 UI polish: accent and warning text now pass WCAG AA 4.5:1 in light and dark.
+- Mini and full window match: same bubble, send button, banner, citations.
+- Destructive actions ask first. Keyboard and VoiceOver paths are named in docs/M2-UI-SPEC.md.
+
+### Fixed
+
+- Dark accent text was 2.52:1, now 6.83:1. Light warning text was 2.20:1, now 5.02:1.
+- Full window user bubble used system accent, now Keeper blue like mini.
+- Remove folder, exclusion, API key, and delete conversation confirm first.
+- Save key and Remove key disable in the wrong state no longer.
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.2.0...v0.3.0
+
 ## v0.2.0 - 2026-12-28
 
 ### Highlights

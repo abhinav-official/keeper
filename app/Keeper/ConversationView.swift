@@ -71,6 +71,8 @@ struct ConversationView: View {
             Button { onOpenSettings?() } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 12, weight: .medium))
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
@@ -80,6 +82,8 @@ struct ConversationView: View {
             Button { onExpand?() } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 12, weight: .semibold))
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
@@ -128,14 +132,16 @@ struct ConversationView: View {
 
     private func floatingBannerCard(_ banner: KeeperPauseBanner) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(banner.line)
+            Label(banner.line, systemImage: "exclamationmark.triangle.fill")
                 .font(.callout)
                 .foregroundStyle(.primary)
+                .symbolRenderingMode(.hierarchical)
             bannerActionButton(for: banner)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .floatingCardBackground()
+        .accessibilityElement(children: .contain)
     }
 
     private var floatingIndexingCard: some View {
@@ -193,9 +199,13 @@ struct ConversationView: View {
                     .foregroundStyle(sendButtonEnabled ? AnyShapeStyle(keeperBlueGradient) : AnyShapeStyle(Color.secondary.opacity(0.5)))
             }
             .buttonStyle(.plain)
+            .frame(width: 28, height: 28)
+            .contentShape(Rectangle())
             .disabled(!sendButtonEnabled)
+            .keyboardShortcut(.return, modifiers: .command)
             .accessibilityLabel("Ask")
-            .help("Ask")
+            .accessibilityHint("Sends the question. Command Return also sends.")
+            .help("Ask (Command Return)")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -206,7 +216,8 @@ struct ConversationView: View {
         }
         .overlay {
             Capsule(style: .continuous)
-                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+                .strokeBorder(questionFocused ? KeeperTheme.accent : Color.white.opacity(0.18),
+                              lineWidth: questionFocused ? 2 : 0.5)
         }
     }
 
@@ -378,7 +389,7 @@ struct ConversationView: View {
     private func userCard(_ message: ConversationMessage, floating: Bool) -> some View {
         Text(message.text)
             .font(.body)
-            .foregroundStyle(floating ? Color.white : Color.primary)
+            .foregroundStyle(Color.white)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .padding(12)
@@ -389,7 +400,7 @@ struct ConversationView: View {
                         .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
                 } else {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.16))
+                        .fill(keeperBlueGradient)
                 }
             }
             .overlay {
@@ -463,8 +474,8 @@ struct ConversationView: View {
                             .font(.caption)
                             .lineLimit(1)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 28)
                     .background(Color(nsColor: .controlBackgroundColor).opacity(0.82))
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                     .overlay {
@@ -475,6 +486,7 @@ struct ConversationView: View {
                 .buttonStyle(.plain)
                 .help(chipTooltip(for: citation))
                 .accessibilityLabel(accessibilityLabel(for: citation))
+                .accessibilityHint("Opens the cited record")
             }
         }
     }
@@ -534,10 +546,14 @@ struct ConversationView: View {
                     .symbolRenderingMode(.hierarchical)
             }
             .buttonStyle(.plain)
-            .foregroundStyle((model.isAnswering || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) ? Color.secondary : Color.accentColor)
-            .disabled(model.isAnswering || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .foregroundStyle(sendButtonEnabled ? AnyShapeStyle(keeperBlueGradient) : AnyShapeStyle(Color.secondary.opacity(0.5)))
+            .frame(width: 28, height: 28)
+            .contentShape(Rectangle())
+            .disabled(!sendButtonEnabled)
+            .keyboardShortcut(.return, modifiers: .command)
             .accessibilityLabel("Ask")
-            .help("Ask")
+            .accessibilityHint("Sends the question. Command Return also sends.")
+            .help("Ask (Command Return)")
         }
         .padding(12)
     }

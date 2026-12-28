@@ -125,6 +125,7 @@ final class ChatSettingsViewModel: ObservableObject {
 struct ChatSettingsView: View {
     @ObservedObject var model: ChatSettingsViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmRemoveKey = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -202,9 +203,13 @@ struct ChatSettingsView: View {
                             .foregroundStyle(.secondary)
                         SecureField("Enter API key", text: $model.apiKeyDraft)
                             .textFieldStyle(.roundedBorder)
+                            .accessibilityLabel("API key")
+                            .accessibilityHint("Stored in Keychain, never shown again")
                         HStack(spacing: 8) {
                             Button("Save key") { model.saveKey() }
-                            Button("Remove key") { model.removeKey() }
+                                .disabled(model.apiKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            Button("Remove key", role: .destructive) { confirmRemoveKey = true }
+                                .disabled(!model.keySaved)
                             if model.keySaved {
                                 Text("Key saved in Keychain")
                                     .font(.caption)
@@ -220,7 +225,7 @@ struct ChatSettingsView: View {
                     if model.settings.route == .byok && !model.canUseBYOKRoute {
                         Text(model.byokRouteBlockedReason())
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(KeeperTheme.warning)
                     }
                 }
                 .padding(.top, 4)
@@ -236,5 +241,11 @@ struct ChatSettingsView: View {
         }
         .padding(20)
         .frame(width: 480, height: 560)
+        .confirmationDialog("Remove the saved API key?", isPresented: $confirmRemoveKey, titleVisibility: .visible) {
+            Button("Remove key", role: .destructive) { model.removeKey() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The key is deleted from Keychain. BYOK turns off.")
+        }
     }
 }
