@@ -6,6 +6,11 @@ All notable changes to Keeper. Format: highlights first, grouped changes after, 
 
 ### Added
 - M1 real-model gate: dev/holdout eval, citation split, zero-fabrication check, cold/warm latency, machine results in docs/eval/m1-results.json.
+- Eval now compiles the shipped PromptBuilder; burned holdout rotated to dev, fresh holdout gated first run; scorer stricter, gates unchanged.
+
+### Fixed
+- Test runner hang: libonnxruntime now embedded in Keeper.app/Contents/Frameworks, source-tree rpath removed; scripts/test.sh adds a hard timeout.
+- No-record answers with curly apostrophes or a stray citation now normalize cleanly, with no citation chip.
 
 ## v0.1.2 - 2026-12-28
 

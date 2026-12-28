@@ -16,5 +16,8 @@ final class PromptBuilderTests: XCTestCase {
         XCTAssertTrue(prompt.user.contains("What changed?"))
         XCTAssertTrue(prompt.user.contains("File: /tmp/a.md"))
         XCTAssertTrue(prompt.user.contains("Record 1:"))
+        XCTAssertTrue(prompt.system.contains("Do not refuse when a record supports the answer."))
+        XCTAssertTrue(prompt.system.contains("not only an identifier"))
+        XCTAssertTrue(prompt.system.contains("no citation tag, no extra sentence"))
     }
 }

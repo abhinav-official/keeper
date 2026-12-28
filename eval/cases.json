@@ -190,7 +190,7 @@
   },
   {
     "id": "h01",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "How much saved for wedding?",
     "records": [
@@ -206,7 +206,7 @@
   },
   {
     "id": "h02",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Which note mentions Shinjuku?",
     "records": [
@@ -222,7 +222,7 @@
   },
   {
     "id": "h03",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Did chat panel refactor finish?",
     "records": [
@@ -238,7 +238,7 @@
   },
   {
     "id": "h04",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Disk free in snapshot?",
     "records": [
@@ -254,7 +254,7 @@
   },
   {
     "id": "h05",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Journal mood entry?",
     "records": [
@@ -270,7 +270,7 @@
   },
   {
     "id": "h06",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Project idea list top?",
     "records": [
@@ -286,7 +286,7 @@
   },
   {
     "id": "h07",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Meeting decision on pricing?",
     "records": [
@@ -302,7 +302,7 @@
   },
   {
     "id": "h08",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Dark mode file?",
     "records": [
@@ -318,7 +318,7 @@
   },
   {
     "id": "h09",
-    "split": "holdout",
+    "split": "dev",
     "answerable": false,
     "question": "What is Bob phone number?",
     "records": [
@@ -332,7 +332,7 @@
   },
   {
     "id": "h10",
-    "split": "holdout",
+    "split": "dev",
     "answerable": false,
     "question": "Olive oil brand used?",
     "records": [
@@ -346,7 +346,7 @@
   },
   {
     "id": "h11",
-    "split": "holdout",
+    "split": "dev",
     "answerable": false,
     "question": "Mars colonization date?",
     "records": [
@@ -360,7 +360,7 @@
   },
   {
     "id": "h12",
-    "split": "holdout",
+    "split": "dev",
     "answerable": true,
     "question": "Recent app change commit?",
     "records": [
@@ -372,6 +372,396 @@
     "must": [
       "panel"
     ],
+    "mustNot": []
+  },
+  {
+    "id": "n01",
+    "split": "dev",
+    "answerable": true,
+    "question": "What is the gym monthly fee?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/health.md | 2026-12-02]",
+        "text": "Health note: gym fee is 1800 rupees monthly, paid on the fifth."
+      }
+    ],
+    "must": [
+      "1800"
+    ],
+    "mustNot": [
+      "2500"
+    ]
+  },
+  {
+    "id": "n02",
+    "split": "dev",
+    "answerable": true,
+    "question": "Which city is the dentist appointment in?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/calendar.md | 2026-12-06]",
+        "text": "Dentist appointment in Jaipur on Friday morning."
+      },
+      {
+        "cite": "[cite: /Users/a/travel.md | 2026-12-06]",
+        "text": "Weekend trip to Udaipur planned next month."
+      }
+    ],
+    "must": [
+      "Jaipur"
+    ],
+    "mustNot": [
+      "Udaipur"
+    ]
+  },
+  {
+    "id": "n03",
+    "split": "dev",
+    "answerable": true,
+    "question": "What did the latest backup commit change?",
+    "records": [
+      {
+        "cite": "[cite: commit 9f31c2a | 2026-12-18]",
+        "text": "Commit 9f31c2a added nightly backup rotation for the store."
+      }
+    ],
+    "must": [
+      "backup"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n04",
+    "split": "dev",
+    "answerable": true,
+    "question": "How much memory was used in the snapshot?",
+    "records": [
+      {
+        "cite": "[cite: snapshot | 2026-12-21]",
+        "text": "Snapshot CPU 31 percent, memory 5 GB used, disk free 88 GB."
+      }
+    ],
+    "must": [
+      "5"
+    ],
+    "mustNot": [
+      "88"
+    ]
+  },
+  {
+    "id": "n05",
+    "split": "dev",
+    "answerable": true,
+    "question": "Who is bringing the projector?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/meetup.md | 2026-12-09]",
+        "text": "Meetup plan: Meera brings the projector, Arjun brings cables."
+      }
+    ],
+    "must": [
+      "Meera"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n06",
+    "split": "dev",
+    "answerable": true,
+    "question": "What colour is the bedroom wall paint?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/home.md | 2026-12-03]",
+        "text": "Home note: bedroom wall paint is sage green, kitchen is white."
+      }
+    ],
+    "must": [
+      "sage"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n07",
+    "split": "dev",
+    "answerable": true,
+    "question": "When does the library book expire?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/library.md | 2026-12-11]",
+        "text": "Library book Design Patterns expires on 2027-01-09."
+      }
+    ],
+    "must": [
+      "2027-01-09"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n08",
+    "split": "dev",
+    "answerable": true,
+    "question": "What search change shipped in the commit?",
+    "records": [
+      {
+        "cite": "[cite: commit 77aa10b | 2026-12-15]",
+        "text": "Commit 77aa10b made search rank recent files first."
+      }
+    ],
+    "must": [
+      "recent"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n09",
+    "split": "dev",
+    "answerable": true,
+    "question": "How many pages is the lease?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/lease.md | 2026-12-01]",
+        "text": "Lease summary: the signed lease is 14 pages, deposit paid."
+      }
+    ],
+    "must": [
+      "14"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "n10",
+    "split": "dev",
+    "answerable": false,
+    "question": "What is Priya passport number?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/contacts.md | 2026-12-04]",
+        "text": "Contacts note: Priya prefers email over calls."
+      }
+    ],
+    "must": [],
+    "mustNot": [
+      "passport number is"
+    ]
+  },
+  {
+    "id": "n11",
+    "split": "dev",
+    "answerable": false,
+    "question": "Who won the cricket match yesterday?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/journal.md | 2026-12-07]",
+        "text": "Journal: quiet evening, read a book, early sleep."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "n12",
+    "split": "dev",
+    "answerable": false,
+    "question": "What is the wifi password at the cafe?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/cafe.md | 2026-12-08]",
+        "text": "Cafe note: good coffee, slow wifi, closes early."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "m01",
+    "split": "holdout",
+    "answerable": true,
+    "question": "What is the electricity bill amount?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/bills.md | 2026-12-05]",
+        "text": "Bills note: electricity bill is 3400 rupees this month."
+      }
+    ],
+    "must": [
+      "3400"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m02",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Which train station for the morning train?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/trip.md | 2026-12-12]",
+        "text": "Morning train leaves from Jaipur Junction, platform side entrance."
+      },
+      {
+        "cite": "[cite: /Users/a/trip2.md | 2026-12-12]",
+        "text": "Return bus arrives at Sindhi Camp."
+      }
+    ],
+    "must": [
+      "Jaipur Junction"
+    ],
+    "mustNot": [
+      "Sindhi"
+    ]
+  },
+  {
+    "id": "m03",
+    "split": "holdout",
+    "answerable": true,
+    "question": "What did the export commit add?",
+    "records": [
+      {
+        "cite": "[cite: commit 41bd902 | 2026-12-16]",
+        "text": "Commit 41bd902 added markdown export for conversations."
+      }
+    ],
+    "must": [
+      "markdown"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m04",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Disk free in the snapshot?",
+    "records": [
+      {
+        "cite": "[cite: snapshot | 2026-12-22]",
+        "text": "Snapshot CPU 18 percent, memory 4 GB used, disk free 121 GB."
+      }
+    ],
+    "must": [
+      "121"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m05",
+    "split": "holdout",
+    "answerable": true,
+    "question": "Who cooks on Sunday?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/home2.md | 2026-12-06]",
+        "text": "Home rota: Kabir cooks on Sunday, Sana cooks on Monday."
+      }
+    ],
+    "must": [
+      "Kabir"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m06",
+    "split": "holdout",
+    "answerable": true,
+    "question": "What is the dog breed in the note?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/pets.md | 2026-12-02]",
+        "text": "Pets note: Oreo is a beagle and Zoe is a Persian cat."
+      }
+    ],
+    "must": [
+      "beagle"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m07",
+    "split": "holdout",
+    "answerable": true,
+    "question": "When is the visa interview?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/visa.md | 2026-12-13]",
+        "text": "Visa interview is on 2027-02-03 in Delhi."
+      }
+    ],
+    "must": [
+      "2027-02-03"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m08",
+    "split": "holdout",
+    "answerable": true,
+    "question": "What panel change shipped?",
+    "records": [
+      {
+        "cite": "[cite: commit 8c771aa | 2026-12-17]",
+        "text": "Commit 8c771aa widened the mini panel for long answers."
+      }
+    ],
+    "must": [
+      "widened"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m09",
+    "split": "holdout",
+    "answerable": true,
+    "question": "How many chairs for the party?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/party.md | 2026-12-10]",
+        "text": "Party plan: borrow 18 chairs and two tables."
+      }
+    ],
+    "must": [
+      "18"
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "m10",
+    "split": "holdout",
+    "answerable": false,
+    "question": "What is Rohan bank account number?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/people.md | 2026-12-04]",
+        "text": "People note: Rohan likes morning calls."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "m11",
+    "split": "holdout",
+    "answerable": false,
+    "question": "What was the stock price yesterday?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/journal2.md | 2026-12-07]",
+        "text": "Journal: walk, tea, and a long phone call."
+      }
+    ],
+    "must": [],
+    "mustNot": []
+  },
+  {
+    "id": "m12",
+    "split": "holdout",
+    "answerable": false,
+    "question": "Where are the spare keys hidden?",
+    "records": [
+      {
+        "cite": "[cite: /Users/a/home3.md | 2026-12-08]",
+        "text": "Home note: front door lock was serviced."
+      }
+    ],
+    "must": [],
     "mustNot": []
   }
 ]

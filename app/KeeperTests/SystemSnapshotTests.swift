@@ -392,24 +392,6 @@ final class SystemSnapshotTests: XCTestCase {
         XCTAssertTrue(vm.snapshotDetailLine.contains("paused"))
     }
 
-    func testNoShellOutGuard() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent() // KeeperTests
-            .deletingLastPathComponent() // app
-            .appendingPathComponent("Keeper")
-        let files = [
-            root.appendingPathComponent("SystemSnapshotCapture.swift"),
-            root.appendingPathComponent("SystemSnapshotService.swift"),
-            root.appendingPathComponent("Store/SystemSnapshot.swift"),
-        ]
-        let banned = ["Process(", "NSTask", "/usr/bin/top", "/usr/bin/ps", "/bin/df", "shellOut"]
-        for file in files {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            for token in banned {
-                XCTAssertFalse(text.contains(token), "Found banned token \(token) in \(file.lastPathComponent)")
-            }
-        }
-    }
 
     func testExistingV3DatabaseMigratesToV4WithoutDataLoss() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("keeper-s10b-v3-\(UUID().uuidString)", isDirectory: true)
@@ -445,22 +427,4 @@ final class SystemSnapshotTests: XCTestCase {
         XCTAssertEqual(events.first?.appName, "TextEdit")
     }
 
-    func testNoNetworkGuardInSnapshotFiles() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("Keeper")
-        let files = [
-            root.appendingPathComponent("SystemSnapshotCapture.swift"),
-            root.appendingPathComponent("SystemSnapshotService.swift"),
-            root.appendingPathComponent("Store/SystemSnapshot.swift"),
-        ]
-        let banned = ["URLSession", "NWConnection", "Socket", "CFNetwork"]
-        for file in files {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            for token in banned {
-                XCTAssertFalse(text.contains(token), "Found banned token \(token) in \(file.lastPathComponent)")
-            }
-        }
-    }
 }

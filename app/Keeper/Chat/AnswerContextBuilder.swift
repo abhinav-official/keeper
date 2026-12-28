@@ -33,7 +33,7 @@ struct AnswerContextBuilder: Sendable {
                 let message = chunk.messageSubject ?? "(no subject)"
                 let files = Self.truncate(chunk.filesSummary ?? "", maxChars: maxChunkChars)
                 let branch = Self.branchFromChunkText(chunk.text)
-                line = "Commit: \(short) (\(hash))\nRepo: \(repo)\nBranch: \(branch)\nDate: \(dateText)\nMessage: \(message)\nFiles touched: \(files.isEmpty ? "(none listed)" : files)"
+                line = "Commit hash: \(short) (\(hash))\nRepo: \(repo)\nBranch: \(branch)\nDate: \(dateText)\nChange: \(message)\nFiles touched: \(files.isEmpty ? "(none listed)" : files)"
                 citation = Citation(
                     kind: .gitCommit,
                     path: repo,

@@ -15,9 +15,10 @@ struct AnswerCitationValidator: Sendable {
             return ValidationResult(isValid: false, citations: [], normalizedAnswer: normalized, displayText: normalized, failure: .invalidCitations)
         }
 
-        let lower = normalized.lowercased()
+        // Models often emit a curly apostrophe; canonical no-record uses a straight one.
+        let lower = normalized.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
         let noRecordLower = NoRecordAnswer.text.lowercased()
-        if normalized == NoRecordAnswer.text || lower.hasPrefix(noRecordLower) || lower == "no record" || lower == "no record." {
+        if normalized == NoRecordAnswer.text || lower.contains(String(noRecordLower.dropLast())) || lower == "no record" || lower == "no record." {
             // Treat as a no-record answer. Never attach citation chips.
             return ValidationResult(isValid: true, citations: [], normalizedAnswer: NoRecordAnswer.text, displayText: NoRecordAnswer.text, failure: nil)
         }
@@ -75,8 +76,8 @@ struct AnswerCitationValidator: Sendable {
             if lower == "snapshot" {
                 return CitationMarker(kind: .systemSnapshot, value: "snapshot", dateText: date)
             }
-            if lower.hasPrefix("commit ") {
-                let hash = String(rawValue.dropFirst("commit ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            if lower.hasPrefix("commit ") || lower.hasPrefix("commit:") {
+                let hash = String(rawValue.dropFirst("commit".count)).trimmingCharacters(in: CharacterSet(charactersIn: " :"))
                 guard !hash.isEmpty else { return nil }
                 return CitationMarker(kind: .gitCommit, value: hash, dateText: date)
             }
@@ -86,7 +87,9 @@ struct AnswerCitationValidator: Sendable {
 
     /// Removes inline citation markers from user-visible answer text.
     static func cleanedDisplayText(from text: String) -> String {
-        let pattern = #"[ ]*\[cite:\s*(.+?)\s*\|\s*(.+?)\s*\][ ]*"#
+        // Strip well-formed cite tags and malformed bracket tags the model
+        // sometimes emits ([commit hash | date], [message: ... | date]).
+        let pattern = #"[ ]*\[(?:cite:|commit\b|message:)[^\]]*\][ ]*"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
             return text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -114,7 +117,10 @@ struct AnswerCitationValidator: Sendable {
                 previousEmpty = false
             }
         }
-        return cleaned.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned.joined(separator: "\n")
+            .replacingOccurrences(of: " .", with: ".")
+            .replacingOccurrences(of: " ,", with: ",")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Conservative fallback when the model omitted markers. Only accepts when attribution is unambiguous.

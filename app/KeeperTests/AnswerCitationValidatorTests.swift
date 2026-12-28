@@ -80,4 +80,27 @@ final class AnswerCitationValidatorTests: XCTestCase {
         XCTAssertTrue(result.isValid)
         XCTAssertEqual(result.citations.first?.path, "/Users/me/Documents/notes.md")
     }
+
+    func testCurlyApostropheNoRecordWithCitationNormalizes() {
+        let validator = AnswerCitationValidator()
+        let result = validator.validate(answerText: "Mars date isn\u{2019}t listed. I couldn\u{2019}t find a record for that on this Mac [cite: /tmp/a.md | 2026-12-10 10:00].", groundedChunks: [grounded()])
+        XCTAssertTrue(result.isValid)
+        XCTAssertTrue(result.citations.isEmpty)
+        XCTAssertEqual(result.displayText, NoRecordAnswer.text)
+        let exact = validator.validate(answerText: "I couldn\u{2019}t find a record for that on this Mac.", groundedChunks: [grounded()])
+        XCTAssertTrue(exact.isValid)
+        XCTAssertTrue(exact.citations.isEmpty)
+        XCTAssertEqual(exact.displayText, NoRecordAnswer.text)
+    }
+
+    func testMalformedCommitTagStrippedFromDisplay() {
+        let chunks = [GroundedChunk(citation: Citation(kind: .gitCommit, path: "/tmp/repo", eventDate: nil, eventDateText: "2026-12-18", chunkIndex: 0, snippet: "backup", commitHash: "9f31c2a", shortHash: "9f31c2a", repoPath: "/tmp/repo", messageSubject: "backup"), contextText: "Commit: 9f31c2a")]
+        let validator = AnswerCitationValidator()
+        let result = validator.validate(answerText: "Backup rotation changed [commit 9f31c2a | 2026-12-18].", groundedChunks: chunks)
+        XCTAssertTrue(result.isValid)
+        XCTAssertEqual(result.displayText, "Backup rotation changed.")
+        let variant = validator.validate(answerText: "Backup rotation changed [cite: commit: 9f31c2a | 2026-12-18].", groundedChunks: chunks)
+        XCTAssertTrue(variant.isValid)
+        XCTAssertEqual(variant.citations.first?.shortHash, "9f31c2a")
+    }
 }

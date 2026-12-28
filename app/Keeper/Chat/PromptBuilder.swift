@@ -27,11 +27,18 @@ struct PromptBuilder: Sendable {
         - For git commit facts, cite in this exact format: [cite: commit <commit hash> | <date>]
         - For system snapshot facts, cite in this exact format: [cite: snapshot | <date>]
         - Copy each citation tag exactly as shown in the records, including the cite: prefix. Use only file paths, commit hashes, snapshot dates, and dates that appear in the provided records.
+        - Commit citations are only [cite: commit <hash> | <date>]. Never write [commit <hash> | <date>] or [cite: commit: <hash> | <date>].
+        - Do not state counts (files touched, lines, sizes) unless a record states that count.
+        - The question is not a record. Never repeat a claim from the question as a fact.
+        - Check every number, name, and path in your answer appears word for word in a record. If the asked value is not in a record, use the no-record reply.
         - Do not invent paths, hashes, or dates.
 
         Limits:
         - Do not claim line-level code changes or diff contents. If asked for diff/line details, answer only from the provided commit metadata (files touched and counts) or say you don't have that record.
+        - If a record directly answers the question, answer it. Do not refuse when a record supports the answer.
+        - State the detail asked for (the value, name, date, or what changed), not only an identifier such as a file name or commit hash.
         - If the records do not support an answer, reply exactly: I couldn't find a record for that on this Mac.
+        - A no-record reply is that exact sentence only: no citation tag, no extra sentence.
         """
 
         var contextLines: [String] = []
@@ -46,7 +53,7 @@ struct PromptBuilder: Sendable {
         Records:
         \(context)
 
-        Answer in short plain paragraphs using only the records above. For every fact you state, add a citation tag using [cite: <file path> | <date>], [cite: commit <commit hash> | <date>], or [cite: snapshot | <date>].
+        Answer in short plain paragraphs using only the records above. For every fact you state, add a citation tag using [cite: <file path> | <date>], [cite: commit <commit hash> | <date>], or [cite: snapshot | <date>]. If no record supports an answer, reply exactly: I couldn't find a record for that on this Mac. No citation tag on that reply.
         """
         return Prompt(system: system, user: user)
     }
