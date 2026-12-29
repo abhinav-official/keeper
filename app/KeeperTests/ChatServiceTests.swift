@@ -14,6 +14,42 @@ final class ChatServiceTests: XCTestCase {
         XCTAssertEqual(retriever.callCount, 0)
     }
 
+    func testCommonQuestionsAnswerWithoutRetrievalOrModel() async {
+        let cases: [(String, String)] = [
+            ("Who are you?", "Keeper"),
+            ("WHo are you", "Keeper"),
+            ("What can you do?", "changed"),
+            ("help", "changed"),
+            ("Is my data private?", "local"),
+            ("How do I use you?", "Examples")
+        ]
+        for (question, needle) in cases {
+            let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+            let retriever = FakeRetriever(result: .success([]))
+            let service = makeService(retriever: retriever, fm: provider)
+            let result = await service.answer(question: question)
+            switch result {
+            case .success(let answer):
+                XCTAssertTrue(answer.text.contains(needle), "\(question): \(answer.text)")
+                XCTAssertFalse(answer.text.contains(NoRecordAnswer.text), question)
+                XCTAssertTrue(answer.citations.isEmpty, question)
+            case .failure(let err):
+                XCTFail("\(question) unexpected failure: \(err)")
+            }
+            XCTAssertEqual(provider.generateCallCount, 0, question)
+            XCTAssertEqual(retriever.callCount, 0, question)
+        }
+    }
+
+    func testFileQuestionStillGoesToRetrieval() async {
+        let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+        let retriever = FakeRetriever(result: .success([]))
+        let service = makeService(retriever: retriever, fm: provider)
+        let result = await service.answer(question: "Who changed README.md?")
+        XCTAssertEqual(result, .failure(.noRecord))
+        XCTAssertEqual(retriever.callCount, 1)
+    }
+
     func testNoRecordSkipsModelAndReturnsNoRecord() async {
         let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
         let retriever = FakeRetriever(result: .success([]))

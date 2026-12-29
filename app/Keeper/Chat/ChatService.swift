@@ -22,8 +22,16 @@ protocol DaySummaryProviding: Sendable {
     func daySummaryEvidence(for day: Date, policy: WatchPolicy) throws -> DaySummaryEvidence
 }
 
+enum CommonQuestion: Equatable, Sendable {
+    case identity
+    case capabilities
+    case privacy
+    case usage
+}
+
 enum ChatIntent: Equatable, Sendable {
     case greeting
+    case common(CommonQuestion)
     case daySummary(Date)
     case fileOrGeneral
 }
@@ -50,6 +58,41 @@ struct ChatIntentRouter: Sendable {
             return .greeting
         }
 
+        // Common questions about Keeper itself. These are not file
+        // questions, so they must never fall into retrieval and come
+        // back as a false no-record or a garbled README answer.
+        let identity: Set<String> = [
+            "who are you", "who are u", "what are you", "what is keeper",
+            "whats keeper", "tell me about yourself", "your name",
+            "whats your name", "what is your name", "are you ai",
+            "are you an ai", "who made you", "who created you",
+            "who built you", "introduce yourself"
+        ]
+        if identity.contains(compact) { return .common(.identity) }
+
+        let capabilities: Set<String> = [
+            "what can you do", "what do you do", "help",
+            "what can i ask", "what can i ask you", "your features",
+            "features", "capabilities", "what are your features",
+            "what are you for", "why do you exist"
+        ]
+        if capabilities.contains(compact) { return .common(.capabilities) }
+
+        let privacy: Set<String> = [
+            "is my data private", "where is my data stored",
+            "where do you store my data", "do you send my data",
+            "is this local", "are you local", "privacy",
+            "is my data safe", "do you upload my files"
+        ]
+        if privacy.contains(compact) { return .common(.privacy) }
+
+        let usage: Set<String> = [
+            "how do i use you", "how does this work", "how do you work",
+            "give me examples", "examples", "example questions",
+            "how to use keeper", "how do i use keeper"
+        ]
+        if usage.contains(compact) { return .common(.usage) }
+
         let dayKeywords = ["day", "today", "yesterday", "this morning", "tonight", "full day", "my day"]
         let asksAboutDay = dayKeywords.contains(where: { lower.contains($0) }) &&
             ["how", "what", "summary", "summarize", "went", "did i do", "happened", "recap", "gist", "tell me"].contains(where: { lower.contains($0) })
@@ -70,6 +113,21 @@ struct ChatIntentRouter: Sendable {
 
     static func greetingAnswer() -> ChatAnswer {
         ChatAnswer(text: "Hi. Ask me about a file, a change, or how your day went, and I’ll answer from what Keeper knows on this Mac.", citations: [], route: .foundationModels)
+    }
+
+    static func commonAnswer(_ question: CommonQuestion) -> ChatAnswer {
+        let text: String
+        switch question {
+        case .identity:
+            text = "I’m Keeper, a local record keeper for this Mac. I watch the folders you allow, remember what changed, and answer from those records with the file and date as proof. I run on this Mac, not in the cloud."
+        case .capabilities:
+            text = "I can tell you what changed in your files, when it changed, and what a file said. I can sum up your day from file changes, commits, and system snapshots. Every answer from your records cites the file and date. Try: “What was the last changed file?” or “How was my day yesterday?”"
+        case .privacy:
+            text = "Your records and search index stay in one local file on this Mac. Answers use Apple’s on-device model by default. Nothing leaves this Mac unless you turn on your own API key in Settings and agree to send the question and matching records to that provider."
+        case .usage:
+            text = "Ask in plain words. Examples: “What was the last changed file?”, “What changed in README.md?”, “How was my day yesterday?”. If I have no record, I say so plainly instead of guessing."
+        }
+        return ChatAnswer(text: text, citations: [], route: .foundationModels)
     }
 }
 
@@ -297,6 +355,8 @@ final class ChatService: @unchecked Sendable, ChatAnswering {
         switch intent {
         case .greeting:
             return .success(ChatIntentRouter.greetingAnswer())
+        case .common(let question):
+            return .success(ChatIntentRouter.commonAnswer(question))
         case .daySummary(let day):
             let policy = policyProvider()
             if let provider = daySummaryProvider {
