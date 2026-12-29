@@ -2,6 +2,18 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.3.4 - 2026-12-29
+
+### Highlights
+
+- Common questions now survive typos: "Wo are you?" answers as identity, not no-record.
+
+### Fixed
+
+- Exact-match routing missed typo and variant forms ("Wo are you?", "Whst can you do?", "help me", "are you private", "how do I use this"). Short common questions now match with up to two typo edits. File questions still go to retrieval.
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.3.3...v0.3.4
+
 ## v0.3.3 - 2026-12-29
 
 ### Highlights

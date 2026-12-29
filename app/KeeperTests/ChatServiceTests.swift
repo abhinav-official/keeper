@@ -50,6 +50,46 @@ final class ChatServiceTests: XCTestCase {
         XCTAssertEqual(retriever.callCount, 1)
     }
 
+    func testCommonTypoAndVariantQuestionsAnswerDirectly() async {
+        let cases: [(String, String)] = [
+            ("Wo are you?", "Keeper"),
+            ("Who are you exactly?", "Keeper"),
+            ("Whst can you do?", "changed"),
+            ("What can you do for me?", "changed"),
+            ("help me", "changed"),
+            ("Are you private?", "local"),
+            ("Is my data privte?", "local"),
+            ("How do I use this?", "Examples"),
+            ("How do i use yu?", "Examples")
+        ]
+        for (question, needle) in cases {
+            let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+            let retriever = FakeRetriever(result: .success([]))
+            let service = makeService(retriever: retriever, fm: provider)
+            let result = await service.answer(question: question)
+            switch result {
+            case .success(let answer):
+                XCTAssertTrue(answer.text.contains(needle), "\(question): \(answer.text)")
+                XCTAssertTrue(answer.citations.isEmpty, question)
+            case .failure(let err):
+                XCTFail("\(question) unexpected failure: \(err)")
+            }
+            XCTAssertEqual(provider.generateCallCount, 0, question)
+            XCTAssertEqual(retriever.callCount, 0, question)
+        }
+    }
+
+    func testFileQuestionsWithCommonWordsStillGoToRetrieval() async {
+        for question in ["Who changed README.md?", "Help me find the file", "What is privacy in this document?"] {
+            let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
+            let retriever = FakeRetriever(result: .success([]))
+            let service = makeService(retriever: retriever, fm: provider)
+            let result = await service.answer(question: question)
+            XCTAssertEqual(result, .failure(.noRecord), question)
+            XCTAssertEqual(retriever.callCount, 1, question)
+        }
+    }
+
     func testNoRecordSkipsModelAndReturnsNoRecord() async {
         let provider = FakeAnswerProvider(route: .foundationModels, answer: "should not be used")
         let retriever = FakeRetriever(result: .success([]))
