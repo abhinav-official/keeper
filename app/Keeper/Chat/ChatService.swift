@@ -66,32 +66,36 @@ struct ChatIntentRouter: Sendable {
             "whats keeper", "tell me about yourself", "your name",
             "whats your name", "what is your name", "are you ai",
             "are you an ai", "who made you", "who created you",
-            "who built you", "introduce yourself"
+            "who built you", "introduce yourself", "who are you exactly",
+            "who r you", "what is this app", "what is this"
         ]
-        if identity.contains(compact) { return .common(.identity) }
+        if Self.matchesCommon(compact, in: identity) { return .common(.identity) }
 
         let capabilities: Set<String> = [
             "what can you do", "what do you do", "help",
             "what can i ask", "what can i ask you", "your features",
             "features", "capabilities", "what are your features",
-            "what are you for", "why do you exist"
+            "what are you for", "why do you exist", "what can you do for me",
+            "help me", "what can u do", "show me what you can do"
         ]
-        if capabilities.contains(compact) { return .common(.capabilities) }
+        if Self.matchesCommon(compact, in: capabilities) { return .common(.capabilities) }
 
         let privacy: Set<String> = [
             "is my data private", "where is my data stored",
             "where do you store my data", "do you send my data",
             "is this local", "are you local", "privacy",
-            "is my data safe", "do you upload my files"
+            "is my data safe", "do you upload my files", "are you private",
+            "is my data local", "where is data stored"
         ]
-        if privacy.contains(compact) { return .common(.privacy) }
+        if Self.matchesCommon(compact, in: privacy) { return .common(.privacy) }
 
         let usage: Set<String> = [
             "how do i use you", "how does this work", "how do you work",
             "give me examples", "examples", "example questions",
-            "how to use keeper", "how do i use keeper"
+            "how to use keeper", "how do i use keeper", "how do i use this",
+            "how to use this", "how do i start", "how to start"
         ]
-        if usage.contains(compact) { return .common(.usage) }
+        if Self.matchesCommon(compact, in: usage) { return .common(.usage) }
 
         let dayKeywords = ["day", "today", "yesterday", "this morning", "tonight", "full day", "my day"]
         let asksAboutDay = dayKeywords.contains(where: { lower.contains($0) }) &&
@@ -102,6 +106,59 @@ struct ChatIntentRouter: Sendable {
         }
 
         return .fileOrGeneral
+    }
+
+    // Typo-tolerant match for common questions only ("Wo are you?",
+    // "Whst can you do?"). Same token count, each token within one
+    // edit (two for long words). Short questions only, and never when
+    // the question names a file or a change, so file questions such
+    // as "Who changed README.md?" still go to retrieval.
+    static func matchesCommon(_ compact: String, in phrases: Set<String>) -> Bool {
+        if phrases.contains(compact) { return true }
+        let tokens = compact.split(separator: " ").map(String.init)
+        guard tokens.count <= 6 else { return false }
+        let fileMarkers: Set<String> = ["file", "files", "folder", "changed", "change", "readme", "document", "doc", "find", "search", "open", "delete", "moved", "renamed"]
+        if tokens.contains(where: { fileMarkers.contains($0) }) { return false }
+        // Strip polite filler at either end, then retry exact + fuzzy.
+        var core = tokens
+        let filler: Set<String> = ["please", "exactly", "then", "now"]
+        while let first = core.first, filler.contains(first) { core.removeFirst() }
+        while let last = core.last, filler.contains(last) { core.removeLast() }
+        if core.count >= 2, core.suffix(2) == ["for", "me"] { core.removeLast(2) }
+        let coreText = core.joined(separator: " ")
+        if phrases.contains(coreText) { return true }
+        for phrase in phrases {
+            let want = phrase.split(separator: " ").map(String.init)
+            guard want.count == core.count else { continue }
+            var edits = 0
+            var ok = true
+            for (got, expected) in zip(core, want) {
+                if got == expected { continue }
+                let limit = expected.count >= 7 ? 2 : 1
+                let d = editDistance(got, expected, limit: limit)
+                if d > limit { ok = false; break }
+                edits += d
+            }
+            // At most two typo edits across the whole question.
+            if ok && edits >= 1 && edits <= 2 { return true }
+        }
+        return false
+    }
+
+    static func editDistance(_ a: String, _ b: String, limit: Int) -> Int {
+        let x = Array(a), y = Array(b)
+        if abs(x.count - y.count) > limit { return limit + 1 }
+        var prev = Array(0...y.count)
+        for i in 1...max(x.count, 1) where !x.isEmpty {
+            var cur = [i] + Array(repeating: 0, count: y.count)
+            for j in 1...max(y.count, 1) where !y.isEmpty {
+                let cost = x[i - 1] == y[j - 1] ? 0 : 1
+                cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            }
+            prev = cur
+            if prev.min() ?? 0 > limit { return limit + 1 }
+        }
+        return prev[y.count]
     }
 
     static func targetDay(from lower: String, now: Date, calendar: Calendar) -> Date {
