@@ -2,6 +2,18 @@
 
 All notable changes to Keeper. Format: highlights first, grouped changes after, like Immich releases.
 
+## v0.3.3 - 2026-12-29
+
+### Highlights
+
+- Common questions answer properly: who are you, what can you do, privacy, and how to use Keeper.
+
+### Fixed
+
+- "Who are you?" fell into file retrieval and came back as a false no-record with stray citations. "What can you do?" answered from README chunks, garbled. Both now answer directly, no retrieval, no model call, no citations.
+
+**Full Changelog**: https://github.com/abhinav-official/keeper/compare/v0.3.2...v0.3.3
+
 ## v0.3.2 - 2026-12-28
 
 ### Highlights
